@@ -32,7 +32,8 @@ export const images = {
   heroAlt: 'Ahuja Group’s warehouse and storage facility in Jaipur',
   heroAlternate: 'pipeline-installation.webp',
   heroAlternateAlt: 'Blue aluminium compressed air piping and fittings at an industrial installation',
-  logo: 'ahuja-logo.jpg',
+  logo: 'ahuja-wordmark.webp',
+  favicon: 'ahuja-site-icon.png',
   story: 'ahuja-original-workshop.jpg',
   storyAlt: 'Historic photograph of the Ahuja Group workshop',
 };
@@ -274,14 +275,14 @@ export const organizations = [
 ];
 
 export const clients = [
-  'Bosch',
-  'Hero MotoCorp',
-  'Ashok Leyland',
-  'Ather Energy',
-  'Havells India',
-  'Rajasthan Patrika',
-  'Mankind Pharma',
-  'Dynamic Cables',
+  { name: 'Bosch', logo: 'clients/bosch.png' },
+  { name: 'Hero MotoCorp', logo: 'clients/hero-motocorp.png' },
+  { name: 'Ashok Leyland', logo: 'clients/ashok-leyland.png' },
+  { name: 'Ather Energy', logo: 'clients/ather-energy.jpg' },
+  { name: 'Havells India', logo: 'clients/havells.png' },
+  { name: 'Rajasthan Patrika', logo: 'clients/rajasthan-patrika.jpg' },
+  { name: 'Mankind Pharma', logo: 'clients/mankind-pharma.png' },
+  { name: 'Dynamic Cables', logo: 'clients/dynamic-cables.jpg' },
 ];
 
 export const contacts = [

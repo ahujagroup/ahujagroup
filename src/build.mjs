@@ -61,7 +61,7 @@ function button(text, href, variant = 'solid') {
 }
 
 function brand() {
-  return `<a class="brand" href="/" aria-label="Ahuja Group home"><span class="brand-mark" aria-hidden="true"><img src="/assets/favicon.png" width="42" height="42" alt=""></span><span class="brand-name">Ahuja Group</span></a>`;
+  return `<a class="brand" href="/" aria-label="Ahuja Group home"><img src="${escape(imagePath(images.logo))}" width="320" height="160" alt="Ahuja Group"></a>`;
 }
 
 function header(active) {
@@ -170,17 +170,13 @@ function infoSection(title, items, eyebrow = '') {
 }
 
 function clientGrid(items) {
-  return `<ul class="client-grid" role="list">${items.map((item) => {
-    const title = typeof item === 'string' ? item : label(item);
-    const icon = typeof item === 'object' ? photo(item.image || item.logo, title) : '';
-    return `<li>${icon || `<span class="client-name">${escape(title)}</span>`}</li>`;
-  }).join('')}</ul>`;
+  return `<ul class="client-grid" role="list">${items.map(({ name, logo }) => `<li>${photo(logo, name)}</li>`).join('')}</ul>`;
 }
 
 function clientSection(items, full = false) {
   if (!items.length) return '';
   return `<section class="section client-section"><div class="wrap">
-    ${sectionHead({ eyebrow: 'Our customers', title: 'Built with industry.', action: !full && clients.length > items.length ? button('Meet our customers', '/customers/', 'outline') : '' })}
+    ${sectionHead({ eyebrow: 'Our customers', title: 'Built with industry.', action: !full ? button('Meet our customers', '/customers/', 'outline') : '' })}
     ${clientGrid(items)}
   </div></section>`;
 }
@@ -232,7 +228,7 @@ function buildHome() {
     </div>
   </div>
 </section>
-${clientSection(clients.slice(0, 6))}
+${clientSection(clients)}
 ${contactBand()}`;
 }
 
@@ -254,7 +250,7 @@ ${pageHero({ title: 'Industry has been our work since 1970.', eyebrow: 'Company'
 </section>
 ${infoSection('Industry associations.', organizations)}
 ${infoSection('Our facilities.', facilities, 'Jaipur, India')}
-${clientSection(clients.slice(0, 6))}
+${clientSection(clients)}
 ${contactBand()}`;
 }
 
@@ -383,7 +379,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <meta property="og:description" content="${escape(description || launchDescription)}">
   <meta property="og:url" content="${canonical}">
   ${thumbnail ? `<meta property="og:image" content="${origin}${escape(thumbnail)}">` : ''}
-  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="icon" href="${escape(imagePath(images.favicon))}" type="image/png" sizes="32x32">
   <link rel="preload" href="/assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <script type="application/ld+json">${JSON.stringify(metadata).replace(/</g, '\\u003c')}</script>
@@ -440,5 +436,4 @@ await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map((path) => `\n  <url><loc>${origin}${path}</loc></url>`).join('')}\n</urlset>\n`);
 
 for (const asset of assets) await access(join('dist/assets', asset));
-await access('dist/assets/favicon.png');
 console.log(`Built ${routes.length} pages and verified ${assets.size} image assets.`);

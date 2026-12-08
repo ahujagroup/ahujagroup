@@ -98,29 +98,10 @@ h3 { font-size: clamp(1.8rem, 3vw, 3rem); }
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  gap: .68rem;
-  color: var(--ink);
-  text-decoration: none;
+  padding: .18rem .35rem;
+  background: #fff;
 }
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 2.65rem;
-  height: 2.65rem;
-  background: var(--ink);
-  color: var(--citron);
-  font: 700 1.3rem/1 var(--heading);
-  letter-spacing: -.035em;
-  overflow: hidden;
-}
-.brand-mark img, .brand-mark svg { width: 100%; height: 100%; object-fit: contain; }
-.brand-mark img { padding: .24rem; }
-.brand:has(> img) > img { width: auto; max-width: 10rem; max-height: 2.7rem; }
-.brand-name {
-  font: 700 clamp(1.42rem, 2.3vw, 1.7rem)/.95 var(--heading);
-  text-transform: uppercase;
-  letter-spacing: .01em;
-}
+.brand img { width: clamp(6.5rem, 9vw, 8rem); height: auto; }
 .site-nav {
   display: flex;
   justify-content: flex-end;
@@ -427,10 +408,9 @@ h3 { font-size: clamp(1.8rem, 3vw, 3rem); }
   border: 1px solid var(--line);
   border-top: 0;
   border-left: 0;
-  text-align: center;
+  background: #fff;
 }
-.client-grid img { max-width: min(100%, 138px); max-height: 2.8rem; height: auto; object-fit: contain; margin-inline: auto; }
-.client-name { color: var(--green); font-family: var(--heading); font-size: clamp(1.1rem, 2.4vw, 2.1rem); font-weight: 700; line-height: 1.1; }
+.client-grid img { width: min(100%, 10rem); height: clamp(2rem, 4vw, 3.5rem); object-fit: contain; }
 
 .contact-band { background: var(--citron); color: var(--ink); border-top: 1px solid var(--ink); }
 .contact-band :focus-visible { outline-color: var(--ink); }
@@ -456,7 +436,6 @@ h3 { font-size: clamp(1.8rem, 3vw, 3rem); }
 .site-footer a { color: var(--white); text-decoration-color: #82988d; text-underline-offset: .2em; }
 .site-footer a:hover { color: var(--citron); }
 .site-footer .brand { margin-bottom: .75rem; }
-.site-footer .brand-mark { background: var(--citron); color: var(--ink); }
 .site-footer :is(p, address, small, li) { color: #c6d6cb; font-size: .82rem; font-style: normal; }
 .site-footer h3 {
   margin-bottom: .65rem;
@@ -639,7 +618,6 @@ h3 { font-size: clamp(1.8rem, 3vw, 3rem); }
   white-space: nowrap;
 }
 
-.brand-mark > img { padding: 0; }
 .arrow-icon {
   display: inline-block;
   position: relative;
