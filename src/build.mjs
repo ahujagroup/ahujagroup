@@ -170,7 +170,10 @@ function infoSection(title, items, eyebrow = '') {
 }
 
 function clientGrid(items) {
-  return `<ul class="client-grid" role="list">${items.map(({ name, logo }) => `<li>${photo(logo, name)}</li>`).join('')}</ul>`;
+  return `<ul class="client-grid" role="list">${items.map(({ name, logo, matte, compact }) => {
+    const className = [matte && 'client-logo--matte', compact && 'client-logo--compact'].filter(Boolean).join(' ');
+    return `<li>${photo(logo, name, { className })}</li>`;
+  }).join('')}</ul>`;
 }
 
 function clientSection(items, full = false) {
