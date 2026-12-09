@@ -8,6 +8,7 @@ import {
 
 const origin = 'https://www.ahujagroup.site';
 const developerCredit = { '@type': 'Person', '@id': origin + '/#website-developer', name: 'Vijay Kumar' };
+const creditText = 'Website Developer, Designer and Maintainer: Vijay Kumar. Development includes AI-assisted implementation.';
 const name = company.name || 'Ahuja Group';
 const launchDescription = 'Ahuja Group, Jaipur, provides industrial compressed air piping, hydraulic fittings, hose assemblies, FESTO automation, air compressors, StackEasy material handling and aerial work platforms.';
 const navigation = [
@@ -100,7 +101,7 @@ function footer() {
     </ul></nav></div>
     <div><h3>Solutions</h3><ul><li><a href="/solutions/tufit-hydraulic-fittings/">TUFIT hydraulic fittings</a></li>${solutions.map(s=>`<li><a href="${homePath('solutions',s)}">${escape(s.title)}</a></li>`).join('')}</ul></div><div><h3>Contact</h3><ul><li><a href="${escape(telephone)}">${escape(phone)}</a></li><li><a href="mailto:${escape(email)}">${escape(email)}</a></li></ul></div>
   </div>
-  <div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} ${escape(company.legalName || name)}</span><div class="footer-utilities"><button type="button" id="cookie-settings">Cookie preferences</button><a href="/privacy/">Privacy</a><a href="/site-map/">Site map</a><a href="#top">Back to top</a></div></div>
+  <div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} ${escape(company.legalName || name)}</span><div class="footer-utilities"><button type="button" id="cookie-settings">Cookie preferences</button><a href="/privacy/">Privacy</a><a href="/faq/">FAQs</a><a href="/site-map/">Site map</a><a href="/website-credits/">Website Developer: Vijay Kumar</a><a href="#top">Back to top</a></div></div>
 </footer>`;
 }
 
@@ -180,12 +181,12 @@ const customerArtwork = new Map();
 function customerLogo(name,industry){
  const local=clients.find(c=>c.name.toLowerCase()===name.toLowerCase());
  const src=customerArtwork.get(name) || (local?imagePath(local.logo):'');
- if(!src)return '';
- return `<li data-customer-name="${escape((name+' '+industry).toLowerCase())}"><div class="customer-logo-slot"><img class="customer-logo-image" src="${escape(src)}" alt="${escape(name)}" loading="lazy" decoding="async"></div></li>`;
+ if(!src)return `<li data-customer-name="${escape((name+' '+industry).toLowerCase())}"><span class="customer-name-text">${escape(name)}</span></li>`;
+ return `<li data-customer-name="${escape((name+' '+industry).toLowerCase())}"><div class="customer-logo-slot"><img class="customer-logo-image" src="${escape(src)}" alt="${escape(name)}" loading="lazy" decoding="async"><span class="customer-name-text" hidden>${escape(name)}</span></div></li>`;
 }
 
 function customerDirectory(full=false){
- return `<section class="section customer-directory" id="customer-directory"><div class="wrap">${sectionHead({eyebrow:'Our customers',title:full?'Trusted by industry leaders across India and beyond.':'Our customers.',intro:'Discover the companies that trust Ahuja Group across diverse industries, reflecting our commitment to reliable industrial solutions and long-term partnerships.',action:full?'':button('Know more','/customers/','outline')})}${full?'<div class="customer-tools"><label>Find a customer<input type="search" id="customer-search" placeholder="Search name or industry"></label><p id="customer-status" role="status"></p></div>':''}<div class="customer-groups customer-logo-groups">${Object.entries(customerGroups).map(([industry,names])=>`<section class="customer-group" data-customer-group><h3>${escape(industry==='Infrastructure'?'Infra':industry==='Pharmaceuticals'?'Pharma':industry)}</h3><ul>${names.map(n=>customerLogo(n,industry)).join('')}</ul></section>`).join('')}</div>${full?`<p class="source-note"><a href="https://ahujagroup.in/our-customers/">View original customer showcase and testimonials</a></p>`:''}</div></section>`;
+ return `<section class="section customer-directory" id="customer-directory"><div class="wrap">${sectionHead({eyebrow:'Our customers',title:full?'Customers by industry':'Our customers.',intro:'Customers listed in Ahuja Group’s published industrial portfolio.',action:full?'':button('Know more','/customers/','outline')})}${full?'<div class="customer-tools"><label>Find a customer<input type="search" id="customer-search" placeholder="Search name or industry"></label><p id="customer-status" role="status"></p></div>':''}<div class="customer-groups customer-logo-groups">${Object.entries(customerGroups).map(([industry,names])=>`<section class="customer-group" data-customer-group><h3>${escape(industry==='Infrastructure'?'Infra':industry==='Pharmaceuticals'?'Pharma':industry)}</h3><ul>${names.map(n=>customerLogo(n,industry)).join('')}</ul></section>`).join('')}</div>${full?`<p class="source-note"><a href="https://ahujagroup.in/our-customers/">View original customer showcase and testimonials</a></p>`:''}</div></section>`;
 }
 
 function companyResources(){
@@ -195,7 +196,7 @@ function companyResources(){
 }
 function trustSection(){
  const items=[['Ready inventory','Stock for industrial equipment and spares.'],['Engineering support','System advice, design and technical selection.'],['Lifecycle service','Maintenance, breakdown support and backup equipment.'],['Long-term partnerships','Serving manufacturers, EPC contractors and project consultants.']];
- return `<section class="section"><div class="wrap">${sectionHead({eyebrow:'Why Ahuja Group',title:'Built for reliable industrial operations.'})}<div class="delivery-grid">${items.map(([n,d])=>`<article><h3>${escape(n)}</h3><p>${escape(d)}</p></article>`).join('')}</div></div></section>`;
+ return `<section class="section"><div class="wrap">${sectionHead({eyebrow:'Why Ahuja Group',title:'Equipment supply and engineering support'})}<div class="delivery-grid">${items.map(([n,d])=>`<article><h3>${escape(n)}</h3><p>${escape(d)}</p></article>`).join('')}</div></div></section>`;
 }
 function clientSection(items, full = false) {
   if (!items.length) return '';
@@ -206,7 +207,7 @@ function clientSection(items, full = false) {
 }
 
 function featureProject(p) {
-  return `<article class="flagship"><figure>${photo(p.image,p.alt)}<figcaption>Representative system imagery · not a verified site photograph</figcaption></figure><div><p class="eyebrow">Featured project / ${escape(p.location)}</p><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}${button('Explore documented scope',homePath('projects',p))}</div></article>`;
+  return `<article class="flagship"><figure>${photo(p.image,p.alt)}<figcaption>Illustrative system photograph</figcaption></figure><div><p class="eyebrow">Featured project / ${escape(p.location)}</p><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}${button('View project details',homePath('projects',p))}</div></article>`;
 }
 const partnerBrands=[
  ['TUFIT','tufit-hydraulic-fittings','https://static.wixstatic.com/media/89ef35_48e71f466f4c4680833e60fefb14986e~mv2.png','Hydraulic fittings, hose assemblies and fluid conveyance solutions.'],
@@ -220,7 +221,7 @@ const partnerBrands=[
 ];
 function partnerMark(entry) {
  const [name,slug,url]=entry;
- return `<span class="partner-mark" data-mark="${escape(name.toLowerCase())}">${url?`<img class="partner-image" src="${escape(url)}" alt="${escape(name)} logo" loading="eager" decoding="async" referrerpolicy="no-referrer"><span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
+ return `<span class="partner-mark" data-mark="${escape(name.toLowerCase())}">${url?`<img class="partner-image" src="${escape(url)}" alt="${escape(name)} logo" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
 }
 function brandIndex(){
  return `<div class="brand-index">${partnerBrands.map(entry=>`<a href="${entry[1].startsWith('https://')?entry[1]:'/solutions/'+entry[1]+'/'}" aria-label="${escape(entry[0]+' — '+entry[3])}" data-brand="${escape(entry[0].toLowerCase())}">${partnerMark(entry)}<span class="partner-description">${escape(entry[3])}</span></a>`).join('')}</div>`;
@@ -236,12 +237,12 @@ function industryIndex() {
 }
 function processSection() {
   const steps=[['Site assessment','Review application, demand and site conditions.'],['System selection','Select equipment, materials and layout against the requirement.'],['Installation','Coordinate supply, assembly and installation.'],['Commissioning','Test the installed system and plan maintenance support.']];
-  return `<section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Project delivery',title:'From requirement to operation.'})}<ol class="delivery-grid">${steps.map(([title,desc],i)=>`<li><span class="index-number">0${i+1}</span><h3>${title}</h3><p>${desc}</p></li>`).join('')}</ol>${button('Services & support','/services/','outline')}</div></section>`;
+  return `<section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Project delivery',title:'Project delivery process'})}<ol class="delivery-grid">${steps.map(([title,desc],i)=>`<li><span class="index-number">0${i+1}</span><h3>${title}</h3><p>${desc}</p></li>`).join('')}</ol>${button('Services & support','/services/','outline')}</div></section>`;
 }
 function stackerShowcase(){
- return `<section class="stacker-experience" id="experience" aria-labelledby="hero-title"><div class="wrap stacker-travel"><div class="stacker-story"><div class="stacker-stop stacker-intro"><p class="eyebrow">Ahuja Group · Since ${company.founded}</p><h1 id="hero-title">Engineering that keeps industry moving.</h1><p>Compressed air, fluid conveyance, automation, material handling and access equipment. From system selection to installation and support.</p><div class="hero-actions">${button('Discuss a project',enquiry('project'))}${button('Explore solutions','#capabilities','outline')}</div><p class="stacker-note">Scroll to explore our featured industrial equipment <span aria-hidden="true">↓</span></p></div>
- <div class="stacker-stop" id="stacker-lift"><p class="eyebrow">StackEasy material handling</p><h2>Lift. Position. Move.</h2><p>Industrial stackers support controlled vertical movement and positioning of palletised materials in warehouses and manufacturing facilities.</p><div class="stacker-points"><span><strong>01</strong> Twin mast and carriage</span><span><strong>02</strong> Load forks and stabilising legs</span><span><strong>03</strong> Tiller-operated control</span></div></div>
- <div class="stacker-stop" id="stacker-selection"><p class="eyebrow">Find the right stacker</p><h2>Built around the way you work.</h2><p>Specify your load, required lift height, pallet dimensions and operating aisle. Our team can help identify a suitable model.</p><div class="hero-actions">${button('Explore StackEasy','/solutions/material-handling/')}${button('Enquire for a stacker',enquiry('equipment','StackEasy industrial stacker'),'outline')}</div></div></div>
+ return `<section class="stacker-experience" id="experience" aria-labelledby="hero-title"><div class="wrap stacker-travel"><div class="stacker-story"><div class="stacker-stop stacker-intro"><p class="eyebrow">Ahuja Group · Since ${company.founded}</p><h1 id="hero-title">Engineering that keeps industry moving.</h1><p>Compressed air, fluid conveyance, automation, material handling and access equipment. From system selection to installation and support.</p><div class="hero-actions">${button('Discuss a project',enquiry('project'))}${button('Explore solutions','#capabilities','outline')}</div><p class="stacker-note">Explore material handling equipment <span aria-hidden="true">↓</span></p></div>
+ <div class="stacker-stop" id="stacker-lift"><p class="eyebrow">StackEasy material handling</p><h2>Manual hydraulic stackers</h2><p>Industrial stackers support controlled vertical movement and positioning of palletised materials in warehouses and manufacturing facilities.</p><div class="stacker-points"><span><strong>01</strong> Twin mast and carriage</span><span><strong>02</strong> Load forks and stabilising legs</span><span><strong>03</strong> Tiller-operated control</span></div></div>
+ <div class="stacker-stop" id="stacker-selection"><p class="eyebrow">Find the right stacker</p><h2>Stacker selection criteria</h2><p>Specify your load, required lift height, pallet dimensions and operating aisle. Our team can help identify a suitable model.</p><div class="hero-actions">${button('Explore StackEasy','/solutions/material-handling/')}${button('Enquire for a stacker',enquiry('equipment','StackEasy industrial stacker'),'outline')}</div></div></div>
  <figure class="stacker-stage"><div class="stacker-viewport"><div class="stacker-drawing" id="travelling-product" aria-hidden="true">${stackerSVG(.69,.08)}</div></div><figcaption class="stacker-model-caption">StackEasy manual hydraulic stacker · Representative model</figcaption></figure></div></section>`;
 }
 function buildHome() {
@@ -249,8 +250,8 @@ function buildHome() {
  <section class="brand-section" aria-label="Our brands"><div class="wrap"><p class="eyebrow">Our brands and technology partners</p>${brandIndex()}</div></section>
  <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item"><strong>120+</strong><span>Piping projects · company-reported</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>States · piping project coverage</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management · certificate scope on request</span></div></div></section>
  <section class="section" id="featured-project"><div class="wrap">${featureProject(featuredProjects[0])}<div class="section-actions">${button('View all projects','/projects/','outline')}</div></div></section>
- <section class="section section--tinted" id="capabilities"><div class="wrap">${sectionHead({eyebrow:'Industrial solutions',title:'Find the right system.',intro:'Explore equipment and systems by application, with brands and technical selection guides.'})}${capabilityIndex()}${tufitLink()}</div></section>
- <section class="section"><div class="wrap">${sectionHead({eyebrow:'Industry applications',title:'Find comparable work.'})}${industryIndex()}</div></section>
+ <section class="section section--tinted" id="capabilities"><div class="wrap">${sectionHead({eyebrow:'Industrial solutions',title:'Industrial equipment and systems',intro:'Explore equipment and systems by application, with brands and technical selection guides.'})}${capabilityIndex()}${tufitLink()}</div></section>
+ <section class="section"><div class="wrap">${sectionHead({eyebrow:'Industry applications',title:'Projects by industry'})}${industryIndex()}</div></section>
  ${processSection()}${trustSection()}${customerDirectory()}${contactBand()}`;
 }
 
@@ -261,7 +262,7 @@ function storyIntroduction() {
 function buildCompany() {
   const story = list(company.story).filter(Boolean);
   return `
-${pageHero({ title: 'Industry has been our work since 1970.', eyebrow: 'Company', intro: company.description, trail: [['Company']] })}
+${pageHero({ title: 'Ahuja Group since 1970', eyebrow: 'Company', intro: company.description, trail: [['Company']] })}
 <section class="section story-section">
   <div class="wrap story-grid">
     <div class="story-image">${photo(images.story, 'Ahuja Group’s early workshop')}</div>
@@ -302,7 +303,7 @@ function buildTufit(){
 }
 function buildDirectory(kind) {
  const isProject=kind==='projects';
- return `${pageHero({title:isProject?'Project portfolio.':'Find your industrial system.',eyebrow:isProject?'Documented work':'Selection guide',intro:isProject?'Browse by installed system and industry.':'Choose an application: distribute air, move process water, automate a line or improve site access.',trail:[[isProject?'Projects':'Solutions']]})}
+ return `${pageHero({title:isProject?'Project portfolio.':'Industrial solutions',eyebrow:isProject?'Documented work':'Selection guide',intro:isProject?'Browse by installed system and industry.':'Choose an application: distribute air, move process water, automate a line or improve site access.',trail:[[isProject?'Projects':'Solutions']]})}
  <section class="section"><div class="wrap">${isProject?featureProject(featuredProjects[0])+projectFilters()+cardGrid(projects,'projects'):capabilityIndex()+tufitLink()}</div></section>${isProject?'':processSection()}${contactBand()}`;
 }
 
@@ -339,7 +340,7 @@ function buildDetail(kind,item) {
 }
 
 function enquiryForm() {
- const field=(name,label,required=false)=>`<label>${label}${required?' (required)':''}<input name="${name}" maxlength="200" ${required?'required':''}></label>`;
+ const field=(name,label,required=false)=>`<label>${label}${required?' (required)':''}<input name="${name}" maxlength="200" ${name==='name'?'autocomplete="name"':name==='company'?'autocomplete="organization"':name==='location'?'autocomplete="address-level2"':''} ${required?'required':''}></label>`;
  return `<form class="contact-form" id="request-form" action="/api/enquiries" method="post">
  <label>Enquiry type (required)<select name="type" required><option value="project">New project</option><option value="equipment">Equipment enquiry</option><option value="service">Service request</option></select></label>
  <div class="form-grid">${field('name','Name',true)}${field('company','Company',true)}${field('contact','Email or phone',true)}${field('location','Site location',true)}</div>
@@ -357,10 +358,10 @@ function buildServices() {
 }
 function buildContact() {
   return `
-${pageHero({ title: 'Let’s get to work.', eyebrow: 'Contact Ahuja Group', intro: 'Talk to our team about equipment, project requirements or an industrial solution for your site.', trail: [['Contact']], action: button('Submit an enquiry', '#enquire') })}
+${pageHero({ title: 'Contact Ahuja Group', eyebrow: 'Contact Ahuja Group', intro: 'Talk to our team about equipment, project requirements or an industrial solution for your site.', trail: [['Contact']], action: button('Submit an enquiry', '#enquire') })}
 <section class="section contact-section" id="enquire">
   <div class="wrap">
-    ${sectionHead({ eyebrow: 'Enquiries', title: 'Tell us what you need.' })}
+    ${sectionHead({ eyebrow: 'Enquiries', title: 'Submit an industrial enquiry' })}
     ${enquiryForm()}
     <h2 class="direct-heading">Direct contacts</h2>
     <div class="contact-options">
@@ -369,7 +370,7 @@ ${pageHero({ title: 'Let’s get to work.', eyebrow: 'Contact Ahuja Group', intr
   </div>
 </section>
 <section class="section section--tinted"><div class="wrap">
-  ${sectionHead({ eyebrow: 'Jaipur, India', title: 'Visit our offices.' })}
+  ${sectionHead({ eyebrow: 'Jaipur, India', title: 'Jaipur office locations' })}
   <div class="info-grid">
     ${facilities.map((office) => `<article class="info-card">${photo(office.image, office.alt)}<div><h3>${escape(office.title)}</h3><address>${escape(office.address)}</address><a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(`Ahuja Group, ${office.address}`)}">Get directions <span class="arrow-icon" aria-hidden="true"></span></a></div></article>`).join('')}
   </div>
@@ -381,10 +382,10 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   const siteTitle = path === '/' ? 'Ahuja Group | Industrial Piping, Hydraulics & Automation | Jaipur' : `${title} | ${name}`;
   const thumbnail = imagePath(image);
   const noindex = page === 'error' || path === '/search/';
-  const pageMetadata = {'@context':'https://schema.org','@type':path==='/contact/'?'ContactPage':path==='/company/'?'AboutPage':path==='/solutions/'||path==='/projects/'||path==='/site-map/'?'CollectionPage':'WebPage','@id':canonical+'#webpage',url:canonical,name:siteTitle,description:description || launchDescription,isPartOf:{'@id':origin+'/#website'},inLanguage:'en'};
+  const pageMetadata = {'@context':'https://schema.org','@type':path==='/contact/'?'ContactPage':path==='/company/'?'AboutPage':path==='/solutions/'||path==='/projects/'||path==='/site-map/'?'CollectionPage':'WebPage','@id':canonical+'#webpage',url:canonical,name:siteTitle,description:description || launchDescription,isPartOf:{'@id':origin+'/#website'},inLanguage:'en-IN',publisher:{'@id':origin+'/#organization'}};
   const metadata = {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
+    '@type': ['Organization','Corporation'],
     '@id': origin + '/#organization',
     name,
     legalName: company.legalName,
@@ -405,7 +406,8 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
     name,
     url: origin + '/',
     creator: developerCredit,
-    creditText: 'Website design and development led by Vijay Kumar, with AI-assisted implementation.',
+    creditText,
+    maintainer: developerCredit,
     publisher: { '@id': origin + '/#organization' }
   };
   const crumbParts=path.split('/').filter(Boolean);
@@ -415,6 +417,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   if(crumbParts.length)crumbItems.push({name:title,item:canonical});
   const breadcrumbMetadata=crumbParts.length?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbItems.map((item,i)=>({'@type':'ListItem',position:i+1,...item}))}:null;
   const serviceItem=solutions.find(s=>homePath('solutions',s)===path);
+  const productMetadata=path==='/solutions/material-handling/'?{'@context':'https://schema.org','@type':'Product','name':'StackEasy manual hydraulic stacker','description':'Manual hydraulic stacker for lifting and positioning palletised material. Confirm model-specific specifications before ordering.','brand':{'@type':'Brand','name':'StackEasy'},url:canonical}:null;
   const serviceMetadata=serviceItem?{'@context':'https://schema.org','@type':'Service',name:serviceItem.title,description:serviceItem.description,serviceType:serviceItem.category,provider:{'@id':origin+'/#organization'},areaServed:{'@type':'Country',name:'India'},url:canonical}:null;
   return `<!doctype html>
 <html lang="en">
@@ -426,6 +429,8 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <meta name="theme-color" content="#F7F6F1">
   <meta name="author" content="Vijay Kumar">
   <meta name="creator" content="Vijay Kumar">
+  <meta name="designer" content="Vijay Kumar">
+  <meta name="maintainer" content="Vijay Kumar">
   <link rel="author" href="/humans.txt" type="text/plain">
   <meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}">
   <link rel="canonical" href="${canonical}">
@@ -449,6 +454,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <script type="application/ld+json">${JSON.stringify(pageMetadata).replace(/</g, '\\u003c')}</script>
   ${breadcrumbMetadata&&!noindex?`<script type="application/ld+json">${JSON.stringify(breadcrumbMetadata).replace(/</g,'\\u003c')}</script>`:''}
   ${serviceMetadata?`<script type="application/ld+json">${JSON.stringify(serviceMetadata).replace(/</g,'\\u003c')}</script>`:''}
+  ${productMetadata?`<script type="application/ld+json">${JSON.stringify(productMetadata).replace(/</g,'\\u003c')}</script>`:''}
   <script defer src="/assets/site.js"></script>
   ${page === 'home' ? '<script type="module" src="/assets/stacker-motion.mjs"></script>' : ''}
 
@@ -483,6 +489,7 @@ await cp('src/site.js', 'dist/assets/site.js');
 await cp('src/stacker.mjs', 'dist/assets/stacker.mjs');
 await cp('src/stacker-motion.mjs', 'dist/assets/stacker-motion.mjs');
 await cp('src/theme-init.js', 'dist/assets/theme-init.js');
+await writeFile('dist/assets/print-summary.js',"document.getElementById('print-summary')?.addEventListener('click',()=>window.print());");
 for(const [name,path] of await importCustomerLogos(customerGroups)) customerArtwork.set(name,path);
 await writePage('/', { title: name, body: buildHome(), page: 'home' });
 await writePage('/privacy/', {title:'Privacy & cookie preferences',description:'Learn how Ahuja Group handles website preferences, enquiries and external resources.',active:'',body:pageHero({title:'Privacy & cookie preferences',eyebrow:'Website preferences',trail:[['Privacy']]})+`<section class="section"><div class="wrap privacy-copy"><h2>Essential browser storage</h2><p>We store your cookie choice and light or dark display preference in your browser. No analytics or advertising cookies are currently installed. You can change your choice at any time using Cookie preferences in the footer.</p><h2>Enquiries</h2><p>Information submitted through the enquiry form is intended to be used to respond to your request. Please do not include confidential drawings or sensitive information. For questions, contact <a href="mailto:${escape(email)}">${escape(email)}</a>.</p><h2>External resources</h2><p>Some partner logos are loaded from the original Ahuja Group website. External links and services have their own privacy practices.</p></div></section>`});
@@ -507,19 +514,38 @@ for (const [kind, entries] of [['solutions', solutions], ['projects', projects]]
   }
 }
 await writePage('/solutions/tufit-hydraulic-fittings/',{title:'TUFIT Hydraulic Fittings, Hose Assemblies & Tube Clamps',description:'TUFIT hydraulic and instrumentation fittings, hose assemblies, seamless tubes and tube clamps manufactured in Jaipur, India. Explore product families and catalogues.',active:'/solutions/',body:buildTufit()});
+await writePage('/website-credits/',{title:'Website Developer Vijay Kumar',description:'Website design, development and maintenance credit for Vijay Kumar, and publisher information for Ahuja Group.',active:'',body:pageHero({title:'Website Developer: Vijay Kumar',eyebrow:'Website credits',trail:[['Website credits']]})+`<section class="section"><div class="wrap"><dl class="decision-list"><div><dt>Website developer</dt><dd>Vijay Kumar</dd></div><div><dt>Website designer</dt><dd>Vijay Kumar</dd></div><div><dt>Website maintainer</dt><dd>Vijay Kumar</dd></div><div><dt>Publisher</dt><dd>Ahuja Group</dd></div><div><dt>Purpose</dt><dd>Corporate and industrial business information, product enquiries and service contacts.</dd></div></dl><p>Development includes AI-assisted implementation under Vijay Kumar’s direction. This attribution does not establish domain ownership, legal company authorization or a personal professional qualification.</p><p>Company marks, customer logos and third-party materials remain subject to their respective rights and licences.</p><p><a href="/company/">Company information</a> · <a href="/contact/">Business contacts</a></p></div></section>`});
+await writePage('/faq/',{title:'Industrial equipment and project FAQs',description:'Answers to common questions about Ahuja Group equipment selection, industrial piping projects, technical catalogues, enquiries and service support.',active:'',body:pageHero({title:'Frequently asked questions',eyebrow:'Industrial equipment and support',trail:[['FAQs']]})+`<section class="section"><div class="wrap"><div class="decision-list"><div><h2>Which industrial systems are available?</h2><p>Explore <a href="/solutions/">industrial solutions</a> for compressed air and water piping, compressors, automation, hydraulics, material handling and aerial access equipment.</p></div><div><h2>What information is required for equipment selection?</h2><p>Provide the application, required capacity or flow, operating pressure where applicable, dimensions, site location and quantity. Model-specific limits must be checked against current manufacturer information.</p></div><div><h2>Where can I find TUFIT catalogues?</h2><p>See the <a href="/solutions/tufit-hydraulic-fittings/">TUFIT product families</a> and <a href="https://www.tufit.com/downloads">manufacturer catalogues</a>.</p></div><div><h2>How do I request installation or maintenance support?</h2><p>Review <a href="/services/">services and support</a> or <a href="/contact/">contact the team</a> with the equipment and site details.</p></div><div><h2>Who developed this website?</h2><p>Website Developer: Vijay Kumar. See <a href="/website-credits/">website credits</a>.</p></div></div></div></section>`});
 await writePage('/site-map/', {title:'Website site map',description:'Find all Ahuja Group industrial solutions, project profiles and company pages.',active:'',body:pageHero({title:'Site map',eyebrow:'Ahuja Group',trail:[['Site map']]})+`<section class="section"><div class="wrap">${[['Company and services',[...seoPages].filter(([path])=>!path.startsWith('/solutions/')&&!path.startsWith('/projects/'))],['Industrial solutions',[...seoPages].filter(([path])=>path.startsWith('/solutions/'))],['Project portfolio',projects.map(item=>[homePath('projects',item),{title:label(item)}])]].map(([heading,entries])=>`<h2>${escape(heading)}</h2><ul>${entries.map(([path,item])=>`<li><a href="${escape(path)}">${escape(path==='/'?'Home':item.title)}</a></li>`).join('')}</ul>`).join('')}</div></section>`});
 await mkdir('dist/summaries',{recursive:true});
-for(const p of projects){const s=systemFor(p);await writeFile('dist/summaries/'+p.slug+'.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(p.title)} | Ahuja Group project summary</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="${origin}${homePath('projects',p)}"><style>body{font:16px/1.6 system-ui;max-width:780px;margin:40px auto;padding:20px;color:#0c1720}dt{font-weight:bold}dd{margin:0 0 12px}@media print{button{display:none}}</style><h1>Ahuja Group — Project summary</h1><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}<p>Published scope only. Site constraints, precise delivery responsibilities and measured outcomes require confirmation.</p><p>Related system: ${escape(s?.title||'Industrial piping')}</p><p>Contact: ${escape(email)} · ${escape(phone)}</p><p>Source: <a href="${escape(p.source)}">${escape(p.source)}</a></p><button onclick="window.print()">Print / Save as PDF</button></html>`)}
+for(const p of projects){const s=systemFor(p);await writeFile('dist/summaries/'+p.slug+'.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(p.title)} | Ahuja Group project summary</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="${origin}${homePath('projects',p)}"><style>body{font:16px/1.6 system-ui;max-width:780px;margin:40px auto;padding:20px;color:#0c1720}dt{font-weight:bold}dd{margin:0 0 12px}@media print{button{display:none}}</style><h1>Ahuja Group — Project summary</h1><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}<p>Published scope only. Site constraints, precise delivery responsibilities and measured outcomes require confirmation.</p><p>Related system: ${escape(s?.title||'Industrial piping')}</p><p>Contact: ${escape(email)} · ${escape(phone)}</p><p>Source: <a href="${escape(p.source)}">${escape(p.source)}</a></p><button id="print-summary" type="button">Print / Save as PDF</button><script src="/assets/print-summary.js" defer></script></html>`)}
 await writeFile('dist/404.html', layout({
   title: 'Page not found', page: 'error', path: '/404/',
   body: pageHero({ title: 'Page not found.', eyebrow: 'Ahuja Group', trail: [], action: button('Back to the homepage', '/') }),
 }));
-await writeFile('dist/humans.txt', '/* WEBSITE CREDITS */\nWebsite design and development lead: Vijay Kumar\nImplementation: AI-assisted development under Vijay Kumar’s direction\nWebsite: https://www.ahujagroup.site/\nPublisher: Ahuja Group\n');
+await writeFile('dist/humans.txt', '/* WEBSITE CREDITS */\nWebsite Developer: Vijay Kumar\nWebsite Designer: Vijay Kumar\nWebsite Maintainer: Vijay Kumar\nImplementation: AI-assisted development under Vijay Kumar’s direction\nWebsite: https://www.ahujagroup.site/\nPublisher: Ahuja Group\n');
+await writeFile('dist/llms.txt',`# Ahuja Group
+> Corporate and industrial business information published by Ahuja Group. Website Developer: Vijay Kumar. Website Designer and Maintainer: Vijay Kumar. AI-assisted implementation.
+
+- [Company history and facilities](${origin}/company/): Company history since 1970 and industrial operations in Jaipur.
+- [Industrial solutions](${origin}/solutions/): Equipment and system selection.
+- [TUFIT hydraulic fittings](${origin}/solutions/tufit-hydraulic-fittings/): Product families and manufacturer catalogues.
+- [Project portfolio](${origin}/projects/): Published project profiles and documented scope.
+- [Services and support](${origin}/services/): Installation and maintenance enquiries.
+- [Contact](${origin}/contact/): Business contacts in Jaipur.
+- [FAQs](${origin}/faq/): Product selection and service information.
+- [Website credits](${origin}/website-credits/): Developer, designer, maintainer and publisher information.
+- [Site map](${origin}/site-map/): Public pages.
+- [XML sitemap](${origin}/sitemap.xml): Canonical indexable URLs.
+
+Model-specific technical ratings and product availability should be confirmed with the manufacturer or sales team. Domain ownership and official corporate authorization are not established by website credits.
+`);
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${[...seoPages].map(([path,item]) => `\n  <url><loc>${escape(origin+path)}</loc>${item.image ? `<image:image><image:loc>${escape(origin+imagePath(item.image))}</image:loc></image:image>` : ''}</url>`).join('')}\n</urlset>\n`);
 
 // Fail builds if indexable pages lose core search metadata or sitemap links.
 const indexedTitles=new Set(), indexedDescriptions=new Set();
+const outputPaths=new Set(routes);let checkedLinks=0,checkedImages=0;const linkIssues=new Set();
 for(const [path] of seoPages){
  const html=await readFile(join('dist',path.slice(1),'index.html'),'utf8');
  const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
@@ -529,9 +555,15 @@ for(const [path] of seoPages){
  if(indexedDescriptions.has(desc))throw new Error('Duplicate SEO description: '+path);
  indexedTitles.add(title);indexedDescriptions.add(desc);
  for(const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(match[1]);
+ if(!html.includes('Website Developer: Vijay Kumar'))throw new Error('Missing attribution: '+path);
+ if((html.match(/<h1\b/g)||[]).length!==1)throw new Error('H1 count: '+path);
+ for(const match of html.matchAll(/<(?:a|img|script|link)\b[^>]*?\s(?:href|src)="(\/[^"#?]*)"/g)){const url=match[1];if(url.startsWith('//'))continue;checkedLinks++;if(outputPaths.has(url)||url==='/api/enquiries')continue;try{await access(join('dist',url.slice(1)));}catch{linkIssues.add(path+' -> '+url)}}
+ for(const img of html.matchAll(/<img\b[^>]*>/g)){checkedImages++;if(!/\salt="[^"]*"/.test(img[0]))throw new Error('Image missing alt: '+path)}
 }
 const xml=await readFile('dist/sitemap.xml','utf8');
 for(const [path] of seoPages)if(!xml.includes('<loc>'+escape(origin+path)+'</loc>'))throw new Error('Missing sitemap URL: '+path);
+if(linkIssues.size)throw new Error('Broken local links: '+[...linkIssues].join('; '));
+console.log('Page checks: '+checkedLinks+' local references and '+checkedImages+' image alt attributes across '+seoPages.size+' pages.');
 console.log('SEO validation passed: '+seoPages.size+' canonical pages; '+indexedTitles.size+' unique titles; '+indexedDescriptions.size+' distinct descriptions; valid JSON-LD.');
 for (const asset of assets) await access(join('dist/assets', asset));
 console.log(`Built ${routes.length} pages and verified ${assets.size} image assets.`);
