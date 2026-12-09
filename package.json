@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node --test tests/*.test.mjs && node src/build.mjs",
+    "build": "node --check src/site.js && node --check src/cursor-effects.mjs && node --check src/scroll-effects.mjs && node --test tests/*.test.mjs && node src/build.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "devDependencies": {

@@ -5,6 +5,8 @@ import { importCustomerLogos } from './customer-logos.mjs';
 import { stackerSVG } from './stacker.mjs';
 import { access, cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
+const assetVersion=createHash('sha256').update(await readFile('src/site.css')).update(await readFile('src/site.js')).update(await readFile('src/cursor-effects.mjs')).update(await readFile('src/logo-assets.mjs')).update(await readFile('src/scroll-effects.mjs')).digest('hex').slice(0,12);
 import {
   company, solutions, projects, facilities, organizations, clients, images, services, contacts, customerGroups,
 } from './content.mjs';
@@ -83,7 +85,7 @@ function header(active) {
     ${brand()}
     <div class="header-controls"><button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false"><span aria-hidden="true">☾</span><span class="theme-label">Dark</span></button><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation"><span>Menu</span><span class="menu-icon" aria-hidden="true"></span></button></div>
     <nav class="site-nav" id="main-navigation" aria-label="Main navigation">
-      ${navigation.map(([title, href]) => href === '/solutions/' ? `<div class="nav-solutions"><a href="/solutions/"${active === href ? ' aria-current="page"' : ''}>Solutions</a><details><summary aria-label="Browse solutions">▾</summary><div class="nav-popover"><a href="/solutions/tufit-hydraulic-fittings/"><strong>TUFIT Hydraulic Fittings</strong><span>Tube fittings, hose assemblies, clamps and seamless tubes</span></a>${solutions.map(s=>`<a href="${homePath('solutions',s)}"><strong>${escape(s.title)}</strong><span>${escape(s.brand)} · ${escape(s.description)}</span></a>`).join('')}</div></details></div>` : `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${title}</a>`).join('\n')}
+      ${navigation.map(([title, href]) => href === '/solutions/' ? `<div class="nav-solutions"><a href="/solutions/"${active === href ? ' aria-current="page"' : ''}>Solutions</a><button type="button" class="solutions-toggle" aria-label="Browse solutions" aria-expanded="false" aria-controls="solutions-menu">▾</button><div class="nav-popover" id="solutions-menu"><a href="/solutions/tufit-hydraulic-fittings/"><strong>TUFIT Hydraulic Fittings</strong><span>Tube fittings, hose assemblies, clamps and seamless tubes</span></a>${solutions.map(s=>`<a href="${homePath('solutions',s)}"><strong>${escape(s.title)}</strong><span>${escape(s.brand)} · ${escape(s.description)}</span></a>`).join('')}</div></div>` : `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${title}</a>`).join('\n')}
       ${button('Discuss a project', enquiry('project'))}
     </nav>
   </div>
@@ -185,7 +187,7 @@ const customerArtwork = new Map();
 const logoVariants = new Map();
 const partnerArtwork = new Map();
 const awardArtwork=new Map(),associationArtwork=new Map();
-function themeLogo(src,alt,cls='',eager=false){const v=logoVariants.get(src);const loading=eager?'eager':'lazy';return v?`<img class="${cls} logo-day" src="${escape(v.light)}" alt="${escape(alt)}" loading="${loading}" decoding="async"><img class="${cls} logo-night" src="${escape(v.dark)}" alt="${escape(alt)}" loading="lazy" decoding="async">`:`<img class="${cls} logo-unprocessed" src="${escape(src)}" alt="${escape(alt)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer">`;}
+function themeLogo(src,alt,cls='',eager=false){const v=logoVariants.get(src);const loading=eager?'eager':'lazy';return v?`<img class="${cls} logo-day" src="${escape(v.light)}?v=${assetVersion}" alt="${escape(alt)}" loading="${loading}" decoding="async"><img class="${cls} logo-night" src="${escape(v.dark)}?v=${assetVersion}" alt="${escape(alt)}" loading="${loading}" decoding="async">`:`<img class="${cls} logo-unprocessed" src="${escape(src)}" alt="${escape(alt)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer">`;}
 function customerLogo(name,industry){
  const local=clients.find(c=>c.name.toLowerCase()===name.toLowerCase());
  const src=customerArtwork.get(name) || (local?imagePath(local.logo):'');
@@ -232,7 +234,7 @@ function partnerMark(entry,eager=false) {
  return `<span class="partner-mark" data-mark="${escape(name.toLowerCase())}">${url?`${themeLogo(url,name+' logo','partner-image',eager)}<span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
 }
 function brandIndex(){
- return `<div class="brand-index">${partnerBrands.map(entry=>`<a href="${entry[1].startsWith('https://')?entry[1]:'/solutions/'+entry[1]+'/'}" aria-label="${escape(entry[0]+' — '+entry[3])}" data-brand="${escape(entry[0].toLowerCase())}">${partnerMark(entry)}<span class="partner-description">${escape(entry[3])}</span></a>`).join('')}</div>`;
+ return `<div class="brand-index">${partnerBrands.map(entry=>`<a href="${entry[1].startsWith('https://')?entry[1]:'/solutions/'+entry[1]+'/'}" aria-label="${escape(entry[0]+' — '+entry[3])}" data-brand="${escape(entry[0].toLowerCase())}">${partnerMark(entry,true)}<span class="partner-description">${escape(entry[3])}</span></a>`).join('')}</div>`;
 }
 function brandsFor(s){const brand=String(s.brand||'').toLowerCase();return partnerBrands.filter(e=>e[1]===s.slug||(s.slug==='compressed-air-piping'&&e[0]==='KPT')||(brand&&brand.includes(e[0].toLowerCase())));}
 function solutionMarks(s){return `<div class="solution-marks">${brandsFor(s).map(e=>partnerMark(e)).join('')}</div>`;}
@@ -487,17 +489,17 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   ${thumbnail ? `<meta property="og:image" content="${origin}${escape(thumbnail)}">` : ''}
   <link rel="icon" href="${escape(imagePath(images.favicon))}" type="image/png" sizes="32x32">
   <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="/assets/theme-init.js"></script>
-  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme-init.js?v=${assetVersion}"></script>
+  <link rel="stylesheet" href="/assets/site.css?v=${assetVersion}">
   <script type="application/ld+json">${JSON.stringify(metadata).replace(/</g, '\\u003c')}</script>
   <script type="application/ld+json">${JSON.stringify(websiteMetadata).replace(/</g, '\\u003c')}</script>
   <script type="application/ld+json">${JSON.stringify(pageMetadata).replace(/</g, '\\u003c')}</script>
   ${breadcrumbMetadata&&!noindex?`<script type="application/ld+json">${JSON.stringify(breadcrumbMetadata).replace(/</g,'\\u003c')}</script>`:''}
   ${serviceMetadata?`<script type="application/ld+json">${JSON.stringify(serviceMetadata).replace(/</g,'\\u003c')}</script>`:''}
   ${productMetadata?`<script type="application/ld+json">${JSON.stringify(productMetadata).replace(/</g,'\\u003c')}</script>`:''}
-  <script defer src="/assets/site.js"></script>
-  <script type="module" src="/assets/scroll-effects.mjs"></script>
-  <script type="module" src="/assets/cursor-effects.mjs"></script>
+  <script defer src="/assets/site.js?v=${assetVersion}"></script>
+  <script type="module" src="/assets/scroll-effects.mjs?v=${assetVersion}"></script>
+  <script type="module" src="/assets/cursor-effects.mjs?v=${assetVersion}"></script>
   ${page === 'home' ? '<script type="module" src="/assets/stacker-motion.mjs"></script>' : ''}
 
   <noscript><style>.nav-toggle{display:none!important}@media(max-width:860px){.site-nav{display:flex!important;position:static!important;flex-wrap:wrap}.header-inner{flex-wrap:wrap}}</style></noscript>
@@ -506,7 +508,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <a class="skip-link" href="#main-content">Skip to content</a>
   ${header(active)}
   <main id="main-content" tabindex="-1">${body}</main>
-  <div id="cursor-glow" aria-hidden="true"></div>
+  <div id="cursor-glow" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span></div>
   ${footer()}
 <aside id="cookie-banner" class="cookie-banner" hidden aria-label="Cookie preferences"><div><h2>Cookie preferences</h2><p>We use essential browser storage to remember your preferences. Optional cookies are off unless you accept them. No advertising or analytics cookies are currently installed. <a href="/privacy/">Learn more</a>.</p></div><div class="cookie-actions"><button type="button" class="button button--outline" data-cookie="essential">Reject optional</button><button type="button" class="button button--solid" data-cookie="all">Accept all</button></div></aside>
 <dialog id="image-dialog" aria-label="Expanded engineering image"><button type="button" class="button" id="close-image">Close image</button><figure><img alt=""><figcaption></figcaption></figure></dialog>

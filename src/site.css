@@ -1000,3 +1000,31 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 :root[data-theme=dark] #cursor-glow::before{background:radial-gradient(circle,rgba(96,166,255,.13),rgba(96,166,255,.04) 38%,transparent 70%)}
 #cursor-glow.cursor-active{opacity:1}
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){#cursor-glow{display:none!important}}
+
+/* Logos are visible from HTML/CSS alone; never hide a lazy image awaiting a JS event. */
+:root:not([data-theme=dark]) .partner-mark img.partner-image.logo-day,
+:root[data-theme=dark] .partner-mark img.partner-image.logo-night,
+:root .partner-mark img.partner-image.logo-unprocessed{display:block!important}
+:root:not([data-theme=dark]) .partner-mark img.partner-image.logo-night,
+:root[data-theme=dark] .partner-mark img.partner-image.logo-day{display:none!important}
+:root .partner-mark:has(img.partner-image) .partner-fallback{display:none!important}
+:root .partner-mark.logo-failed img.partner-image{display:none!important}
+:root .partner-mark.logo-failed .partner-fallback{display:block!important}
+:root .partner-mark img.partner-image{opacity:1!important}
+:root[data-theme=dark] .partner-mark[data-mark=stackeasy] img.partner-image.logo-day.is-loaded{display:none!important}
+:root:not([data-theme=dark]) .partner-mark[data-mark=stackeasy] img.partner-image.logo-night.is-loaded{display:none!important}
+/* Dropdown panel is independent of details disclosure styling. */
+.nav-solutions .solutions-toggle{display:grid;place-items:center;min-width:36px;min-height:44px;padding:0 .4rem;border:0;background:transparent;color:var(--ink);cursor:pointer;font:inherit;border-radius:10px}
+.nav-solutions .nav-popover{display:none}
+.nav-solutions[data-open=true] .nav-popover{display:grid}
+@media(min-width:51.01rem) and (hover:hover){.nav-solutions:not([data-dismissed=true]):hover .nav-popover{display:grid}.nav-solutions .nav-popover{top:100%;left:0;max-height:min(70vh,32rem);overflow:auto}.nav-solutions .nav-popover a{min-height:46px}.nav-solutions[data-dismissed=true] .nav-popover{display:none}}
+@media(max-width:51rem){.nav-solutions{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.nav-solutions .solutions-toggle{grid-column:2;grid-row:1}.nav-solutions .nav-popover{grid-column:1/-1;position:static;width:100%;max-height:none;grid-template-columns:1fr}}
+/* Visible, non-intercepting cursor accent. Native pointer remains available. */
+#cursor-glow{z-index:999;transition:opacity .16s ease;pointer-events:none}
+#cursor-glow::before{width:220px;height:220px;left:-110px;top:-110px;background:radial-gradient(circle,rgba(38,95,165,.18),rgba(38,95,165,.055) 43%,transparent 70%)}
+:root[data-theme=dark] #cursor-glow::before{background:radial-gradient(circle,rgba(91,170,255,.24),rgba(91,170,255,.075) 43%,transparent 70%)}
+#cursor-glow .cursor-ring{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border:1.5px solid #3272bd;border-radius:50%;opacity:.84;transition:scale .18s ease,border-color .18s ease}
+#cursor-glow .cursor-dot{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#3272bd}
+:root[data-theme=dark] #cursor-glow .cursor-ring{border-color:#8ecbff}:root[data-theme=dark] #cursor-glow .cursor-dot{background:#8ecbff}
+#cursor-glow.cursor-link .cursor-ring{scale:1.45;border-color:#dc241f}
+@media(hover:none),(prefers-reduced-motion:reduce){#cursor-glow{display:none!important}}
