@@ -1038,7 +1038,7 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 
 /* Industrial fitting follows the pointer without replacing the native cursor. */
 #cursor-glow::before{display:none!important}
-#cursor-glow .cursor-fitting{position:absolute;left:14px;top:12px;width:66px;height:65px;max-width:none;object-fit:contain;transform:rotate(var(--cursor-tilt,0deg));transform-origin:center;filter:drop-shadow(0 4px 5px rgba(0,0,0,.22));transition:opacity .16s ease,scale .16s ease;pointer-events:none}
+#cursor-glow .cursor-fitting{position:absolute;left:10px;top:10px;width:44px;height:43px;max-width:none;object-fit:contain;transform:rotate(var(--cursor-tilt,0deg));transform-origin:center;filter:drop-shadow(0 4px 5px rgba(0,0,0,.22));transition:opacity .16s ease,scale .16s ease;pointer-events:none}
 :root[data-theme=dark] #cursor-glow .cursor-fitting{filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
 #cursor-glow.cursor-link .cursor-fitting{scale:.76;opacity:.7}
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){#cursor-glow{display:none!important}}

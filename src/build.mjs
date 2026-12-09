@@ -508,7 +508,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <a class="skip-link" href="#main-content">Skip to content</a>
   ${header(active)}
   <main id="main-content" tabindex="-1">${body}</main>
-  <div id="cursor-glow" aria-hidden="true"><img class="cursor-fitting" src="/assets/cursor-fitting.webp?v=${assetVersion}" alt="" width="86" height="85" decoding="async"></div>
+  <div id="cursor-glow" aria-hidden="true"><img class="cursor-fitting" src="/assets/cursor-fitting.webp?v=${assetVersion}" alt="" width="44" height="43" decoding="async"></div>
   ${footer()}
 <aside id="cookie-banner" class="cookie-banner" hidden aria-label="Cookie preferences"><div><h2>Cookie preferences</h2><p>We use essential browser storage to remember your preferences. Optional cookies are off unless you accept them. No advertising or analytics cookies are currently installed. <a href="/privacy/">Learn more</a>.</p></div><div class="cookie-actions"><button type="button" class="button button--outline" data-cookie="essential">Reject optional</button><button type="button" class="button button--solid" data-cookie="all">Accept all</button></div></aside>
 <dialog id="image-dialog" aria-label="Expanded engineering image"><button type="button" class="button" id="close-image">Close image</button><figure><img alt=""><figcaption></figcaption></figure></dialog>
