@@ -9,7 +9,7 @@ import {
 const origin = 'https://www.ahujagroup.site';
 const developerCredit = { '@type': 'Person', '@id': origin + '/#website-developer', name: 'Vijay Kumar' };
 const name = company.name || 'Ahuja Group';
-const launchDescription = 'Turnkey industrial solutions for manufacturing and infrastructure across India. Explore industrial piping, compressors, automation, and material handling from Ahuja Group.';
+const launchDescription = 'Ahuja Group, Jaipur, provides industrial compressed air piping, hydraulic fittings, hose assemblies, FESTO automation, air compressors, StackEasy material handling and aerial work platforms.';
 const navigation = [
   ['Solutions', '/solutions/'],
   ['Projects', '/projects/'],
@@ -19,6 +19,7 @@ const navigation = [
   ['Search', '/search/'],
 ];
 const routes = [];
+const seoPages = new Map();
 const assets = new Set();
 const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -99,7 +100,7 @@ function footer() {
     </ul></nav></div>
     <div><h3>Solutions</h3><ul>${solutions.map(s=>`<li><a href="${homePath('solutions',s)}">${escape(s.title)}</a></li>`).join('')}</ul></div><div><h3>Contact</h3><ul><li><a href="${escape(telephone)}">${escape(phone)}</a></li><li><a href="mailto:${escape(email)}">${escape(email)}</a></li></ul></div>
   </div>
-  <div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} ${escape(company.legalName || name)}</span><div class="footer-utilities"><button type="button" id="cookie-settings">Cookie preferences</button><a href="/privacy/">Privacy</a><a href="#top">Back to top</a></div></div>
+  <div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} ${escape(company.legalName || name)}</span><div class="footer-utilities"><button type="button" id="cookie-settings">Cookie preferences</button><a href="/privacy/">Privacy</a><a href="/site-map/">Site map</a><a href="#top">Back to top</a></div></div>
 </footer>`;
 }
 
@@ -370,12 +371,18 @@ ${pageHero({ title: 'Let’s get to work.', eyebrow: 'Contact Ahuja Group', intr
 
 function layout({ title, description, body, path, active = '/', page = 'detail', image = images.heroAlternate }) {
   const canonical = new URL(path, origin).href;
-  const siteTitle = path === '/' ? 'Ahuja Group | Industrial Solutions Since 1970' : `${title} | ${name}`;
+  const siteTitle = path === '/' ? 'Ahuja Group | Industrial Piping, Hydraulics & Automation | Jaipur' : `${title} | ${name}`;
   const thumbnail = imagePath(image);
+  const noindex = page === 'error' || path === '/search/';
+  const pageMetadata = {'@context':'https://schema.org','@type':'WebPage','@id':canonical+'#webpage',url:canonical,name:siteTitle,description:description || launchDescription,isPartOf:{'@id':origin+'/#website'},inLanguage:'en'};
   const metadata = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': origin + '/#organization',
     name,
+    legalName: company.legalName,
+    description: company.description,
+    address: {'@type':'PostalAddress',streetAddress:company.address,addressLocality:'Jaipur',addressRegion:'Rajasthan',addressCountry:'IN'},
     url: origin,
     foundingDate: String(company.founded || 1970),
     email,
@@ -390,7 +397,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
     url: origin + '/',
     creator: developerCredit,
     creditText: 'Website design and development led by Vijay Kumar, with AI-assisted implementation.',
-    publisher: { '@type': 'Organization', name, url: origin + '/' }
+    publisher: { '@id': origin + '/#organization' }
   };
   return `<!doctype html>
 <html lang="en">
@@ -403,7 +410,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <meta name="author" content="Vijay Kumar">
   <meta name="creator" content="Vijay Kumar">
   <link rel="author" href="/humans.txt" type="text/plain">
-  ${page === 'error' ? '<meta name="robots" content="noindex">' : ''}
+  <meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}">
   <link rel="canonical" href="${canonical}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escape(siteTitle)}">
@@ -416,6 +423,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <link rel="stylesheet" href="/assets/site.css">
   <script type="application/ld+json">${JSON.stringify(metadata).replace(/</g, '\\u003c')}</script>
   <script type="application/ld+json">${JSON.stringify(websiteMetadata).replace(/</g, '\\u003c')}</script>
+  <script type="application/ld+json">${JSON.stringify(pageMetadata).replace(/</g, '\\u003c')}</script>
   <script defer src="/assets/site.js"></script>
   ${page === 'home' ? '<script type="module" src="/assets/stacker-motion.mjs"></script>' : ''}
 
@@ -436,6 +444,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
 async function writePage(path, options) {
   if (routes.includes(path)) throw new Error(`Duplicate route ${path}`);
   routes.push(path);
+  if (options.page !== 'error' && path !== '/search/') seoPages.set(path,{ title: options.title, image: options.image || (path === '/' ? images.heroAlternate : null) });
   const output = join('dist', path.slice(1), 'index.html');
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, layout({ ...options, path }));
@@ -451,36 +460,37 @@ await cp('src/stacker-motion.mjs', 'dist/assets/stacker-motion.mjs');
 await cp('src/theme-init.js', 'dist/assets/theme-init.js');
 for(const [name,path] of await importCustomerLogos(customerGroups)) customerArtwork.set(name,path);
 await writePage('/', { title: name, body: buildHome(), page: 'home' });
-await writePage('/privacy/', {title:'Privacy & cookie preferences',active:'',body:pageHero({title:'Privacy & cookie preferences',eyebrow:'Website preferences',trail:[['Privacy']]})+`<section class="section"><div class="wrap privacy-copy"><h2>Essential browser storage</h2><p>We store your cookie choice and light or dark display preference in your browser. No analytics or advertising cookies are currently installed. You can change your choice at any time using Cookie preferences in the footer.</p><h2>Enquiries</h2><p>Information submitted through the enquiry form is intended to be used to respond to your request. Please do not include confidential drawings or sensitive information. For questions, contact <a href="mailto:${escape(email)}">${escape(email)}</a>.</p><h2>External resources</h2><p>Some partner logos are loaded from the original Ahuja Group website. External links and services have their own privacy practices.</p></div></section>`});
-await writePage('/company/', { title: 'Our company', active: '/company/', body: buildCompany() });
-await writePage('/solutions/', { title: 'Industrial solutions', active: '/solutions/', body: buildDirectory('solutions') });
-await writePage('/projects/', { title: 'Project portfolio', active: '/projects/', body: buildDirectory('projects') });
+await writePage('/privacy/', {title:'Privacy & cookie preferences',description:'Learn how Ahuja Group handles website preferences, enquiries and external resources.',active:'',body:pageHero({title:'Privacy & cookie preferences',eyebrow:'Website preferences',trail:[['Privacy']]})+`<section class="section"><div class="wrap privacy-copy"><h2>Essential browser storage</h2><p>We store your cookie choice and light or dark display preference in your browser. No analytics or advertising cookies are currently installed. You can change your choice at any time using Cookie preferences in the footer.</p><h2>Enquiries</h2><p>Information submitted through the enquiry form is intended to be used to respond to your request. Please do not include confidential drawings or sensitive information. For questions, contact <a href="mailto:${escape(email)}">${escape(email)}</a>.</p><h2>External resources</h2><p>Some partner logos are loaded from the original Ahuja Group website. External links and services have their own privacy practices.</p></div></section>`});
+await writePage('/company/', { title: 'Our company', description: 'Learn about Ahuja Group, its industrial engineering history since 1970 and manufacturing and service operations in Jaipur.', active: '/company/', body: buildCompany() });
+await writePage('/solutions/', { title: 'Industrial solutions', description: 'Explore compressed air and industrial water piping, air compressors, FESTO automation, StackEasy material handling and aerial work platforms.', active: '/solutions/', body: buildDirectory('solutions') });
+await writePage('/projects/', { title: 'Project portfolio', description: 'Explore Ahuja Group industrial piping project profiles across manufacturing, railways, ports and process industries in India.', active: '/projects/', body: buildDirectory('projects') });
 await writePage('/services/', { title: 'Services & Support', active: '/services/', body: buildServices(), description: 'Industrial installation, commissioning, maintenance and equipment support.' });
 await writePage('/search/', {title:'Search systems and projects',active:'/search/',description:'Search Ahuja Group solutions, industrial projects and support.',body:pageHero({title:'Find a system or project.',eyebrow:'Technical search',trail:[['Search']]})+`<section class="section"><div class="wrap"><form id="site-search" role="search"><label>Search by system, application, brand or client<input type="search" name="q" placeholder="e.g. air line, FESTO, railway"></label><button class="button" type="submit">Search</button></form><p id="search-count" role="status"></p><div class="search-results">${[...solutions.map(s=>({item:s,kind:'solutions'})),...projects.map(p=>({item:p,kind:'projects'}))].map(({item,kind})=>`<article data-search="${escape([item.title,item.description,item.brand,item.industry,item.location,item.material,item.category,item.slug==='compressed-air-piping'?'air line airline air distribution':item.category==='Compressed Air'?'air line airline':''].filter(Boolean).join(' ').toLowerCase())}"><a href="${homePath(kind,item)}"><h2>${escape(item.title)}</h2></a><p>${escape(item.description)}</p></article>`).join('')}<article data-search="services support maintenance breakdown amc commissioning repair"><a href="/services/"><h2>Services & Support</h2></a><p>Installation, commissioning and maintenance.</p></article></div></div></section>`});
-await writePage('/contact/', { title: 'Contact', active: '/contact/', body: buildContact() });
+await writePage('/contact/', { title: 'Contact', description: 'Contact Ahuja Group in Jaipur for industrial equipment selection, piping projects, installation, maintenance and technical enquiries.', active: '/contact/', body: buildContact() });
 if (clients.length) {
   await writePage('/customers/', {
-    title: 'Our customers', active: '/customers/',
+    title: 'Our customers', description: 'Explore Ahuja Group customer relationships across manufacturing, automotive, pharmaceuticals, textiles and other industries.', active: '/customers/',
     body: pageHero({ title: 'Our customers.', eyebrow: 'Ahuja Group', intro:'Explore customer relationships across automotive, pharmaceuticals, food, textiles and other industries.', trail: [['Company', '/company/'], ['Our customers']] }) + customerDirectory(true) + contactBand(),
   });
 }
 for (const [kind, entries] of [['solutions', solutions], ['projects', projects]]) {
   for (const item of entries) {
     await writePage(homePath(kind, item), {
-      title: label(item), description: item.excerpt || list(item.description)[0],
+      title: kind === 'solutions' && item.brand ? label(item) + ' – ' + item.brand : label(item), description: [item.excerpt || list(item.description)[0],kind === 'solutions' ? item.brand : item.location].filter(Boolean).join(' · '),
       body: buildDetail(kind, item), active: `/${kind}/`, image: item.image,
     });
   }
 }
+await writePage('/site-map/', {title:'Website site map',description:'Find all Ahuja Group industrial solutions, project profiles and company pages.',active:'',body:pageHero({title:'Site map',eyebrow:'Ahuja Group',trail:[['Site map']]})+`<section class="section"><div class="wrap">${[['Company and services',[...seoPages].filter(([path])=>!path.startsWith('/solutions/')&&!path.startsWith('/projects/'))],['Industrial solutions',solutions.map(item=>[homePath('solutions',item),{title:label(item)}])],['Project portfolio',projects.map(item=>[homePath('projects',item),{title:label(item)}])]].map(([heading,entries])=>`<h2>${escape(heading)}</h2><ul>${entries.map(([path,item])=>`<li><a href="${escape(path)}">${escape(path==='/'?'Home':item.title)}</a></li>`).join('')}</ul>`).join('')}</div></section>`});
 await mkdir('dist/summaries',{recursive:true});
-for(const p of projects){const s=systemFor(p);await writeFile('dist/summaries/'+p.slug+'.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(p.title)} | Ahuja Group project summary</title><style>body{font:16px/1.6 system-ui;max-width:780px;margin:40px auto;padding:20px;color:#0c1720}dt{font-weight:bold}dd{margin:0 0 12px}@media print{button{display:none}}</style><h1>Ahuja Group — Project summary</h1><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}<p>Published scope only. Site constraints, precise delivery responsibilities and measured outcomes require confirmation.</p><p>Related system: ${escape(s?.title||'Industrial piping')}</p><p>Contact: ${escape(email)} · ${escape(phone)}</p><p>Source: <a href="${escape(p.source)}">${escape(p.source)}</a></p><button onclick="window.print()">Print / Save as PDF</button></html>`)}
+for(const p of projects){const s=systemFor(p);await writeFile('dist/summaries/'+p.slug+'.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(p.title)} | Ahuja Group project summary</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="${origin}${homePath('projects',p)}"><style>body{font:16px/1.6 system-ui;max-width:780px;margin:40px auto;padding:20px;color:#0c1720}dt{font-weight:bold}dd{margin:0 0 12px}@media print{button{display:none}}</style><h1>Ahuja Group — Project summary</h1><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}<p>Published scope only. Site constraints, precise delivery responsibilities and measured outcomes require confirmation.</p><p>Related system: ${escape(s?.title||'Industrial piping')}</p><p>Contact: ${escape(email)} · ${escape(phone)}</p><p>Source: <a href="${escape(p.source)}">${escape(p.source)}</a></p><button onclick="window.print()">Print / Save as PDF</button></html>`)}
 await writeFile('dist/404.html', layout({
   title: 'Page not found', page: 'error', path: '/404/',
   body: pageHero({ title: 'Page not found.', eyebrow: 'Ahuja Group', trail: [], action: button('Back to the homepage', '/') }),
 }));
 await writeFile('dist/humans.txt', '/* WEBSITE CREDITS */\nWebsite design and development lead: Vijay Kumar\nImplementation: AI-assisted development under Vijay Kumar’s direction\nWebsite: https://www.ahujagroup.site/\nPublisher: Ahuja Group\n');
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
-await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map((path) => `\n  <url><loc>${origin}${path}</loc></url>`).join('')}\n</urlset>\n`);
+await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${[...seoPages].map(([path,item]) => `\n  <url><loc>${escape(origin+path)}</loc>${item.image ? `<image:image><image:loc>${escape(origin+imagePath(item.image))}</image:loc></image:image>` : ''}</url>`).join('')}\n</urlset>\n`);
 
 for (const asset of assets) await access(join('dist/assets', asset));
 console.log(`Built ${routes.length} pages and verified ${assets.size} image assets.`);
