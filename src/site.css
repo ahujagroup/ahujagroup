@@ -877,3 +877,36 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 :root[data-theme=dark] .customer-logo-slot img{mix-blend-mode:screen;filter:grayscale(1) invert(1) contrast(1.12)}
 @media(max-width:850px){.customer-logo-groups .customer-group{grid-template-columns:1fr;gap:.45rem;padding:1.1rem 0}.customer-logo-groups .customer-group ul{grid-template-columns:repeat(3,minmax(0,1fr))}.customer-logo-slot{min-height:78px}.customer-logo-slot img{max-height:57px}}
 @media(max-width:390px){.customer-logo-groups .customer-group ul{gap:.35rem}.customer-logo-slot{padding:.25rem}.customer-logo-fallback{font-size:.75rem}}
+
+/* Original brand colours, consistent optical sizing and logo-only customer rows. */
+.brand img,.partner-mark img,.client-grid img,.customer-logo-slot img,
+:root[data-theme=dark] .brand img,:root[data-theme=dark] .partner-mark img,
+:root[data-theme=dark] .client-grid img,:root[data-theme=dark] .customer-logo-slot img{
+ filter:none!important;mix-blend-mode:normal!important;opacity:1!important
+}
+:root[data-theme=dark] .brand img.brand-light{display:block!important}
+.brand img.brand-dark,.partner-mark .stackeasy-dark-mark{display:none!important}
+:root[data-theme=dark] .brand{background:#f8f8f8;border-radius:10px;padding:.35rem .65rem}
+.brand-index .partner-mark{height:100px;min-height:100px;padding:.45rem;box-sizing:border-box}
+.brand-index .partner-mark img,.brand-index [data-brand] .partner-mark img{
+ width:auto;height:auto;max-width:min(100%,220px);max-height:78px;object-fit:contain
+}
+.brand-index [data-brand=dingli] .partner-mark img{width:min(100%,236px);height:auto;max-width:236px;max-height:90px;transform:scale(1.12);transform-origin:center}
+.brand-index [data-brand=tufit] .partner-mark img{width:190px;height:190px;max-width:100%;max-height:none}
+.brand-index [data-brand=stackeasy] .partner-mark img{max-width:min(100%,200px);max-height:82px}
+:root[data-theme=dark] .brand-index .partner-mark:has(.partner-image.is-loaded),
+:root[data-theme=dark] .solution-marks .partner-mark:has(.partner-image.is-loaded){
+ background:#f8f8f8;border-radius:12px
+}
+:root[data-theme=dark] .partner-mark[data-mark=stackeasy] .partner-image.is-loaded{display:block!important}
+.customer-logo-groups .customer-group ul{grid-template-columns:repeat(5,minmax(0,1fr));padding:.5rem;gap:1rem}
+.customer-logo-slot{height:96px;min-height:96px;padding:.65rem}
+.customer-logo-slot img,.customer-logo-slot img.is-loaded{
+ display:block;width:100%;max-width:168px;max-height:74px;height:auto;object-fit:contain
+}
+.customer-logo-fallback{display:none!important}
+:root[data-theme=dark] .customer-logo-groups .customer-group ul,
+:root[data-theme=dark] .client-grid{background:#f8f8f8;border-radius:16px;border:0}
+.customer-logo-groups li[data-logo-unavailable=true]{display:none!important}
+@media(max-width:850px){.customer-logo-groups .customer-group ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}.customer-logo-slot{height:83px;min-height:83px;padding:.35rem}.customer-logo-slot img{max-height:65px}}
+@media(max-width:760px){.brand-index .partner-mark{height:88px;min-height:88px}.brand-index [data-brand] .partner-mark img{max-width:100%;max-height:72px}.brand-index [data-brand=dingli] .partner-mark img{width:100%;max-width:100%;max-height:82px}.brand-index [data-brand=tufit] .partner-mark img{width:160px;height:160px;max-height:none}.brand-index [data-brand=stackeasy] .partner-mark img{max-height:76px}}

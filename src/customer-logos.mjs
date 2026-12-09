@@ -17,9 +17,14 @@ export async function importCustomerLogos(groups){
  const out=new Map();let html='';
  try{const response=await get(source);if(!response.ok)throw Error('HTTP '+response.status);html=await response.text();}catch(e){console.warn('Customer artwork import unavailable:',e.message);return out}
  const candidates=[];
- for(const tag of html.match(/<img\b[^>]*>/gi)||[]){const alt=attr(tag,'alt');if(!/ahuja group customer/i.test(alt))continue;const url=originalImage(tag);if(url)candidates.push({name:normalize(alt),url});}
+ for(const tag of html.match(/<img\b[^>]*>/gi)||[]){const alt=attr(tag,'alt');const url=originalImage(tag);if(!url)continue;if(/ahuja group customer/i.test(alt))candidates.push({name:normalize(alt),url});else if(normalize(alt)==='mangal')candidates.push({name:'mangal',url});}
  const names=[...new Set(Object.values(groups).flat())];await mkdir('dist/assets/customer-original',{recursive:true});
  const pending=names.map(name=>({name,match:candidates.find(c=>[name,...(aliases[name.toLowerCase()]||[])].map(normalize).includes(c.name))})).filter(x=>x.match);
+ // Only use an unambiguous Mangal match from the original customer page.
+ if(!pending.some(x=>x.name==='Mangal')&&names.includes('Mangal')){
+ const possible=[...new Set((html.match(/<img\b[^>]*>/gi)||[]).map(originalImage).filter(url=>url&&/(?:^|[\/_-])mangal(?:[_.-]|$)/i.test(new URL(url).pathname)))];
+ if(possible.length===1)pending.push({name:'Mangal',match:{url:possible[0]}});
+ }
  for(let i=0;i<pending.length;i+=8){await Promise.all(pending.slice(i,i+8).map(async({name,match})=>{try{const r=await get(match.url);if(!r.ok||!r.headers.get('content-type')?.startsWith('image/'))return;const buf=Buffer.from(await r.arrayBuffer());if(!buf.length||buf.length>3000000)return;const ext=new URL(match.url).pathname.split('.').pop().toLowerCase();const filename=normalize(name)+'.'+ext;await writeFile('dist/assets/customer-original/'+filename,buf);out.set(name,'/assets/customer-original/'+filename)}catch{}}))}
  // Retry missing artwork using the original homepage's customer logo carousel.
  if(names.some(n=>!out.has(n))){try{

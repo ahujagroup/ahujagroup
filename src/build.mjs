@@ -67,7 +67,7 @@ function button(text, href, variant = 'solid') {
 }
 
 function brand() {
-  return `<a class="brand" href="/" aria-label="Ahuja Group home"><img class="brand-light" src="${escape(imagePath(images.logo))}" width="320" height="160" alt=""><img class="brand-dark" src="${escape(imagePath('ahuja-wordmark-dark.png'))}" width="320" height="160" alt=""></a>`;
+  return `<a class="brand" href="/" aria-label="Ahuja Group home"><img class="brand-light" src="${escape(imagePath(images.logo))}" width="320" height="160" alt=""></a>`;
 }
 
 function header(active) {
@@ -177,10 +177,11 @@ function clientGrid(items) {
 const customerArtwork = new Map();
 function customerLogo(name,industry){
  const local=clients.find(c=>c.name.toLowerCase()===name.toLowerCase());
- const imported=customerArtwork.get(name);
- const src=imported || (local?imagePath(local.logo):'');
- return `<li data-customer-name="${escape((name+' '+industry).toLowerCase())}"><div class="customer-logo-slot">${src?`<img class="customer-logo-image" src="${escape(src)}" alt="${escape(name)}" loading="lazy" decoding="async"><span class="customer-logo-fallback" aria-hidden="true">${escape(name)}</span>`:`<span class="customer-logo-fallback">${escape(name)}</span>`}</div></li>`;
+ const src=customerArtwork.get(name) || (local?imagePath(local.logo):'');
+ if(!src)return '';
+ return `<li data-customer-name="${escape((name+' '+industry).toLowerCase())}"><div class="customer-logo-slot"><img class="customer-logo-image" src="${escape(src)}" alt="${escape(name)}" loading="lazy" decoding="async"></div></li>`;
 }
+
 function customerDirectory(full=false){
  return `<section class="section customer-directory" id="customer-directory"><div class="wrap">${sectionHead({eyebrow:'Our customers',title:full?'Trusted by industry leaders across India and beyond.':'Our customers.',intro:'Discover the companies that trust Ahuja Group across diverse industries, reflecting our commitment to reliable industrial solutions and long-term partnerships.',action:full?'':button('Know more','/customers/','outline')})}${full?'<div class="customer-tools"><label>Find a customer<input type="search" id="customer-search" placeholder="Search name or industry"></label><p id="customer-status" role="status"></p></div>':''}<div class="customer-groups customer-logo-groups">${Object.entries(customerGroups).map(([industry,names])=>`<section class="customer-group" data-customer-group><h3>${escape(industry==='Infrastructure'?'Infra':industry==='Pharmaceuticals'?'Pharma':industry)}</h3><ul>${names.map(n=>customerLogo(n,industry)).join('')}</ul></section>`).join('')}</div>${full?`<p class="source-note"><a href="https://ahujagroup.in/our-customers/">View original customer showcase and testimonials</a></p>`:''}</div></section>`;
 }
@@ -217,7 +218,7 @@ const partnerBrands=[
 ];
 function partnerMark(entry) {
  const [name,slug,url]=entry;
- return `<span class="partner-mark" data-mark="${escape(name.toLowerCase())}">${url?`<img class="partner-image" src="${escape(url)}" alt="${escape(name)} logo" loading="eager" decoding="async" referrerpolicy="no-referrer">${name==='StackEasy'?'<img class="stackeasy-dark-mark" src="/assets/stackeasy-logo-dark.svg" alt="" decoding="async">':''}<span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
+ return `<span class="partner-mark" data-mark="${escape(name.toLowerCase())}">${url?`<img class="partner-image" src="${escape(url)}" alt="${escape(name)} logo" loading="eager" decoding="async" referrerpolicy="no-referrer"><span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
 }
 function brandIndex(){
  return `<div class="brand-index">${partnerBrands.map(entry=>`<a href="${entry[1].startsWith('https://')?entry[1]:'/solutions/'+entry[1]+'/'}" aria-label="${escape(entry[0]+' — '+entry[3])}" data-brand="${escape(entry[0].toLowerCase())}">${partnerMark(entry)}<span class="partner-description">${escape(entry[3])}</span></a>`).join('')}</div>`;
