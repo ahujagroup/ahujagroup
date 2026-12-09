@@ -62,7 +62,7 @@ export const solutions = [
     image: 'air-compressors.webp',
     alt: 'Anest Iwata industrial air compressor equipment',
     description: 'Oil-free and lubricated air compressors and vacuum pumps for industrial applications, with service and annual maintenance support.',
-    details: ['Oil-free and lubricated compressor options', 'Screw and reciprocating compressors', 'Vacuum systems, spares and maintenance'],
+    details: ['Oil-free and lubricated compressor options', 'Screw, scroll and reciprocating compressors', 'Vacuum systems, dryers, filters, spares and maintenance', 'Annual maintenance contracts and compressor service'],
     source: `${source}industrial-solutions/anest-iwata-air-compressor/`,
   },
   {
@@ -95,8 +95,8 @@ export const solutions = [
     image: 'material-handling.webp',
     alt: 'StackEasy industrial material handling equipment',
     description: 'Lifting, shifting and storage equipment for moving materials through factories and warehouses.',
-    details: ['Pallet trucks and stackers', 'Lifting and positioning equipment', 'Equipment service and support'],
-    source: `${source}industrial-solutions/stackeasy-material-handling/`,
+    details: ['Manual and hydraulic stackers, pallet trucks and lifting tables', 'Platform and material trolleys', 'Scissor lifts, lifting and positioning equipment', 'Attachments including reel rams, fork extensions and drum clamps', 'Equipment service, wheels and spares'],
+    source: `${source}material-handling-equipment/`,
   },
   {
     slug: 'aerial-work-platforms',
@@ -106,7 +106,7 @@ export const solutions = [
     image: 'access-platforms.webp',
     alt: 'Dingli aerial work platforms and lifts',
     description: 'Scissor lifts, boom lifts and other aerial work platforms for industrial installation, maintenance and site access.',
-    details: ['Electric and rough-terrain scissor lifts', 'Articulating and telescopic boom lifts', 'Vertical access equipment'],
+    details: ['Electric and rough-terrain scissor lifts', 'Articulating and telescopic boom lifts', 'Vertical access equipment', 'Purchase, rental, rent-to-buy and financing enquiries, subject to commercial approval'],
     source: `${source}industrial-solutions/dingli-aerial-work-platform/`,
   },
 ];
@@ -646,7 +646,7 @@ export const facilities = [
     title: 'Head Office',
     address: 'A-185, Prahladpura Industrial Area, Jaipur, Rajasthan 302022',
     size: '100,000 sq. ft.',
-    description: 'Bulk storage, assembly and dispatch for compressors, piping materials, material handling equipment and Festo inventory.',
+    description: 'Bulk storage, assembly and dispatch for compressors, piping materials, material handling equipment and Festo inventory, with loading and unloading infrastructure.',
     image: 'jaipur-head-office.jpg',
     alt: 'Ahuja Group’s head office and warehouse in Prahladpura, Jaipur',
     source: `${source}our-facilities/`,
@@ -655,7 +655,7 @@ export const facilities = [
     title: 'City Office',
     address: 'B-85, Bais Godam Industrial Area, Jaipur, Rajasthan 302006',
     size: '3,000 sq. ft.',
-    description: 'Administration, field service coordination, compressor spares and stock for industrial projects.',
+    description: 'Administration, field service coordination, compressor spares, aluminium and PPR material storage, screw compressors, piston units and dryers.',
     image: 'jaipur-city-office.jpg',
     alt: 'Ahuja Group’s city office in Bais Godam, Jaipur',
     source: `${source}our-facilities/`,
@@ -697,6 +697,7 @@ export const clients = [
 ];
 
 export const contacts = [
+  {title:'FESTO pneumatics, StackEasy equipment and material handling service',phone:'+91 70233 01333'},
   {
     title: 'Project enquiries',
     phone: company.phone,
