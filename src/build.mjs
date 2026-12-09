@@ -501,7 +501,7 @@ if (clients.length) {
 for (const [kind, entries] of [['solutions', solutions], ['projects', projects]]) {
   for (const item of entries) {
     await writePage(homePath(kind, item), {
-      title: kind === 'solutions' && item.brand ? label(item) + ' – ' + item.brand : label(item), description: [item.excerpt || list(item.description)[0],kind === 'solutions' ? item.brand : item.location].filter(Boolean).join(' · '),
+      title: kind === 'solutions' && item.brand ? label(item) + ' – ' + item.brand : label(item), description: [kind === 'projects' ? label(item) : '',item.excerpt || list(item.description)[0],kind === 'solutions' ? item.brand : item.location].filter(Boolean).join(' · '),
       body: buildDetail(kind, item), active: `/${kind}/`, image: item.image,
     });
   }
@@ -526,6 +526,7 @@ for(const [path] of seoPages){
  const desc=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
  if(!title||!desc||!html.includes('<meta name="robots" content="index, follow')||!html.includes('<link rel="canonical" href="'+origin+path+'">'))throw new Error('SEO metadata missing: '+path);
  if(indexedTitles.has(title))throw new Error('Duplicate SEO title: '+path);
+ if(indexedDescriptions.has(desc))throw new Error('Duplicate SEO description: '+path);
  indexedTitles.add(title);indexedDescriptions.add(desc);
  for(const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(match[1]);
 }
