@@ -42,17 +42,66 @@ function mesh(lift){
  box(2,-30,170,2,60,25,orange);
  return faces;
 }
-export function stackerSVG(angle=.69,lift=.08){
+// Build the geometry once. Only the lift coordinates and camera change during scrolling.
+const subtract=(a,b)=>a.map((v,i)=>v-b[i]);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const baseFaces=mesh(0), raisedFaces=mesh(1);
+const geometry=baseFaces.map((face,id)=>{
+ const vertices=face.vertices, delta=raisedFaces[id].vertices[0][2]-vertices[0][2];
+ const normal=cross(subtract(vertices[1],vertices[0]),subtract(vertices[2],vertices[0]));
+ const center=vertices.reduce((p,v)=>[p[0]+v[0],p[1]+v[1],p[2]+v[2]],[0,0,0]).map(n=>n/vertices.length);
+ return {...face,id,delta,normal,center};
+});
+function projection(angle,lift){
  angle=clamp(angle,.35,1.14);lift=clamp(lift,0,1);
  const s=Math.sin(angle),c=Math.cos(angle),e=.40,f=Math.sqrt(1-e*e);
- const project=([x,y,z])=>[215-x*c-y*s,223+(x*s-y*c)*e-z*f];
- const depth=([x,y,z])=>(x*s-y*c)*f+z*e;
- const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
- const camera=[s*f,-c*f,e],sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
- const faces=mesh(lift).filter(({vertices:v})=>dot(cross(sub(v[1],v[0]),sub(v[2],v[0])),camera)>0).sort((a,b)=>a.vertices.reduce((s,v)=>s+depth(v),0)/a.vertices.length-b.vertices.reduce((s,v)=>s+depth(v),0)/b.vertices.length);
- const poly=faces.map(({vertices,fill,stroke,opacity})=>'<polygon points="'+vertices.map(v=>project(v).map(n=>n.toFixed(2)).join(',')).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-opacity=".54" stroke-width=".65" stroke-linejoin="round" opacity="'+opacity+'"/>').join('');
+ const project=([x,y,z],dz=0)=>[215-x*c-y*s,223+(x*s-y*c)*e-(z+dz)*f];
+ const camera=[s*f,-c*f,e];
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const visible=geometry.filter(face=>dot(face.normal,camera)>0).map(face=>({face,depth:dot(face.center,camera)+face.delta*lift*e})).sort((a,b)=>a.depth-b.depth||a.face.id-b.face.id);
+ const points=face=>face.vertices.map(v=>project(v,face.delta*lift).map(n=>n.toFixed(2)).join(',')).join(' ');
  const q=project([4,30,195]),u=project([4,-30,195]),v=project([4,30,170]);
  const matrix=[(u[0]-q[0])/200,(u[1]-q[1])/200,(v[0]-q[0])/98,(v[1]-q[1])/98,q[0],q[1]].map(n=>n.toFixed(4)).join(' ');
- const decal='<g transform="matrix('+matrix+')"><rect width="200" height="98" rx="3" fill="#fff"/><image href="/assets/stackeasy-logo-hd.svg" x="5" y="4" width="190" height="90" preserveAspectRatio="xMidYMid meet"/></g>';
+ return {visible,points,transform:'matrix('+matrix+')'};
+}
+export function stackerSVG(angle=.69,lift=.08){
+ const p=projection(angle,lift);
+ const poly=p.visible.map(({face})=>'<polygon data-face="'+face.id+'" points="'+p.points(face)+'" fill="'+face.fill+'" stroke="'+face.stroke+'" stroke-opacity=".54" stroke-width=".65" stroke-linejoin="round" opacity="'+face.opacity+'"/>').join('');
+ const decal='<g data-decal transform="'+p.transform+'"><rect width="200" height="98" rx="3" fill="#fff"/><image href="/assets/stackeasy-logo-hd.svg" x="5" y="4" width="190" height="90" preserveAspectRatio="xMidYMid meet"/></g>';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="70 20 285 250" role="img" aria-label="Orange StackEasy manual hydraulic stacker lifting a sealed cardboard carton">'+poly+decal+'</svg>';
+}
+// Reuse SVG elements instead of replacing hundreds of polygons and the logo every frame.
+export function createStackerRenderer(root){
+ const svg=root.querySelector('svg'),decal=svg?.querySelector('[data-decal]');
+ if(!svg||!decal)return ()=>{};
+ const ns='http://www.w3.org/2000/svg',nodes=new Map();
+ for(const node of svg.querySelectorAll('[data-face]'))nodes.set(Number(node.dataset.face),node);
+ const make=face=>{
+  const node=document.createElementNS(ns,'polygon');
+  for(const [key,value] of Object.entries({'data-face':face.id,fill:face.fill,stroke:face.stroke,'stroke-opacity':.54,'stroke-width':.65,'stroke-linejoin':'round',opacity:face.opacity}))node.setAttribute(key,String(value));
+  nodes.set(face.id,node);return node;
+ };
+ let previousOrder=[...nodes.keys()];
+ return (angle,lift)=>{
+  const p=projection(angle,lift),order=p.visible.map(({face})=>face.id);
+  const changed=order.length!==previousOrder.length||order.some((id,i)=>id!==previousOrder[i]);
+  if(changed){
+   const shown=new Set(order);
+   for(const id of previousOrder)if(!shown.has(id))nodes.get(id)?.remove();
+  }
+  for(const {face} of p.visible){
+   const node=nodes.get(face.id)||make(face),points=p.points(face);
+   if(node.getAttribute('points')!==points)node.setAttribute('points',points);
+  }
+  if(changed){
+   let anchor=decal;
+   for(let i=order.length-1;i>=0;i--){
+    const node=nodes.get(order[i]);
+    if(node.nextSibling!==anchor||node.parentNode!==svg)svg.insertBefore(node,anchor);
+    anchor=node;
+   }
+   previousOrder=order;
+  }
+  if(decal.getAttribute('transform')!==p.transform)decal.setAttribute('transform',p.transform);
+ };
 }
