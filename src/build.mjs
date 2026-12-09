@@ -256,8 +256,9 @@ function highlightIcon(type){
  const shapes={legacy:'<circle cx="12" cy="12" r="7"/><path d="m9 12 2 2 4-5M12 2v3M12 19v3M2 12h3M19 12h3"/>',customers:'<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M4 11a3 3 0 1 1 2-5M20 11a3 3 0 1 0-2-5M1 19v-2a5 5 0 0 1 4-5M23 19v-2a5 5 0 0 0-4-5"/>',engineers:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M5 7h14M5 17h14"/>',inventory:'<path d="M3 13h5v8H3zM10 8h5v13h-5zM17 3h5v18h-5zM3 9l6-6m-4 0h4v4"/>'};
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shapes[type]+'</svg>';
 }
+function countMetric(value){const text=String(value);const m=text.match(/^(\d+)(\+?)$/);return m?`<strong class="count-metric"><span class="visually-hidden">${escape(text)}</span><span data-count-to="${m[1]}" data-count-suffix="${m[2]}" aria-hidden="true">${escape(text)}</span></strong>`:`<strong>${escape(text)}</strong>`;}
 function companyHighlightsSection(){
- return `<section class="company-highlights section" aria-label="Ahuja Group in numbers"><div class="wrap"><div class="highlight-grid">${companyHighlights.map(([num,title,desc,type])=>`<article class="highlight-item">${highlightIcon(type)}<strong>${escape(num)}</strong><h3>${escape(title)}</h3><p>${escape(desc)}</p></article>`).join('')}</div><div class="highlight-action">${button('Know More','/company/')}</div></div></section>`;
+ return `<section class="company-highlights section" aria-label="Ahuja Group in numbers"><div class="wrap"><div class="highlight-grid">${companyHighlights.map(([num,title,desc,type])=>`<article class="highlight-item">${highlightIcon(type)}${countMetric(num)}<h3>${escape(title)}</h3><p>${escape(desc)}</p></article>`).join('')}</div><div class="highlight-action">${button('Know More','/company/')}</div></div></section>`;
 }
 function awardsGallery(full=false){
  const items=full?awardGallery:awardGallery.filter(([name])=>awardArtwork.has(name)).slice(0,6);
@@ -271,7 +272,7 @@ function buildHome() {
  return `${stackerShowcase()}
  <section class="brand-section" aria-label="Our brands"><div class="wrap"><p class="eyebrow">Our brands and technology partners</p>${brandIndex()}</div></section>
  ${companyHighlightsSection()}
- <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item"><strong>120+</strong><span>Piping projects</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>Project coverage across states</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management</span></div></div></section>
+ <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item">${countMetric('120+')}<span>Piping projects</span></div><div class="proof-item">${countMetric(company.metrics.projectStates)}<span>Project coverage across states</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management</span></div></div></section>
  <section class="section" id="featured-project"><div class="wrap">${featureProject(featuredProjects[0])}<div class="section-actions">${button('View all projects','/projects/','outline')}</div></div></section>
  <section class="section section--tinted" id="capabilities"><div class="wrap">${sectionHead({eyebrow:'Industrial solutions',title:'Industrial equipment and systems',intro:'Industrial equipment, piping systems and engineering services.'})}${capabilityIndex()}${tufitLink()}</div></section>
  <section class="section"><div class="wrap">${sectionHead({eyebrow:'Industry applications',title:'Projects by industry'})}${industryIndex()}</div></section>
@@ -495,6 +496,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   ${serviceMetadata?`<script type="application/ld+json">${JSON.stringify(serviceMetadata).replace(/</g,'\\u003c')}</script>`:''}
   ${productMetadata?`<script type="application/ld+json">${JSON.stringify(productMetadata).replace(/</g,'\\u003c')}</script>`:''}
   <script defer src="/assets/site.js"></script>
+  <script type="module" src="/assets/scroll-effects.mjs"></script>
   ${page === 'home' ? '<script type="module" src="/assets/stacker-motion.mjs"></script>' : ''}
 
   <noscript><style>.nav-toggle{display:none!important}@media(max-width:860px){.site-nav{display:flex!important;position:static!important;flex-wrap:wrap}.header-inner{flex-wrap:wrap}}</style></noscript>
@@ -525,6 +527,7 @@ await mkdir('dist/assets', { recursive: true });
 await cp('src/assets', 'dist/assets', { recursive: true });
 await cp('src/site.css', 'dist/assets/site.css');
 await cp('src/site.js', 'dist/assets/site.js');
+await cp('src/scroll-effects.mjs', 'dist/assets/scroll-effects.mjs');
 await cp('src/stacker.mjs', 'dist/assets/stacker.mjs');
 await cp('src/stacker-motion.mjs', 'dist/assets/stacker-motion.mjs');
 await cp('src/theme-init.js', 'dist/assets/theme-init.js');

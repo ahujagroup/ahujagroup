@@ -954,3 +954,16 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 .association-showcase li{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.65rem;min-width:0;text-align:center}.association-showcase img{max-width:100%;width:auto;height:auto;max-height:70px;object-fit:contain}.association-showcase span{font-size:.86rem;color:var(--ink);line-height:1.35;overflow-wrap:anywhere}.association-showcase .logo-night{display:none!important}:root[data-theme=dark] .association-showcase .logo-day{display:none!important}:root[data-theme=dark] .association-showcase .logo-night{display:block!important}
 @media(max-width:800px){.highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8rem 1rem}.highlight-item svg{width:40px;height:40px;margin-bottom:.8rem}.award-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.association-showcase{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.highlight-item strong{font-size:2.7rem}.highlight-item h3{font-size:1rem}.highlight-item p{font-size:.8rem}.association-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Scroll reveals are opt-in at viewport entry; static HTML stays visible.
+   Individual translate avoids overwriting existing product hover transforms. */
+@keyframes ahuja-scroll-in{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+.scroll-reveal-enter{animation:ahuja-scroll-in .78s cubic-bezier(.22,.68,.23,1) backwards}
+.scroll-reveal-enter.scroll-delay-0{animation-delay:0ms}
+.scroll-reveal-enter.scroll-delay-1{animation-delay:85ms}
+.scroll-reveal-enter.scroll-delay-2{animation-delay:170ms}
+.scroll-reveal-enter.scroll-delay-3{animation-delay:255ms}
+.scroll-reveal-enter:focus-within{animation:none!important;opacity:1!important;translate:none!important}
+.count-metric [data-count-to]{font:inherit;letter-spacing:inherit;color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
+.highlight-item .count-metric [data-count-to],.proof-item .count-metric [data-count-to]{display:inline}
+@media(prefers-reduced-motion:reduce){.scroll-reveal-enter{animation:none!important;opacity:1!important;translate:none!important}}
