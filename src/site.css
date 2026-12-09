@@ -934,3 +934,6 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 .solution-banner-logos .partner-fallback{font-size:1.2rem;color:var(--ink);font-weight:750}
 .customer-name-text{color:var(--ink)}
 @media(max-width:760px){.solution-banner-logos{gap:.75rem 1.15rem;margin:.75rem 0 1rem}.solution-banner-logos .partner-mark{min-height:32px}.solution-banner-logos .partner-mark img{max-width:122px!important;max-height:36px!important}.brand-index [data-brand] .partner-mark img{max-width:100%!important;max-height:60px!important}.brand-index>a{min-height:130px}.brand-index .partner-mark{height:70px;min-height:70px}}
+
+/* Keep white lettering in already-transparent marks; dark variants do not need blend filters. */
+.solution-banner-logos .partner-mark img.logo-day,.solution-banner-logos .partner-mark img.logo-night{filter:none!important;mix-blend-mode:normal!important}
