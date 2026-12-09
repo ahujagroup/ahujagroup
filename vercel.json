@@ -56,5 +56,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/website-credits",
+      "destination": "/company/",
+      "permanent": true
+    },
+    {
+      "source": "/website-credits/",
+      "destination": "/company/",
+      "permanent": true
+    }
   ]
 }
