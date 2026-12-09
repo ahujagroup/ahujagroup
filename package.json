@@ -11,6 +11,8 @@
   "devDependencies": {
     "sharp": "0.35.6",
     "@sparticuz/chromium": "133.0.0",
-    "playwright-core": "1.51.1"
+    "playwright-core": "1.51.1",
+    "pdfjs-dist": "4.10.38",
+    "@napi-rs/canvas": "0.1.80"
   }
 }

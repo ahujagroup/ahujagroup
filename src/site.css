@@ -1081,3 +1081,5 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 .dingli-group-card h3 a{color:inherit}.dingli-group-card .button{white-space:normal}.dingli-photo{min-width:0}.dingli-photo img{width:100%;height:auto;max-height:520px;object-fit:contain}.dingli-group-card .hangcha-photo img{object-fit:contain}.dingli-group-grid .hangcha-card-copy{gap:.65rem}
 
 .stack-category{margin-block:2.8rem;scroll-margin-top:8rem}.stack-product-card h3 a{color:inherit}.stack-product-card .button{white-space:normal}.stack-product-card .hangcha-card-copy{gap:.65rem}.stack-photo img{width:100%;height:auto;max-height:520px;object-fit:contain}.stack-family-grid{margin-bottom:1.5rem}.stack-product-grid{align-items:stretch}
+
+.stack-prior-specs{margin-block:1rem;padding:1rem;border:1px solid var(--line);border-radius:12px}.stack-prior-specs summary{font-weight:650;cursor:pointer}.stack-prior-specs .table-scroll{margin-top:1rem}

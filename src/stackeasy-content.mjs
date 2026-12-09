@@ -1,3 +1,4 @@
+import {sheetGroups,mergeStackSheet} from './stackeasy-spec-sheet.mjs';
 // StackEasy Material Handling Equipment brochure, September 2025.
 // Catalogue specifications retain the supplied values; no model code or rating is invented.
 export const stackRoot='/solutions/material-handling/';
@@ -9,14 +10,14 @@ export const stackGroups=[
  ['skates','Heavy-duty industrial skates','Machinery and heavy load movement.'],
  ['trolleys','Hand trolleys and specialist transport','Platform, cylinder, drum, sack and barrow trolleys.'],
  ['custom-equipment','Customised lifting equipment','Manual and power-pack scissor lifts, reel lifters and semi-electric boom stackers.'],
- ['pallets','Blow moulded pallets','Plastic storage and transport pallets.']
+ ['pallets','Blow moulded pallets','Plastic storage and transport pallets.'],...sheetGroups
 ];
 const P=(n,id,code,title,group,capacity,page,art,specs,features=[],note='')=>({n,id,code,title,group,capacity,page,art,specs,features,note});
 const featuresPallet=['Manual hydraulic operation for pallet movement.','Designed for productivity and long service life.'];
 const featuresTable=['Release nut and lever lowering controls.','Handle with protective plate.'];
 const featuresManual=['Hydraulic stacker with C-type mast.','Quick-lift pump for reduced manual effort.','Easy-to-operate controller.'];
 const commonPallet=(cap,ht,len,width,weight)=>[['Capacity',cap],['Lifting height',ht],['Fork length',len],['Fork width',width],['Self weight',weight]];
-export const stackProducts=[
+const previousStackProducts=[
 P(1,'hhpt-25-eco','SE/HHPT/25 Eco','Hydraulic hand pallet truck 2,500 kg','pallet-trucks','2,500 kg',3,'hand-pallet',commonPallet('2500 kg','200 mm','1150 mm','550 mm','73–92 kg'),featuresPallet),
 P(2,'shakti-25-800x550','SE/SHAKTI 25 800X550','Baby pallet truck 2,500 kg','pallet-trucks','2,500 kg',3,'hand-pallet',[['Capacity','2500 kg'],['Fork length','800 mm'],['Overall fork width','550 mm'],['Lower fork height','85 mm'],['Maximum lifting height','200 mm'],['Steering wheel','200 × 50 mm'],['Small roller','80 × 70 mm'],['Self weight','73–92 kg']],['Short forks for stores and warehouses.','Torsion-resistant steel construction.','Lead-in/lead-out rollers below fork tips support pallet entry.']),
 ...[[1150,550],[1220,685]].map(([len,width],i)=>P(3,'hhpt-30-'+len+'x'+width,'SE/HHPT/30','Hydraulic hand pallet truck 3,000 kg – '+len+' × '+width+' mm','pallet-trucks','3,000 kg',3,'hand-pallet',[['Capacity','3000 kg'],['Lowered height','85 mm'],['Fork length',len+' mm'],['Fork width',width+' mm'],['Overall length','1534 mm'],['Lifting height','190 mm']],['Smooth exterior, low-maintenance design and reliable operation in varied environments.'],'The brochure gives the same overall length for both fork configurations; confirm dimensions before ordering.')),
@@ -48,4 +49,5 @@ P(31,'custom-reel-lifter','On enquiry','Customised reel lifter','custom-equipmen
 P(32,'custom-semi-electric-boom-stacker','On enquiry','Customised semi-electric boom stacker','custom-equipment','Application-specific',12,'boom-stacker',[['Configuration','Semi-electric boom stacker'],['Capacity, lift and boom dimensions','Confirm project-specific design']],['Custom boom attachment for handling suitable loads.']),
 P(33,'blow-moulded-pallets','On enquiry','Blow moulded HDPE pallets','pallets','4,000 kg static / 1,000 kg dynamic',13,'pallets',[['Dimensions (L × B × H)','1200 × 1000 × 150 mm'],['Material','Virgin HDPE'],['Colour','Blue'],['Static load','4000 kg uniformly distributed'],['Dynamic load','1000 kg'],['Entry','2 way / 2 way (as printed)']],['Low-temperature resistance and high impact resistance.','Stackable when empty, lightweight and compact.','Non-porous surface for easier cleaning.','Recyclable material and no nails or sharp wooden splinters.'],'The printed entry designation is retained verbatim; confirm fork-entry orientation and racking rating. Static and dynamic ratings are not interchangeable.')
 ];
+export const stackProducts=mergeStackSheet(previousStackProducts);
 export const stackContact={tel:'+917023301333',phone:'+91 70233 01333',email:'support@ahujagroup.in'};
