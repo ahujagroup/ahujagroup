@@ -192,7 +192,6 @@ function clientSection(items, full = false) {
   return `<section class="section client-section"><div class="wrap">
     ${sectionHead({ eyebrow: 'Our customers', title: 'Built with industry.', action: !full ? button('Meet our customers', '/customers/', 'outline') : '' })}
     ${clientGrid(items)}
-    ${!full?`<p class="customer-summary">Explore ${Object.values(customerGroups).flat().length} named customers across 11 industries. ${button('Browse customer directory','/customers/','outline')}</p>`:''}
   </div></section>`;
 }
 
