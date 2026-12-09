@@ -15,3 +15,4 @@ export async function importHangcha(products){
  console.log('HANGCHA logo source:',logo.source,'; product images:',out.filter(p=>p.localImage).length,'; official downloadable PDFs:',out.filter(p=>p.catalogue).length);
  return {logo:logo.path,products:out};
 }
+export async function importClassOneArtwork(series){const result=new Map();await mkdir('dist/assets/hangcha/class-one',{recursive:true});await Promise.all(series.filter(p=>p.source).map(async p=>{try{const html=(await get(p.source,5_000_000)).toString();const i=html.search(/>\s*GALLERY\s*</i);const gallery=i>=0?urls(html.slice(i,i+45000),p.source,u=>/\/(?:upload|uploads)\/.*\.(?:jpg|jpeg|png|webp)$/i.test(u.pathname)):[];const asset=await image(gallery.slice(0,4),'hangcha/class-one/'+p.id+'.webp');if(asset.path)result.set(p.id,asset.path)}catch{}}));console.log('Class I series images:',result.size,'of',series.length);return result;}
