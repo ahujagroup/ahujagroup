@@ -1,6 +1,6 @@
 import { importCustomerLogos } from './customer-logos.mjs';
 import { stackerSVG } from './stacker.mjs';
-import { access, cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import {
   company, solutions, projects, facilities, organizations, clients, images, services, contacts, customerGroups,
@@ -79,7 +79,7 @@ function header(active) {
     ${brand()}
     <div class="header-controls"><button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false"><span aria-hidden="true">☾</span><span class="theme-label">Dark</span></button><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation"><span>Menu</span><span class="menu-icon" aria-hidden="true"></span></button></div>
     <nav class="site-nav" id="main-navigation" aria-label="Main navigation">
-      ${navigation.map(([title, href]) => href === '/solutions/' ? `<div class="nav-solutions"><a href="/solutions/"${active === href ? ' aria-current="page"' : ''}>Solutions</a><details><summary aria-label="Browse solutions">▾</summary><div class="nav-popover">${solutions.map(s=>`<a href="${homePath('solutions',s)}"><strong>${escape(s.title)}</strong><span>${escape(s.brand)} · ${escape(s.description)}</span></a>`).join('')}</div></details></div>` : `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${title}</a>`).join('\n')}
+      ${navigation.map(([title, href]) => href === '/solutions/' ? `<div class="nav-solutions"><a href="/solutions/"${active === href ? ' aria-current="page"' : ''}>Solutions</a><details><summary aria-label="Browse solutions">▾</summary><div class="nav-popover"><a href="/solutions/tufit-hydraulic-fittings/"><strong>TUFIT Hydraulic Fittings</strong><span>Tube fittings, hose assemblies, clamps and seamless tubes</span></a>${solutions.map(s=>`<a href="${homePath('solutions',s)}"><strong>${escape(s.title)}</strong><span>${escape(s.brand)} · ${escape(s.description)}</span></a>`).join('')}</div></details></div>` : `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${title}</a>`).join('\n')}
       ${button('Discuss a project', enquiry('project'))}
     </nav>
   </div>
@@ -98,7 +98,7 @@ function footer() {
     <div><h3>Explore</h3><nav aria-label="Footer navigation"><ul>
       ${navigation.map(([title, href]) => `<li><a href="${href}">${title}</a></li>`).join('\n')}
     </ul></nav></div>
-    <div><h3>Solutions</h3><ul>${solutions.map(s=>`<li><a href="${homePath('solutions',s)}">${escape(s.title)}</a></li>`).join('')}</ul></div><div><h3>Contact</h3><ul><li><a href="${escape(telephone)}">${escape(phone)}</a></li><li><a href="mailto:${escape(email)}">${escape(email)}</a></li></ul></div>
+    <div><h3>Solutions</h3><ul><li><a href="/solutions/tufit-hydraulic-fittings/">TUFIT hydraulic fittings</a></li>${solutions.map(s=>`<li><a href="${homePath('solutions',s)}">${escape(s.title)}</a></li>`).join('')}</ul></div><div><h3>Contact</h3><ul><li><a href="${escape(telephone)}">${escape(phone)}</a></li><li><a href="mailto:${escape(email)}">${escape(email)}</a></li></ul></div>
   </div>
   <div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} ${escape(company.legalName || name)}</span><div class="footer-utilities"><button type="button" id="cookie-settings">Cookie preferences</button><a href="/privacy/">Privacy</a><a href="/site-map/">Site map</a><a href="#top">Back to top</a></div></div>
 </footer>`;
@@ -209,7 +209,7 @@ function featureProject(p) {
   return `<article class="flagship"><figure>${photo(p.image,p.alt)}<figcaption>Representative system imagery · not a verified site photograph</figcaption></figure><div><p class="eyebrow">Featured project / ${escape(p.location)}</p><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}${button('Explore documented scope',homePath('projects',p))}</div></article>`;
 }
 const partnerBrands=[
- ['TUFIT','https://www.tufit.com/','https://static.wixstatic.com/media/89ef35_48e71f466f4c4680833e60fefb14986e~mv2.png','Hydraulic fittings, hose assemblies and fluid conveyance solutions.'],
+ ['TUFIT','tufit-hydraulic-fittings','https://static.wixstatic.com/media/89ef35_48e71f466f4c4680833e60fefb14986e~mv2.png','Hydraulic fittings, hose assemblies and fluid conveyance solutions.'],
  ['FESTO','pneumatic-automation','https://ahujagroup.in/wp-content/uploads/2026/04/Festo_logo.webp','Pneumatic and electric industrial automation solutions.'],
  ['QuickAir','compressed-air-piping','','Modular aluminium and stainless steel compressed air piping.'],
  ['Anest Iwata','air-compressors','https://ahujagroup.in/wp-content/uploads/2025/09/aim-logo-1024x382.png','Industrial air compressors and vacuum pumps.'],
@@ -249,7 +249,7 @@ function buildHome() {
  <section class="brand-section" aria-label="Our brands"><div class="wrap"><p class="eyebrow">Our brands and technology partners</p>${brandIndex()}</div></section>
  <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item"><strong>120+</strong><span>Piping projects · company-reported</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>States · piping project coverage</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management · certificate scope on request</span></div></div></section>
  <section class="section" id="featured-project"><div class="wrap">${featureProject(featuredProjects[0])}<div class="section-actions">${button('View all projects','/projects/','outline')}</div></div></section>
- <section class="section section--tinted" id="capabilities"><div class="wrap">${sectionHead({eyebrow:'Industrial solutions',title:'Find the right system.',intro:'Explore equipment and systems by application, with brands and technical selection guides.'})}${capabilityIndex()}</div></section>
+ <section class="section section--tinted" id="capabilities"><div class="wrap">${sectionHead({eyebrow:'Industrial solutions',title:'Find the right system.',intro:'Explore equipment and systems by application, with brands and technical selection guides.'})}${capabilityIndex()}${tufitLink()}</div></section>
  <section class="section"><div class="wrap">${sectionHead({eyebrow:'Industry applications',title:'Find comparable work.'})}${industryIndex()}</div></section>
  ${processSection()}${trustSection()}${customerDirectory()}${contactBand()}`;
 }
@@ -293,10 +293,17 @@ function serviceSection() {
   </div></section>`;
 }
 
+function tufitLink(){
+ return `<div class="section-actions">${button('TUFIT hydraulic fittings and hose assemblies','/solutions/tufit-hydraulic-fittings/','outline')}</div>`;
+}
+function buildTufit(){
+ const families=[['Hydraulic tube fittings','Single and double ferrule fittings, adaptors and port connections for fluid conveyance.','https://www.tufit.com/product-range'],['Hose assemblies','Flexible connections for hydraulic and pneumatic systems.','https://www.tufit.com/product-range'],['Tube clamps','Support and routing of tubes and pipes.','https://www.tufit.com/tube-clamps'],['Seamless tubes','Tubing for hydraulic and instrumentation applications.','https://www.tufit.com/product-range'],['Precision pipe fittings','Pipe fittings and port adaptors for system connections.','https://www.tufit.com/precision-pipe-fittings'],['Hydraulic valves','Valves for fluid control and isolation.','https://www.tufit.com/hydraulic-valves']];
+ return pageHero({title:'TUFIT hydraulic fittings & fluid conveyance',eyebrow:'Ahuja Group · TUFIT',intro:'Manufactured in Jaipur, TUFIT supplies stainless steel and carbon steel fittings, hose assemblies, tube clamps and seamless tubes for hydraulic, instrumentation, alternative fuel and pneumatic applications.',trail:[['Solutions','/solutions/'],['TUFIT']],action:button('Request a quotation',enquiry('equipment','TUFIT hydraulic fittings'))})+`<section class="section"><div class="wrap">${solutionMarks({slug:'tufit-hydraulic-fittings'})}${sectionHead({title:'Product families',intro:'Choose the connection type, tube or hose size, material and operating conditions to identify the appropriate product.'})}<div class="info-grid">${families.map(([title,desc,url])=>`<article class="info-card"><div><h3>${escape(title)}</h3><p>${escape(desc)}</p><a href="${escape(url)}">Official TUFIT product information</a></div></article>`).join('')}</div></div></section><section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Technical selection',title:'Specify the right connection.'})}<ul class="detail-list"><li>Tube outside diameter or hose size and thread standard</li><li>Working pressure, temperature and fluid compatibility</li><li>Material, surface finish and seal requirements</li><li>Quantity, drawings and application conditions</li></ul><p>Confirm the exact part number and model-specific ratings against the current manufacturer catalogue.</p><div class="section-actions">${button('View official catalogues','https://www.tufit.com/downloads')}${button('Visit TUFIT website','https://www.tufit.com/','outline')}</div><p>Manufacturing location: A-185, RIICO Prahladpura Industrial Area, Jaipur 302022, Rajasthan, India.</p></div></section>`+contactBand();
+}
 function buildDirectory(kind) {
  const isProject=kind==='projects';
  return `${pageHero({title:isProject?'Project portfolio.':'Find your industrial system.',eyebrow:isProject?'Documented work':'Selection guide',intro:isProject?'Browse by installed system and industry.':'Choose an application: distribute air, move process water, automate a line or improve site access.',trail:[[isProject?'Projects':'Solutions']]})}
- <section class="section"><div class="wrap">${isProject?featureProject(featuredProjects[0])+projectFilters()+cardGrid(projects,'projects'):capabilityIndex()}</div></section>${isProject?'':processSection()}${contactBand()}`;
+ <section class="section"><div class="wrap">${isProject?featureProject(featuredProjects[0])+projectFilters()+cardGrid(projects,'projects'):capabilityIndex()+tufitLink()}</div></section>${isProject?'':processSection()}${contactBand()}`;
 }
 
 function detailItems(item) {
@@ -374,7 +381,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   const siteTitle = path === '/' ? 'Ahuja Group | Industrial Piping, Hydraulics & Automation | Jaipur' : `${title} | ${name}`;
   const thumbnail = imagePath(image);
   const noindex = page === 'error' || path === '/search/';
-  const pageMetadata = {'@context':'https://schema.org','@type':'WebPage','@id':canonical+'#webpage',url:canonical,name:siteTitle,description:description || launchDescription,isPartOf:{'@id':origin+'/#website'},inLanguage:'en'};
+  const pageMetadata = {'@context':'https://schema.org','@type':path==='/contact/'?'ContactPage':path==='/company/'?'AboutPage':path==='/solutions/'||path==='/projects/'||path==='/site-map/'?'CollectionPage':'WebPage','@id':canonical+'#webpage',url:canonical,name:siteTitle,description:description || launchDescription,isPartOf:{'@id':origin+'/#website'},inLanguage:'en'};
   const metadata = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -382,7 +389,9 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
     name,
     legalName: company.legalName,
     description: company.description,
-    address: {'@type':'PostalAddress',streetAddress:company.address,addressLocality:'Jaipur',addressRegion:'Rajasthan',addressCountry:'IN'},
+    address: {'@type':'PostalAddress',streetAddress:'B-85, Bais Godam Industrial Area',addressLocality:'Jaipur',addressRegion:'Rajasthan',postalCode:'302006',addressCountry:'IN'},
+    contactPoint: {'@type':'ContactPoint',telephone:phone,email,contactType:'sales',areaServed:'IN'},
+    sameAs:['https://ahujagroup.in/'],
     url: origin,
     foundingDate: String(company.founded || 1970),
     email,
@@ -399,6 +408,14 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
     creditText: 'Website design and development led by Vijay Kumar, with AI-assisted implementation.',
     publisher: { '@id': origin + '/#organization' }
   };
+  const crumbParts=path.split('/').filter(Boolean);
+  const crumbLabels={'solutions':'Solutions','projects':'Projects'};
+  const crumbItems=[{name:'Home',item:origin+'/'}];
+  if(crumbParts.length>1)crumbItems.push({name:crumbLabels[crumbParts[0]]||crumbParts[0],item:origin+'/'+crumbParts[0]+'/'});
+  if(crumbParts.length)crumbItems.push({name:title,item:canonical});
+  const breadcrumbMetadata=crumbParts.length?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbItems.map((item,i)=>({'@type':'ListItem',position:i+1,...item}))}:null;
+  const serviceItem=solutions.find(s=>homePath('solutions',s)===path);
+  const serviceMetadata=serviceItem?{'@context':'https://schema.org','@type':'Service',name:serviceItem.title,description:serviceItem.description,serviceType:serviceItem.category,provider:{'@id':origin+'/#organization'},areaServed:{'@type':'Country',name:'India'},url:canonical}:null;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -413,6 +430,12 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}">
   <link rel="canonical" href="${canonical}">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ahuja Group">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escape(siteTitle)}">
+  <meta name="twitter:description" content="${escape(description || launchDescription)}">
+  ${thumbnail ? `<meta name="twitter:image" content="${origin}${escape(thumbnail)}">` : ''}
   <meta property="og:title" content="${escape(siteTitle)}">
   <meta property="og:description" content="${escape(description || launchDescription)}">
   <meta property="og:url" content="${canonical}">
@@ -424,6 +447,8 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <script type="application/ld+json">${JSON.stringify(metadata).replace(/</g, '\\u003c')}</script>
   <script type="application/ld+json">${JSON.stringify(websiteMetadata).replace(/</g, '\\u003c')}</script>
   <script type="application/ld+json">${JSON.stringify(pageMetadata).replace(/</g, '\\u003c')}</script>
+  ${breadcrumbMetadata&&!noindex?`<script type="application/ld+json">${JSON.stringify(breadcrumbMetadata).replace(/</g,'\\u003c')}</script>`:''}
+  ${serviceMetadata?`<script type="application/ld+json">${JSON.stringify(serviceMetadata).replace(/</g,'\\u003c')}</script>`:''}
   <script defer src="/assets/site.js"></script>
   ${page === 'home' ? '<script type="module" src="/assets/stacker-motion.mjs"></script>' : ''}
 
@@ -465,7 +490,7 @@ await writePage('/company/', { title: 'Our company', description: 'Learn about A
 await writePage('/solutions/', { title: 'Industrial solutions', description: 'Explore compressed air and industrial water piping, air compressors, FESTO automation, StackEasy material handling and aerial work platforms.', active: '/solutions/', body: buildDirectory('solutions') });
 await writePage('/projects/', { title: 'Project portfolio', description: 'Explore Ahuja Group industrial piping project profiles across manufacturing, railways, ports and process industries in India.', active: '/projects/', body: buildDirectory('projects') });
 await writePage('/services/', { title: 'Services & Support', active: '/services/', body: buildServices(), description: 'Industrial installation, commissioning, maintenance and equipment support.' });
-await writePage('/search/', {title:'Search systems and projects',active:'/search/',description:'Search Ahuja Group solutions, industrial projects and support.',body:pageHero({title:'Find a system or project.',eyebrow:'Technical search',trail:[['Search']]})+`<section class="section"><div class="wrap"><form id="site-search" role="search"><label>Search by system, application, brand or client<input type="search" name="q" placeholder="e.g. air line, FESTO, railway"></label><button class="button" type="submit">Search</button></form><p id="search-count" role="status"></p><div class="search-results">${[...solutions.map(s=>({item:s,kind:'solutions'})),...projects.map(p=>({item:p,kind:'projects'}))].map(({item,kind})=>`<article data-search="${escape([item.title,item.description,item.brand,item.industry,item.location,item.material,item.category,item.slug==='compressed-air-piping'?'air line airline air distribution':item.category==='Compressed Air'?'air line airline':''].filter(Boolean).join(' ').toLowerCase())}"><a href="${homePath(kind,item)}"><h2>${escape(item.title)}</h2></a><p>${escape(item.description)}</p></article>`).join('')}<article data-search="services support maintenance breakdown amc commissioning repair"><a href="/services/"><h2>Services & Support</h2></a><p>Installation, commissioning and maintenance.</p></article></div></div></section>`});
+await writePage('/search/', {title:'Search systems and projects',active:'/search/',description:'Search Ahuja Group solutions, industrial projects and support.',body:pageHero({title:'Find a system or project.',eyebrow:'Technical search',trail:[['Search']]})+`<section class="section"><div class="wrap"><form id="site-search" role="search"><label>Search by system, application, brand or client<input type="search" name="q" placeholder="e.g. air line, FESTO, railway"></label><button class="button" type="submit">Search</button></form><p id="search-count" role="status"></p><div class="search-results">${[...solutions.map(s=>({item:s,kind:'solutions'})),...projects.map(p=>({item:p,kind:'projects'}))].map(({item,kind})=>`<article data-search="${escape([item.title,item.description,item.brand,item.industry,item.location,item.material,item.category,item.slug==='compressed-air-piping'?'air line airline air distribution':item.category==='Compressed Air'?'air line airline':''].filter(Boolean).join(' ').toLowerCase())}"><a href="${homePath(kind,item)}"><h2>${escape(item.title)}</h2></a><p>${escape(item.description)}</p></article>`).join('')}<article data-search="tufit hydraulic tube fittings hose assemblies seamless tubes clamps adaptors ferrule"><a href="/solutions/tufit-hydraulic-fittings/"><h2>TUFIT Hydraulic Fittings</h2></a><p>Hydraulic and instrumentation fluid conveyance products.</p></article><article data-search="services support maintenance breakdown amc commissioning repair"><a href="/services/"><h2>Services & Support</h2></a><p>Installation, commissioning and maintenance.</p></article></div></div></section>`});
 await writePage('/contact/', { title: 'Contact', description: 'Contact Ahuja Group in Jaipur for industrial equipment selection, piping projects, installation, maintenance and technical enquiries.', active: '/contact/', body: buildContact() });
 if (clients.length) {
   await writePage('/customers/', {
@@ -481,7 +506,8 @@ for (const [kind, entries] of [['solutions', solutions], ['projects', projects]]
     });
   }
 }
-await writePage('/site-map/', {title:'Website site map',description:'Find all Ahuja Group industrial solutions, project profiles and company pages.',active:'',body:pageHero({title:'Site map',eyebrow:'Ahuja Group',trail:[['Site map']]})+`<section class="section"><div class="wrap">${[['Company and services',[...seoPages].filter(([path])=>!path.startsWith('/solutions/')&&!path.startsWith('/projects/'))],['Industrial solutions',solutions.map(item=>[homePath('solutions',item),{title:label(item)}])],['Project portfolio',projects.map(item=>[homePath('projects',item),{title:label(item)}])]].map(([heading,entries])=>`<h2>${escape(heading)}</h2><ul>${entries.map(([path,item])=>`<li><a href="${escape(path)}">${escape(path==='/'?'Home':item.title)}</a></li>`).join('')}</ul>`).join('')}</div></section>`});
+await writePage('/solutions/tufit-hydraulic-fittings/',{title:'TUFIT Hydraulic Fittings, Hose Assemblies & Tube Clamps',description:'TUFIT hydraulic and instrumentation fittings, hose assemblies, seamless tubes and tube clamps manufactured in Jaipur, India. Explore product families and catalogues.',active:'/solutions/',body:buildTufit()});
+await writePage('/site-map/', {title:'Website site map',description:'Find all Ahuja Group industrial solutions, project profiles and company pages.',active:'',body:pageHero({title:'Site map',eyebrow:'Ahuja Group',trail:[['Site map']]})+`<section class="section"><div class="wrap">${[['Company and services',[...seoPages].filter(([path])=>!path.startsWith('/solutions/')&&!path.startsWith('/projects/'))],['Industrial solutions',[...seoPages].filter(([path])=>path.startsWith('/solutions/'))],['Project portfolio',projects.map(item=>[homePath('projects',item),{title:label(item)}])]].map(([heading,entries])=>`<h2>${escape(heading)}</h2><ul>${entries.map(([path,item])=>`<li><a href="${escape(path)}">${escape(path==='/'?'Home':item.title)}</a></li>`).join('')}</ul>`).join('')}</div></section>`});
 await mkdir('dist/summaries',{recursive:true});
 for(const p of projects){const s=systemFor(p);await writeFile('dist/summaries/'+p.slug+'.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(p.title)} | Ahuja Group project summary</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="${origin}${homePath('projects',p)}"><style>body{font:16px/1.6 system-ui;max-width:780px;margin:40px auto;padding:20px;color:#0c1720}dt{font-weight:bold}dd{margin:0 0 12px}@media print{button{display:none}}</style><h1>Ahuja Group — Project summary</h1><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}<p>Published scope only. Site constraints, precise delivery responsibilities and measured outcomes require confirmation.</p><p>Related system: ${escape(s?.title||'Industrial piping')}</p><p>Contact: ${escape(email)} · ${escape(phone)}</p><p>Source: <a href="${escape(p.source)}">${escape(p.source)}</a></p><button onclick="window.print()">Print / Save as PDF</button></html>`)}
 await writeFile('dist/404.html', layout({
@@ -492,5 +518,19 @@ await writeFile('dist/humans.txt', '/* WEBSITE CREDITS */\nWebsite design and de
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${[...seoPages].map(([path,item]) => `\n  <url><loc>${escape(origin+path)}</loc>${item.image ? `<image:image><image:loc>${escape(origin+imagePath(item.image))}</image:loc></image:image>` : ''}</url>`).join('')}\n</urlset>\n`);
 
+// Fail builds if indexable pages lose core search metadata or sitemap links.
+const indexedTitles=new Set(), indexedDescriptions=new Set();
+for(const [path] of seoPages){
+ const html=await readFile(join('dist',path.slice(1),'index.html'),'utf8');
+ const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+ const desc=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+ if(!title||!desc||!html.includes('<meta name="robots" content="index, follow')||!html.includes('<link rel="canonical" href="'+origin+path+'">'))throw new Error('SEO metadata missing: '+path);
+ if(indexedTitles.has(title))throw new Error('Duplicate SEO title: '+path);
+ indexedTitles.add(title);indexedDescriptions.add(desc);
+ for(const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(match[1]);
+}
+const xml=await readFile('dist/sitemap.xml','utf8');
+for(const [path] of seoPages)if(!xml.includes('<loc>'+escape(origin+path)+'</loc>'))throw new Error('Missing sitemap URL: '+path);
+console.log('SEO validation passed: '+seoPages.size+' canonical pages; '+indexedTitles.size+' unique titles; '+indexedDescriptions.size+' distinct descriptions; valid JSON-LD.');
 for (const asset of assets) await access(join('dist/assets', asset));
 console.log(`Built ${routes.length} pages and verified ${assets.size} image assets.`);
