@@ -1,4 +1,5 @@
-import { milestones, leadership, events, recognitions, associationNames, productFamilies, serviceDetails } from './expanded-content.mjs';
+import { importCorporateArtwork } from './corporate-artwork.mjs';
+import { companyHighlights, businessStrengths, awardGallery, associationArtworkPatterns, milestones, leadership, events, recognitions, associationNames, productFamilies, serviceDetails } from './expanded-content.mjs';
 import { transparentLogo, quickAirLogo } from './logo-assets.mjs';
 import { importCustomerLogos } from './customer-logos.mjs';
 import { stackerSVG } from './stacker.mjs';
@@ -90,18 +91,18 @@ function header(active) {
 }
 
 function contactBand() {
-  return `<section class="contact-band"><div class="wrap contact-inner"><div><p class="eyebrow">Talk to an engineer</p><h2>What are you working on?</h2><p>Tell us about a new installation, equipment requirement or an existing system.</p></div><div class="contact-actions">${button('Discuss a project', enquiry('project'))}${button('Request service', enquiry('service'), 'outline')}<a class="contact-email" href="mailto:${escape(email)}">${escape(email)}</a></div></div></section>`;
+  return `<section class="contact-band"><div class="wrap contact-inner"><div><p class="eyebrow">Talk to an engineer</p><h2>Discuss your industrial requirements</h2><p>Tell us about a new installation, equipment requirement or an existing system.</p></div><div class="contact-actions">${button('Get a quote', enquiry('project'))}${button('Request service', enquiry('service'), 'outline')}<a class="contact-email" href="${escape(telephone)}">${escape(phone)}</a><a class="contact-email" href="mailto:${escape(email)}">${escape(email)}</a></div></div></section>`;
 }
 
 function footer() {
   return `
 <footer class="site-footer">
   <div class="wrap footer-grid">
-    <div>${brand()}<p>Turnkey industrial solutions<br>from Jaipur, India.</p></div>
+    <div>${brand()}<p>Industrial piping, fluid conveyance, automation and equipment supply from Jaipur, India.</p><p>Serving industry since ${company.founded} · ${escape(company.certification)}</p></div>
     <div><h3>Explore</h3><nav aria-label="Footer navigation"><ul>
       ${navigation.map(([title, href]) => `<li><a href="${href}">${title}</a></li>`).join('\n')}
     </ul></nav></div>
-    <div><h3>Solutions</h3><ul><li><a href="/solutions/tufit-hydraulic-fittings/">TUFIT hydraulic fittings</a></li>${solutions.map(s=>`<li><a href="${homePath('solutions',s)}">${escape(s.title)}</a></li>`).join('')}</ul></div><div><h3>Contact</h3><ul><li><a href="${escape(telephone)}">${escape(phone)}</a></li><li><a href="mailto:${escape(email)}">${escape(email)}</a></li></ul></div>
+    <div><h3>Solutions</h3><ul><li><a href="/solutions/tufit-hydraulic-fittings/">TUFIT hydraulic fittings</a></li>${solutions.map(s=>`<li><a href="${homePath('solutions',s)}">${escape(s.title)}</a></li>`).join('')}${productFamilies.filter(p=>p.parent==='compressed-air-piping').map(p=>`<li><a href="/solutions/${p.slug}/">${escape(p.title)}</a></li>`).join('')}</ul></div><div><h3>Contact</h3><address>${escape(company.address)}</address><ul><li><a href="${escape(telephone)}">${escape(phone)}</a></li><li><a href="mailto:${escape(email)}">${escape(email)}</a></li><li><a href="${escape(company.whatsapp)}">WhatsApp</a></li><li><a href="/contact/">Office locations & directions</a></li></ul></div>
   </div>
   <div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} ${escape(company.legalName || name)}</span><div class="footer-utilities"><button type="button" id="cookie-settings">Cookie preferences</button><a href="/privacy/">Privacy</a><a href="/company/awards/">Awards</a><a href="/company/events/">Events</a><a href="/downloads/">Downloads</a><a href="/faq/">FAQs</a><a href="/site-map/">Site map</a><a href="https://ahujagroup.in/disclaimer/">Disclaimer</a><a href="/website-credits/">Website Developer: Vijay Kumar</a><a href="#top">Back to top</a></div></div>
 </footer>`;
@@ -183,6 +184,7 @@ function clientGrid(items) {
 const customerArtwork = new Map();
 const logoVariants = new Map();
 const partnerArtwork = new Map();
+const awardArtwork=new Map(),associationArtwork=new Map();
 function themeLogo(src,alt,cls='',eager=false){const v=logoVariants.get(src);const loading=eager?'eager':'lazy';return v?`<img class="${cls} logo-day" src="${escape(v.light)}" alt="${escape(alt)}" loading="${loading}" decoding="async"><img class="${cls} logo-night" src="${escape(v.dark)}" alt="${escape(alt)}" loading="lazy" decoding="async">`:`<img class="${cls} logo-unprocessed" src="${escape(src)}" alt="${escape(alt)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer">`;}
 function customerLogo(name,industry){
  const local=clients.find(c=>c.name.toLowerCase()===name.toLowerCase());
@@ -201,8 +203,8 @@ function companyResources(){
  return `<section class="section"><div class="wrap">${sectionHead({eyebrow:'Our team',title:'Leadership and expertise.'})}<div class="leadership-grid">${leadership.map(([n,r])=>`<article><h3>${escape(n)}</h3><p>${escape(r)}</p></article>`).join('')}</div><p class="source-note"><a href="/company/leadership/">Our leadership</a></p></div></section><section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Company information',title:'Explore Ahuja Group.'})}<div class="resource-grid">${links.map(([n,u,d])=>`<a href="${u}"><h3>${escape(n)}</h3><p>${escape(d)}</p><span>Explore</span></a>`).join('')}</div></div></section>`;
 }
 function trustSection(){
- const items=[['Ready inventory','Stock for industrial equipment and spares.'],['Engineering support','System advice, design and technical selection.'],['Lifecycle service','Maintenance, breakdown support and backup equipment.'],['Long-term partnerships','Serving manufacturers, EPC contractors and project consultants.']];
- return `<section class="section"><div class="wrap">${sectionHead({eyebrow:'Why Ahuja Group',title:'Equipment supply and engineering support'})}<div class="delivery-grid">${items.map(([n,d])=>`<article><h3>${escape(n)}</h3><p>${escape(d)}</p></article>`).join('')}</div></div></section>`;
+ const items=businessStrengths;
+ return `<section class="section"><div class="wrap">${sectionHead({eyebrow:'Why Ahuja Group',title:'Equipment supply and engineering support',action:button('Why Ahuja Group','/company/why-ahuja/','outline')})}<div class="delivery-grid">${items.map(([n,d])=>`<article><h3>${escape(n)}</h3><p>${escape(d)}</p></article>`).join('')}</div></div></section>`;
 }
 function clientSection(items, full = false) {
   if (!items.length) return '';
@@ -250,14 +252,30 @@ function stackerShowcase(){
  <div class="stacker-stop" id="stacker-selection"><p class="eyebrow">Find the right stacker</p><h2>Stacker selection criteria</h2><p>Specify your load, required lift height, pallet dimensions and operating aisle. Our team can help identify a suitable model.</p><div class="hero-actions">${button('Explore StackEasy','/solutions/material-handling/')}${button('Enquire for a stacker',enquiry('equipment','StackEasy industrial stacker'),'outline')}</div></div></div>
  <figure class="stacker-stage"><div class="stacker-viewport"><div class="stacker-drawing" id="travelling-product" aria-hidden="true">${stackerSVG(.69,.08)}</div></div><figcaption class="stacker-model-caption">StackEasy manual hydraulic stacker · Product illustration</figcaption></figure></div></section>`;
 }
+function highlightIcon(type){
+ const shapes={legacy:'<circle cx="12" cy="12" r="7"/><path d="m9 12 2 2 4-5M12 2v3M12 19v3M2 12h3M19 12h3"/>',customers:'<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M4 11a3 3 0 1 1 2-5M20 11a3 3 0 1 0-2-5M1 19v-2a5 5 0 0 1 4-5M23 19v-2a5 5 0 0 0-4-5"/>',engineers:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M5 7h14M5 17h14"/>',inventory:'<path d="M3 13h5v8H3zM10 8h5v13h-5zM17 3h5v18h-5zM3 9l6-6m-4 0h4v4"/>'};
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shapes[type]+'</svg>';
+}
+function companyHighlightsSection(){
+ return `<section class="company-highlights section" aria-label="Ahuja Group in numbers"><div class="wrap"><div class="highlight-grid">${companyHighlights.map(([num,title,desc,type])=>`<article class="highlight-item">${highlightIcon(type)}<strong>${escape(num)}</strong><h3>${escape(title)}</h3><p>${escape(desc)}</p></article>`).join('')}</div><div class="highlight-action">${button('Know More','/company/')}</div></div></section>`;
+}
+function awardsGallery(full=false){
+ const items=full?awardGallery:awardGallery.filter(([name])=>awardArtwork.has(name)).slice(0,6);
+ return `<section class="section corporate-awards"><div class="wrap">${sectionHead({title:'Our awards',intro:'Recognition from industrial technology partners and industry organizations.',action:full?'':button('View awards & certificates','/company/awards/','outline')})}<div class="award-gallery">${items.map(([name])=>{const image=awardArtwork.get(name);return `<article class="award-item">${image?`<a class="inspect-image" href="${escape(image)}" data-caption="${escape(name)}"><img src="${escape(image)}" alt="${escape(name)}" loading="lazy" decoding="async"></a>`:''}<h3>${escape(name)}</h3></article>`}).join('')}</div>${!items.length?`<p><a href="/company/awards/">Awards and dealership certificates</a></p>`:''}</div></section>`;
+}
+function associationsSection(full=false){
+ const names=[...new Set([...associationArtworkPatterns.map(([name])=>name),...associationNames])];
+ return `<section class="section corporate-associations"><div class="wrap">${sectionHead({title:'Industry organizations',intro:'Participation in industry associations, professional bodies and business networks.',action:full?'':button('View organizations','/company/associations/','outline')})}<ul class="association-showcase">${names.map(name=>{const src=associationArtwork.get(name);return `<li>${src?themeLogo(src,name,'association-mark'):''}<span>${escape(name)}</span></li>`}).join('')}</ul></div></section>`;
+}
 function buildHome() {
  return `${stackerShowcase()}
  <section class="brand-section" aria-label="Our brands"><div class="wrap"><p class="eyebrow">Our brands and technology partners</p>${brandIndex()}</div></section>
+ ${companyHighlightsSection()}
  <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item"><strong>120+</strong><span>Piping projects</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>Project coverage across states</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management</span></div></div></section>
  <section class="section" id="featured-project"><div class="wrap">${featureProject(featuredProjects[0])}<div class="section-actions">${button('View all projects','/projects/','outline')}</div></div></section>
  <section class="section section--tinted" id="capabilities"><div class="wrap">${sectionHead({eyebrow:'Industrial solutions',title:'Industrial equipment and systems',intro:'Industrial equipment, piping systems and engineering services.'})}${capabilityIndex()}${tufitLink()}</div></section>
  <section class="section"><div class="wrap">${sectionHead({eyebrow:'Industry applications',title:'Projects by industry'})}${industryIndex()}</div></section>
- ${processSection()}${trustSection()}${customerDirectory()}${contactBand()}`;
+ ${serviceSection()}${processSection()}${awardsGallery()}${trustSection()}${customerDirectory()}${associationsSection()}${contactBand()}`;
 }
 
 function storyIntroduction() {
@@ -295,7 +313,7 @@ ${pageHero({ title: 'Ahuja Group since 1970', eyebrow: 'Company', intro: company
 <section class="section section--tinted"><div class="wrap">${sectionHead({title:'Milestones and quality.',eyebrow:'Since 1970'})}<ol class="delivery-grid">${milestones.filter(([year])=>['1970','1973','2000','2002','2014','2019','2022','2024'].includes(year)).map(([year,desc])=>`<li><strong>${escape(year)}</strong><p>${escape(desc)}</p></li>`).join('')}</ol>${button('Company history','/company/history/','outline')}<p>${escape(company.certification)} · Request certificate scope, issuer and validity, or vendor onboarding information.</p>${button('Request procurement documents',enquiry('equipment','Procurement documents'),'outline')}</div></section>
  ${infoSection('Industry associations.', organizations)}
 ${infoSection('Our facilities.', facilities, 'Jaipur, India')}
-${companyResources()}${customerDirectory()}
+${companyHighlightsSection()}${companyResources()}${customerDirectory()}
 ${contactBand()}`;
 }
 
@@ -310,7 +328,7 @@ function serviceSection() {
     <div class="detail-image">${photo(images.heroAlternate, images.heroAlternateAlt)}</div>
     <div class="detail-copy"><p class="eyebrow">Industrial services</p><h2>Support through the lifecycle.</h2>
       <ul>${serviceDetails.map(([title,desc]) => `<li><strong>${escape(title)}</strong> — ${escape(desc)}</li>`).join('')}</ul>
-      <div class="section-actions">${button('Talk to our team', '/contact/')}</div>
+      <div class="section-actions">${button('View all services','/services/')}${button('Request service',enquiry('service'),'outline')}</div>
     </div>
   </div></section>`;
 }
@@ -512,7 +530,9 @@ await cp('src/stacker-motion.mjs', 'dist/assets/stacker-motion.mjs');
 await cp('src/theme-init.js', 'dist/assets/theme-init.js');
 await writeFile('dist/assets/print-summary.js',"document.getElementById('print-summary')?.addEventListener('click',()=>window.print());");
 for(const [name,path] of await importCustomerLogos(customerGroups)) customerArtwork.set(name,path);
-const logoJobs=[];for(const [name,path] of customerArtwork)logoJobs.push([path,'customer-'+slugOf(name)]);for(const client of clients)logoJobs.push([imagePath(client.logo),'client-'+slugOf(client.name)]);logoJobs.push([imagePath(images.logo),'ahuja-group']);
+for(const [name,path] of await importCorporateArtwork(awardGallery,'award',['/awards-and-dealership-certificate/','/']))awardArtwork.set(name,path);
+for(const [name,path] of await importCorporateArtwork(associationArtworkPatterns,'association',['/our-organizations/','/']))associationArtwork.set(name,path);
+const logoJobs=[];for(const [name,path] of associationArtwork)logoJobs.push([path,'association-'+slugOf(name)]);for(const [name,path] of customerArtwork)logoJobs.push([path,'customer-'+slugOf(name)]);for(const client of clients)logoJobs.push([imagePath(client.logo),'client-'+slugOf(client.name)]);logoJobs.push([imagePath(images.logo),'ahuja-group']);
 for(const entry of partnerBrands){const src=entry[2]||await quickAirLogo();if(src){partnerArtwork.set(entry[0],src);logoJobs.push([src,'partner-'+slugOf(entry[0])]);}}
 for(let i=0;i<logoJobs.length;i+=6)await Promise.all(logoJobs.slice(i,i+6).map(async([src,key])=>{const variants=await transparentLogo(src,key);if(variants)logoVariants.set(src,variants)}));
 console.log('Transparent theme-aware logos generated:',logoVariants.size,'of',logoJobs.length,'; partner logos:',partnerBrands.filter(e=>logoVariants.has(partnerArtwork.get(e[0])||e[2])).length,'of',partnerBrands.length);
@@ -543,13 +563,13 @@ await writePage('/website-credits/',{title:'Website Developer Vijay Kumar',descr
 await writePage('/faq/',{title:'Industrial equipment and project FAQs',description:'Answers to common questions about Ahuja Group equipment selection, industrial piping projects, technical catalogues, enquiries and service support.',active:'',body:pageHero({title:'Frequently asked questions',eyebrow:'Industrial equipment and support',trail:[['FAQs']]})+`<section class="section"><div class="wrap"><div class="decision-list"><div><h2>Which industrial systems are available?</h2><p>Explore <a href="/solutions/">industrial solutions</a> for compressed air and water piping, compressors, automation, hydraulics, material handling and aerial access equipment.</p></div><div><h2>What information is required for equipment selection?</h2><p>Provide the application, required capacity or flow, operating pressure where applicable, dimensions, site location and quantity. Model-specific limits must be checked against current manufacturer information.</p></div><div><h2>Where can I find TUFIT catalogues?</h2><p>See the <a href="/solutions/tufit-hydraulic-fittings/">TUFIT product families</a> and <a href="https://www.tufit.com/downloads">manufacturer catalogues</a>.</p></div><div><h2>How do I request installation or maintenance support?</h2><p>Review <a href="/services/">services and support</a> or <a href="/contact/">contact the team</a> with the equipment and site details.</p></div><div><h2>Who developed this website?</h2><p>Website Developer: Vijay Kumar. See <a href="/website-credits/">website credits</a>.</p></div></div></div></section>`});
 for(const p of productFamilies)await writePage('/solutions/'+p.slug+'/',{title:p.title,description:p.description,active:'/solutions/',body:buildProductFamily(p),...(p.image?{image:p.image}:{})});
 const corporatePages=[
- ['history','Company history and milestones','Ahuja Group’s development from component manufacturing in Jaipur to industrial system supply and installation.',listTable(['Year','Milestone'],milestones)+`<h2>Vision and mission</h2><p>Develop dependable industrial systems and support customers through engineering, transparent communication, energy efficiency and service coverage.</p><h2>Core values</h2><p>Continuous improvement, accountability, integrity, long-term thinking, empowerment and determination.</p><h2>Corporate identity</h2><p>The Ahuja Group logo draws inspiration from Lord Ganesha. Its design reflects the company’s emphasis on leadership, wisdom and responsible business.</p>`],
- ['leadership','Our leadership','Ahuja Group leadership and business unit management.',`<div class="leadership-grid">${leadership.map(([n,r])=>`<article><h2>${escape(n)}</h2><p>${escape(r)}</p></article>`).join('')}</div><p><a href="https://ahujagroup.in/our-team/">Leadership profiles and managing director’s message</a></p>`],
+ ['history','Company history and milestones','Ahuja Group’s development from component manufacturing in Jaipur to industrial system supply and installation.',listTable(['Year','Milestone'],milestones)+`<h2>Our beginnings</h2><p>The Ahuja family's entrepreneurial history includes businesses in mining, pharmaceuticals and dry cleaning. After relocating to Jaipur in 1947, the family established new enterprises. Er. Virendra Kumar Ahuja studied engineering at BIT Mesra, taught briefly and gained industrial experience at Capstan Meters before founding Ahuja Industries in 1970.</p><h2>Vision and mission</h2><p>Develop dependable industrial systems and support customers through engineering, transparent communication, energy efficiency and service coverage. Our vision is to be a trusted industrial solutions partner for factories across India.</p><h2>National presence</h2><p>Serving more than 4,000 customers across over 12 states and 30 cities, with engineering, project management, sales and service teams.</p><h2>Core values</h2><p>Continuous improvement, accountability, integrity, long-term thinking, empowerment and determination.</p><h2>Corporate identity</h2><p>The Ahuja Group logo draws inspiration from Lord Ganesha. Introduced in 1997, the design combines traditional symbolism with vermilion, blue and grey. It reflects leadership, wisdom and responsible business.</p>`],
+ ['leadership','Our leadership','Ahuja Group leadership and business unit management.',`<div class="leadership-grid">${leadership.map(([n,r])=>`<article><h2>${escape(n)}</h2><p>${escape(r)}</p></article>`).join('')}</div><h2>Our people</h2><p>Our engineers, project managers, sales professionals, technicians and support staff work across equipment selection, project delivery and industrial service. We invest in learning, cross-functional training and long-term careers.</p><h2>Working at Ahuja Group</h2><ul class="detail-list"><li>Growth opportunities and professional development</li><li>Responsibility, empowerment and autonomy</li><li>Collaborative and merit-based workplace</li><li>Social responsibility and fair compensation</li></ul><p><a href="https://ahujagroup.in/our-team/">Leadership profiles and managing director’s message</a></p>`],
  ['facilities','Our facilities','Ahuja Group offices, inventory, operations and service facilities in Jaipur.',`<div class="info-grid">${facilities.map(infoCard).join('')}</div><h2>City office</h2><p>Compressor spare parts, field service coordination, customer meetings, piping materials, screw compressors, piston units and dryers.</p><h2>Head office</h2><p>Bulk equipment inventory, loading and dispatch, StackEasy handling equipment and FESTO stock.</p>`],
- ['awards','Awards and dealership certificates','Recognition and dealership information for Ahuja Group’s industrial brands.',listTable(['Brand','Recognition and documentation'],recognitions)+`<p>${button('Certificates and award photographs','https://ahujagroup.in/awards-and-dealership-certificate/','outline')}</p>`],
+ ['awards','Awards and dealership certificates','Recognition and dealership information for Ahuja Group’s industrial brands.',awardsGallery(true)+listTable(['Brand','Recognition and documentation'],recognitions)+`<p>${button('Certificates and award photographs','https://ahujagroup.in/awards-and-dealership-certificate/','outline')}</p>`],
  ['events','Exhibitions and industry events','Industrial exhibitions and business events attended by Ahuja Group.',listTable(['Event','Location','Date'],events)+`<p>${button('Event photographs','https://ahujagroup.in/exhibitions/','outline')}</p>`],
- ['associations','Industry associations','Industry, trade and professional organizations associated with Ahuja Group.',`<ul class="detail-list">${associationNames.map(n=>`<li>${escape(n)}</li>`).join('')}</ul><p><a href="https://ahujagroup.in/our-organizations/">Association details</a></p>`],
- ['why-ahuja','Why Ahuja Group','Industrial supply, technical selection and after-sales support for manufacturers and project teams.',`<ul class="detail-list"><li>Equipment and spares inventory</li><li>Application-based technical advice and site assessment</li><li>Turnkey piping projects and coordination</li><li>Compressed air energy audits and preventive service</li><li>Maintenance contracts, equipment health checks and standby equipment enquiries</li></ul>${button('Book a site visit',enquiry('project','Site visit'))}`]
+ ['associations','Industry associations','Industry, trade and professional organizations associated with Ahuja Group.',associationsSection(true)+`<p><a href="https://ahujagroup.in/our-organizations/">Association details</a></p>`],
+ ['why-ahuja','Why Ahuja Group','Industrial supply, technical selection and after-sales support for manufacturers and project teams.',`<div class="delivery-grid">${businessStrengths.map(([title,desc])=>`<article><h2>${escape(title)}</h2><p>${escape(desc)}</p></article>`).join('')}</div>${button('Book a site visit',enquiry('project','Site visit'))}`]
 ];
 for(const [slug,title,description,body] of corporatePages)await writePage('/company/'+slug+'/',{title,description,active:'/company/',body:corporatePage(title,description,body)});
 await writePage('/downloads/',{title:'Industrial catalogues and technical downloads',description:'Manufacturer catalogue and technical information links for TUFIT, QuickAir, FESTO, StackEasy, KPT, Unipro, Anest Iwata and Dingli.',active:'',body:pageHero({title:'Catalogues and technical downloads',eyebrow:'Product resources',trail:[['Downloads']]})+`<section class="section"><div class="wrap"><div class="resource-grid">${[['TUFIT catalogues','https://www.tufit.com/downloads'],['QuickAir aluminium piping','https://ahujagroup.in/quickair-aluminium-air-pipeline/'],['QuickAir stainless steel piping','https://ahujagroup.in/industrial-solutions/quick-air-stainless-steel-airline/'],['FESTO automation','https://ahujagroup.in/industrial-solutions/festo/'],['StackEasy product specifications','https://ahujagroup.in/download/StackEasy_-_Material_Handling_Equipment/StackEasy_Product_Specifications_Sheet.pdf'],['KPT water piping','https://ahujagroup.in/kpt-ppr-pipe/'],['KPT Pneumato','https://ahujagroup.in/industrial-solutions/kpt-pneumato-air-pipeline/'],['Unipro composite piping','https://ahujagroup.in/mlc-pipe-compressed-air/'],['Anest Iwata compressors','https://ahujagroup.in/industrial-solutions/anest-iwata-air-compressor/'],['Dingli access equipment','https://ahujagroup.in/industrial-solutions/dingli-aerial-work-platform/']].map(([name,url])=>`<a href="${escape(url)}"><h2>${escape(name)}</h2><span>Technical resources</span></a>`).join('')}</div></div></section>`+contactBand()});

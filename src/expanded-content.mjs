@@ -47,3 +47,63 @@ export const serviceDetails=[
  ['Standby equipment','Backup equipment enquiries during overhauls and breakdowns, subject to availability.'],
  ['Consultancy and technical advice','Site visits, equipment selection, system design and troubleshooting.']
 ];
+
+// Homepage statistics and business information from the Ahuja Group website.
+export const companyHighlights=[
+ ['50+','Years In Operation','Trusted Legacy in Industrial Solutions','legacy'],
+ ['4000+','Happy Customers','Serving factories, industrial plants, hospitals and warehouses','customers'],
+ ['30+','Experts & Engineers','Strong in-house technical and service team','engineers'],
+ ['5000+','Products In Stock','Widest product range','inventory']
+];
+export const businessStrengths=[
+ ['Established since 1970','More than five decades of industrial supply and engineering experience.'],
+ ['Customers across India','Serving manufacturers, EPC contractors, project management consultants, hospitals and warehouses.'],
+ ['Application-focused advice','Engineering guidance based on operating requirements and customer priorities.'],
+ ['Competitive procurement','Volume purchasing and inventory management support competitive pricing.'],
+ ['After-sales service','Technical assistance, maintenance and standby equipment enquiries.'],
+ ['Ready inventory','Stock of equipment, components and spare parts for industrial supply.'],
+ ['Process-led operations','Structured procurement, engineering, installation and service coordination.']
+];
+export const awardGallery=[
+ ['Forti Excellence Awards 2026','forti.*excellence.*2026'],
+ ['FESTO Best Performer Sales Consistency Award 2026','festo.*best.*performer.*2026|festo.*sales.*consistency'],
+ ['Airpipe Emerging Dealer 2022','airpipe.*emerging'],
+ ['Airpipe Sales Achievement Award 2022','airpipe.*sales.*achievement.*2022'],
+ ['Anest Iwata Rising Star FY 2023–24','anest.*rising.*star'],
+ ['FESTO Award of Excellence – Best Performer','festo.*award.*excellence'],
+ ['Anest Iwata Sales Superstar Award 2024–2025','anest.*(?:superstar|super.star|certificate.*excellence)'],
+ ['Airpipe Prime Paymaster 2023','airpipe.*prime.*paymaster|airpipe.*prime'],
+ ['Airpipe Sales Achievement Award – Dealer 2022','airpipe.*achievement.*dealer.*2022'],
+ ['Airpipe Sales Achievement Award – Channel Partner 2024','airpipe.*achievement.*channel.*2024'],
+ ['Anest Iwata Sales Achievement Award 2025','anest.*achievement.*2025'],
+ ['Anest Iwata Sales Achievement Award 2024','anest.*achievement.*2024'],
+ ['FESTO Certificate of Appreciation','festo.*certificate.*appreciation'],
+ ['FESTO Certificate of Recognition – 25 Years of Partnership','festo.*certificate.*recognition'],
+ ['Airpipe Sales Achievement Award 2024','airpipe.*sales.*achievement.*2024'],
+ ['Airpipe Channel Partner Attainment Award 2023','airpipe.*channel.*partner.*attainment'],
+ ['FESTO Official Partner','festo.*official.*partner'],
+ ['ZED Silver Certificate','zed.*silver'],
+ ['UTTAM Bharat Power and Distribution Transformers Award 2026','uttam.*2026']
+];
+export const associationArtworkPatterns=[
+ ['Plastic Manufacturers’ Association of Rajasthan','plastic.*manufacturer'],
+ ['Quality Circle Forum of India','qcfi|quality.circle.forum'],
+ ['Sitapura Industries Association','sitapura|sia.logo'],
+ ['United Council of Rajasthan Industries','united.council|ucri'],
+ ['Young Indians','young.indians|yi.logo'],
+ ['Business Coaching India','business.coaching'],
+ ['Business Network International','business.network.international|bni.logo'],
+ ['Business Masters','business.masters'],
+ ['Centre for Development of Stones','centre.for.development.of.stones|cdos'],
+ ['Confederation of Indian Industry','confederation.of.indian.industry|cii.logo'],
+ ['Employers’ Association of Rajasthan','employer.*association|ear.logo'],
+ ['Engineering Export Promotion Council','engineering.export.promotion|eepc'],
+ ['Federation of Indian Granite & Stone Industry','federation.of.indian.granite|figsi'],
+ ['Imperial Chamber of Commerce & Industry','imperial.chamber'],
+ ['Indo-German Business Development Association','indo.german|igbda'],
+ ['Federation of Rajasthan Trade & Industry','federation.of.rajasthan|frti'],
+ ['Indian Institute of Materials Management','indian.institute.of.materials|iimm'],
+ ['Laghu Udyog Bharati','lag[hu]+.udyog|lub.logo'],
+ ['All Indian Forum of MSME','all.indian.forum|aifom'],
+ ['Jaipur Industrial Estate Association','jaipur.industrial.estate|jiea']
+];

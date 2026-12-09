@@ -21,6 +21,9 @@ export const company = {
   ],
   metrics: {
     customers: '4,000+',
+    experts:'30+',
+    stock:'5,000+',
+    years:'50+',
     projects: '120+',
     projectStates: '10',
   },

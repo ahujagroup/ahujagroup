@@ -937,3 +937,20 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 
 /* Keep white lettering in already-transparent marks; dark variants do not need blend filters. */
 .solution-banner-logos .partner-mark img.logo-day,.solution-banner-logos .partner-mark img.logo-night{filter:none!important;mix-blend-mode:normal!important}
+
+/* Corporate statistics and recognition: clean, unboxed and responsive. */
+.company-highlights{padding-block:clamp(2.5rem,5vw,4.5rem)}
+.highlight-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1rem,3vw,2.8rem);align-items:start}
+.highlight-item{text-align:center;min-width:0;padding:.5rem .3rem}
+.highlight-item svg{width:52px;height:52px;color:var(--ink);margin:0 auto 1.25rem;display:block}
+.highlight-item strong{display:block;font-size:clamp(2.7rem,5.3vw,5rem);font-weight:800;line-height:1;letter-spacing:-.05em;color:#dc241f;font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .highlight-item strong{color:#ff625a}
+.highlight-item h3{font-size:clamp(1rem,1.65vw,1.5rem);font-weight:700;margin:1rem 0 .6rem;line-height:1.35;color:var(--ink)}
+.highlight-item p{font-size:clamp(.88rem,1.1vw,1.05rem);line-height:1.55;color:var(--muted);max-width:28ch;margin-inline:auto}
+.highlight-action{display:flex;justify-content:center;margin-top:2.2rem}
+.award-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
+.award-item{min-width:0;text-align:center}.award-item a{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:transparent;overflow:hidden}.award-item img{width:100%;height:100%;object-fit:contain}.award-item h3{font-size:.96rem;line-height:1.4;margin-top:.8rem;font-weight:650}
+.association-showcase{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.5rem 1rem}
+.association-showcase li{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.65rem;min-width:0;text-align:center}.association-showcase img{max-width:100%;width:auto;height:auto;max-height:70px;object-fit:contain}.association-showcase span{font-size:.86rem;color:var(--ink);line-height:1.35;overflow-wrap:anywhere}.association-showcase .logo-night{display:none!important}:root[data-theme=dark] .association-showcase .logo-day{display:none!important}:root[data-theme=dark] .association-showcase .logo-night{display:block!important}
+@media(max-width:800px){.highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8rem 1rem}.highlight-item svg{width:40px;height:40px;margin-bottom:.8rem}.award-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.association-showcase{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.highlight-item strong{font-size:2.7rem}.highlight-item h3{font-size:1rem}.highlight-item p{font-size:.8rem}.association-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}}
