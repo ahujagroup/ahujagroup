@@ -28,6 +28,14 @@ function mesh(lift){
  const h=42+lift*92;
  box(2,-32,h-8,9,65,27,dark);box(10,-32,h+15,8,65,6,dark);
  for(const y of [-26,14]){box(11,y,h,12,13,27,dark);box(21,y,h,105,13,6,dark);box(125,y,h,9,13,3,dark)}
+ // One sealed corrugated shipping carton, seated across both moving forks.
+ // Every cargo coordinate uses h, the same lift coordinate as the fork carriage.
+ const cargoZ=h+6, cargoX=31, cargoY=-30, cargoLength=82, cargoWidth=62, cargoHeight=48;
+ box(cargoX,cargoY,cargoZ,cargoLength,cargoWidth,cargoHeight,['#a77b43','#c49a62','#e3c392']);
+ // Packing tape crosses the top and continues down both end panels.
+ box(cargoX-.15,-4,cargoZ+cargoHeight-13,.3,10,13,['#98713e','#b58b55','#ceab76']);
+ box(cargoX+cargoLength-.15,-4,cargoZ+cargoHeight-13,.3,10,13,['#98713e','#b58b55','#ceab76']);
+ box(cargoX,-4,cargoZ+cargoHeight,cargoLength,10,.5,['#a8804a','#b08a54','#c29e65']);
  // Black manual pump tiller with loop handle.
  rod(-34,0,26,-70,0,93,3.5,'#25272b');rod(-70,-15,93,-70,15,93,2.8,'#25272b');rod(-70,-15,93,-65,-20,107,2.8,'#25272b');rod(-65,-20,107,-65,20,107,2.8,'#25272b');rod(-65,20,107,-70,15,93,2.8,'#25272b');rod(-70,0,93,-65,0,107,2.2,'#25272b');
  // Small brand plate mounted on the top mast crossmember.
@@ -45,6 +53,6 @@ export function stackerSVG(angle=.69,lift=.08){
  const poly=faces.map(({vertices,fill,stroke,opacity})=>'<polygon points="'+vertices.map(v=>project(v).map(n=>n.toFixed(2)).join(',')).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-opacity=".54" stroke-width=".65" stroke-linejoin="round" opacity="'+opacity+'"/>').join('');
  const q=project([4,30,195]),u=project([4,-30,195]),v=project([4,30,170]);
  const matrix=[(u[0]-q[0])/200,(u[1]-q[1])/200,(v[0]-q[0])/98,(v[1]-q[1])/98,q[0],q[1]].map(n=>n.toFixed(4)).join(' ');
- const decal='<g transform="matrix('+matrix+')"><rect width="200" height="98" rx="3" fill="#fff"/><image href="/assets/stackeasy-logo.png" x="5" y="4" width="190" height="90" preserveAspectRatio="xMidYMid meet"/></g>';
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="70 20 285 250" role="img" aria-label="Orange StackEasy manual hydraulic stacker with lifting forks and tiller">'+poly+decal+'</svg>';
+ const decal='<g transform="matrix('+matrix+')"><rect width="200" height="98" rx="3" fill="#fff"/><image href="/assets/stackeasy-logo-hd.svg" x="5" y="4" width="190" height="90" preserveAspectRatio="xMidYMid meet"/></g>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="70 20 285 250" role="img" aria-label="Orange StackEasy manual hydraulic stacker lifting a sealed cardboard carton">'+poly+decal+'</svg>';
 }
