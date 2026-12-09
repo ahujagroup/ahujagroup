@@ -13,10 +13,14 @@ export default async function handler(req,res){
  if(!String(req.headers['content-type']||'').startsWith('application/json'))return res.status(415).json({message:'Use the web form or contact our team directly.'});
  let body=req.body;try{if(typeof body==='string')body=JSON.parse(body);}catch{return res.status(400).json({message:'Invalid request.'});}
  if(!body||typeof body!=='object'||Array.isArray(body)||JSON.stringify(body).length>12000)return res.status(400).json({message:'Invalid request.'});
- const limits={type:20,name:200,company:200,contact:200,location:200,context:200,description:3000,technical:2000,consent:5,website:200};
+ const limits={type:20,name:200,company:200,contact:200,location:200,context:200,description:3000,technical:2000,consent:5,website:200,interest:60,forklift:80,load:12,lift:12,power:40,quantity:12,application:200};
  const fields={};for(const [key,max] of Object.entries(limits)){const value=body[key]??'';if(typeof value!=='string'||value.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value))return res.status(400).json({message:'Check the length of your details.'});fields[key]=value.trim();}
  if(fields.website||fields.consent!=='yes'||!['project','equipment','service'].includes(fields.type)||!['name','company','contact','location','description'].every(k=>fields[k]))return res.status(400).json({message:'Please complete all required fields.'});
  if(!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.contact)||/^\+?[\d\s().-]{7,25}$/.test(fields.contact)))return res.status(400).json({message:'Enter a valid email address or phone number.'});
+ for(const [k,min,max] of [['load',1,100000],['lift',0,50000],['quantity',1,10000]]){if(fields[k]&&(!/^\d+$/.test(fields[k])||Number(fields[k])<min||Number(fields[k])>max))return res.status(400).json({message:'Check forklift capacity, lift height and quantity.'});}
+ const extras=[['Product interest','interest'],['Forklift type','forklift'],['Load capacity (kg)','load'],['Lift height (mm)','lift'],['Power preference','power'],['Quantity','quantity'],['Application','application']].filter(([,k])=>fields[k]).map(([label,k])=>label+': '+fields[k]);
+ if(extras.length){const technical=[fields.technical,...extras].filter(Boolean).join('\n');if(technical.length>2000)return res.status(400).json({message:'Please shorten the technical details.'});fields.technical=technical;}
+ for(const k of ['interest','forklift','load','lift','power','quantity','application'])delete fields[k];
  const {SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY}=process.env;
  if(!SUPABASE_URL||!SUPABASE_SERVICE_ROLE_KEY)return res.status(503).json({message:'Online enquiries are temporarily unavailable. Your details have been retained on this page; please contact us by phone or email.'});
  const reference=randomUUID();

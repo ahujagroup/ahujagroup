@@ -13,7 +13,7 @@ export const company = {
   phone: '+91 70235 40310',
   phoneHref: 'tel:+917023540310',
   whatsapp: 'https://wa.me/917023540310',
-  description: 'Ahuja Group designs, supplies and installs compressed air and industrial piping systems. We also provide pneumatic automation, air compressors, material handling equipment and aerial work platforms for industrial customers across India.',
+  description: 'Ahuja Group designs, supplies and installs compressed air and industrial piping systems. We also provide pneumatic automation, air compressors, material handling equipment, HANGCHA forklifts and aerial work platforms for industrial customers across India.',
   story: [
     'Virendra Kumar Ahuja started Ahuja Industries in a Jaipur workshop in 1970, machining components for local manufacturers. The company began manufacturing hydraulic fittings under the TUFIT name in 1973.',
     'The next generation expanded into hydraulics and pneumatics in 1993, added Festo in 2000 and introduced StackEasy material handling equipment in 2002. In 2014, the business units came together under Ahuja Corporation Pvt. Ltd.',
