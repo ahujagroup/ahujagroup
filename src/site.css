@@ -1007,7 +1007,7 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 :root .partner-mark img.partner-image.logo-unprocessed{display:block!important}
 :root:not([data-theme=dark]) .partner-mark img.partner-image.logo-night,
 :root[data-theme=dark] .partner-mark img.partner-image.logo-day{display:none!important}
-:root .partner-mark:has(img.partner-image) .partner-fallback{display:none!important}
+:root .partner-mark:has(img.partner-image):not(.logo-failed) .partner-fallback{display:none!important}
 :root .partner-mark.logo-failed img.partner-image{display:none!important}
 :root .partner-mark.logo-failed .partner-fallback{display:block!important}
 :root .partner-mark img.partner-image{opacity:1!important}
@@ -1028,3 +1028,5 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 :root[data-theme=dark] #cursor-glow .cursor-ring{border-color:#8ecbff}:root[data-theme=dark] #cursor-glow .cursor-dot{background:#8ecbff}
 #cursor-glow.cursor-link .cursor-ring{scale:1.45;border-color:#dc241f}
 @media(hover:none),(prefers-reduced-motion:reduce){#cursor-glow{display:none!important}}
+
+:root .partner-mark.logo-failed:has(img.partner-image) .partner-fallback{display:block!important}

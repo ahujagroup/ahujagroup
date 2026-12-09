@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,extname,join} from 'node:path';
+import chromium from '@sparticuz/chromium';
+import {chromium as playwright} from 'playwright-core';
+const root=resolve('dist');
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
+const server=createServer(async(req,res)=>{try{let file=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file!==root&&!file.startsWith(root+'/'))throw Error('path');if((await stat(file)).isDirectory())file=join(file,'index.html');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ahujagroup.in https://www.ahujagroup.in https://static.wixstatic.com https://qfab.com.qa; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");res.end(await readFile(file));}catch{res.statusCode=404;res.end('Not found')}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const url='http://127.0.0.1:'+server.address().port;
+let browser;
+try{
+ browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
+ const page=await browser.newPage({viewport:{width:1440,height:1000},colorScheme:'light',reducedMotion:'no-preference'});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url,{waitUntil:'load'});
+ await page.evaluate(()=>{localStorage.setItem('ahuja-cookie-consent-v1','essential');localStorage.setItem('ahuja-theme','light')});await page.reload({waitUntil:'load'});
+ await page.locator('.brand-index').scrollIntoViewIfNeeded();
+ const allLogos=async(theme)=>{await page.waitForFunction(t=>{const cards=[...document.querySelectorAll('.brand-index [data-brand]')];return cards.length===8&&cards.every(card=>{const images=[...card.querySelectorAll('img')];const shown=images.filter(i=>getComputedStyle(i).display!=='none'&&i.getBoundingClientRect().width>0);const fallback=card.querySelector('.partner-fallback');return shown.length===1&&shown[0].complete&&shown[0].naturalWidth>0&&(!fallback||getComputedStyle(fallback).display==='none')&&(!shown[0].classList.contains('logo-day')||t==='light')&&(!shown[0].classList.contains('logo-night')||t==='dark')})},theme,{timeout:15000});console.log('Browser: all eight brand logos visible in '+theme+' theme (one per brand).');};
+ await allLogos('light');
+ await page.locator('#theme-toggle').click();await allLogos('dark');
+ await page.evaluate(()=>scrollTo(0,0));await page.locator('.nav-solutions > a').hover();
+ await page.locator('#solutions-menu').waitFor({state:'visible',timeout:3000});await page.locator('#solutions-menu a').first().hover();assert.equal(await page.locator('#solutions-menu').isVisible(),true);await page.keyboard.press('Escape');await page.locator('#solutions-menu').waitFor({state:'hidden',timeout:3000});console.log('Browser: desktop menu opens on pointer entry, remains open for selection and closes with Escape.');
+ await page.mouse.move(550,360);await page.waitForFunction(()=>{const g=document.querySelector('#cursor-glow');return g.classList.contains('cursor-active')&&getComputedStyle(g).display!=='none'&&Number(getComputedStyle(g).opacity)>0.7},null,{timeout:3000});assert.equal(await page.locator('#cursor-glow').evaluate(e=>getComputedStyle(e).pointerEvents),'none');console.log('Browser: cursor effect visible and non-intercepting.');
+ assert.deepEqual(errors,[]);console.log('Browser: no uncaught JavaScript errors on the homepage.');
+ await page.close();
+ const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ await mobile.goto(url,{waitUntil:'load'});await mobile.evaluate(()=>localStorage.setItem('ahuja-cookie-consent-v1','essential'));await mobile.reload({waitUntil:'load'});await mobile.locator('.nav-toggle').click();await mobile.locator('.solutions-toggle').click();await mobile.locator('#solutions-menu').waitFor({state:'visible',timeout:3000});assert.equal(await mobile.locator('#cursor-glow').evaluate(e=>getComputedStyle(e).display),'none');console.log('Browser: mobile menu works and reduced-motion cursor effect is disabled.');await mobile.close();
+}finally{await browser?.close();await new Promise(r=>server.close(r));}

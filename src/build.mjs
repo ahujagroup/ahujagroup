@@ -630,7 +630,7 @@ for(const [path] of seoPages){
  for(const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(match[1]);
  if(!html.includes('Website Developer: Vijay Kumar'))throw new Error('Missing attribution: '+path);
  if((html.match(/<h1\b/g)||[]).length!==1)throw new Error('H1 count: '+path);
- for(const match of html.matchAll(/<(?:a|img|script|link)\b[^>]*?\s(?:href|src)="(\/[^"#?]*)"/g)){const url=match[1];if(url.startsWith('//'))continue;checkedLinks++;if(outputPaths.has(url)||url==='/api/enquiries')continue;try{await access(join('dist',url.slice(1)));}catch{linkIssues.add(path+' -> '+url)}}
+ for(const match of html.matchAll(/<(?:a|img|script|link)\b[^>]*?\s(?:href|src)="(\/[^"]*)"/g)){const url=match[1].split(/[?#]/)[0];if(url.startsWith('//'))continue;checkedLinks++;if(outputPaths.has(url)||url==='/api/enquiries')continue;try{await access(join('dist',url.slice(1)));}catch{linkIssues.add(path+' -> '+url)}}
  for(const img of html.matchAll(/<img\b[^>]*>/g)){checkedImages++;if(!/\salt="[^"]*"/.test(img[0]))throw new Error('Image missing alt: '+path)}
 }
 const xml=await readFile('dist/sitemap.xml','utf8');
