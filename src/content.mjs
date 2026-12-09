@@ -76,7 +76,7 @@ export const solutions = [
     image: 'pneumatic-automation.webp',
     alt: 'Festo pneumatic automation and motion control equipment',
     description: 'Pneumatic and electric automation components for industrial motion, control and handling.',
-    details: ['Actuators, valves and valve terminals', 'Compressed air preparation and vacuum technology', 'Sensors, servo drives and remote I/O'],
+    details: ['Pneumatic and electric actuators, valve terminals and motion control', 'Air preparation, vacuum technology, tubes and fittings', 'Sensors, servo drives, control technology and remote I/O', 'Grippers, industrial robots, function-specific systems, software and services'],
     source: `${source}industrial-solutions/festo/`,
   },
   {
