@@ -827,3 +827,18 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 :root[data-theme=dark] .brand-index [data-brand="stackeasy"] .partner-mark img{filter:none;mix-blend-mode:normal}
 :root[data-theme=dark] .partner-mark img[src="/assets/stackeasy-logo.png"]{filter:brightness(1.8);mix-blend-mode:normal}
 @media(max-width:760px){.stacker-stage{background:var(--paper);margin-top:.5rem}.stacker-drawing{height:min(33svh,245px);aspect-ratio:auto}.stacker-model-caption{font-size:.65rem}}
+
+/* HD brand artwork, with generous optical dimensions. */
+.brand-index>a{min-height:174px}
+.brand-index .partner-mark{height:84px;min-height:84px}
+.brand-index .partner-mark img{max-height:72px;max-width:min(100%,220px)}
+.brand-index [data-brand="tufit"] .partner-mark img{width:min(100%,230px);max-width:230px;max-height:84px}
+.brand-index [data-brand="stackeasy"] .partner-mark img{width:min(100%,195px);max-width:195px;max-height:84px}
+.brand-index [data-brand="dingli"] .partner-mark img{width:min(100%,200px);max-width:200px;max-height:72px}
+.partner-mark[data-mark="stackeasy"] .stackeasy-dark-mark{display:none}
+:root[data-theme=dark] .partner-mark[data-mark="stackeasy"] .partner-image{display:none}
+:root[data-theme=dark] .partner-mark[data-mark="stackeasy"] .stackeasy-dark-mark{display:block;filter:none;mix-blend-mode:normal}
+:root[data-theme=dark] .partner-mark[data-mark="stackeasy"] .partner-image.is-loaded~.partner-fallback{display:none}
+.partner-mark[data-mark="stackeasy"] .partner-image.is-loaded~.partner-fallback{display:none}
+.solution-marks [data-mark="stackeasy"] img{max-width:170px;max-height:65px}
+@media(max-width:51rem){.brand-index>a{min-height:158px}.brand-index .partner-mark{height:76px;min-height:76px}.brand-index .partner-mark img{max-height:65px}.brand-index [data-brand="stackeasy"] .partner-mark img{max-width:100%;max-height:76px}.brand-index [data-brand="tufit"] .partner-mark img{max-width:100%;max-height:76px}.brand-index [data-brand="dingli"] .partner-mark img{max-width:100%}}
