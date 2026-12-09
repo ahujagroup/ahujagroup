@@ -35,7 +35,8 @@ export async function installSheetArtwork(){
    const png=canvas.toBuffer('image/png');
    for(let j=0;j<bounds.length-1;j++){const n=first+j,key='sheet-'+n;if(out.has(key))continue;
     const path='stackeasy/'+key+'.webp',left=Math.ceil((286.25+1.8)*2),top=Math.ceil((bounds[j]+1.8)*2),right=Math.floor((390.9-1.8)*2),bottom=Math.floor((bounds[j+1]-1.8)*2);
-    await sharp(png).extract({left,top,width:right-left,height:bottom-top}).flatten({background:'#fff'}).trim({background:'#fff',threshold:15}).extend({top:6,bottom:6,left:6,right:6,background:'#fff'}).webp({quality:88}).toFile('dist/assets/'+path);
+    const cropped=await sharp(png).extract({left,top,width:right-left,height:bottom-top}).flatten({background:'#fff'}).png().toBuffer();
+    await sharp(cropped).trim({background:'#fff',threshold:15}).extend({top:6,bottom:6,left:6,right:6,background:'#fff'}).webp({quality:88}).toFile('dist/assets/'+path);
     out.set(key,path);
    }
    first+=bounds.length-1;p.cleanup();
