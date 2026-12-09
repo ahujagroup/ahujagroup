@@ -222,6 +222,417 @@ export const projects = [
   },
 ];
 
+projects.push(...[
+  {
+    "slug": "alcon-modular",
+    "title": "Alcon Modular",
+    "category": "Compressed Air",
+    "industry": "Furniture",
+    "location": "Chandigarh, Punjab",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for modular furniture operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "ritex-overseas",
+    "title": "Ritex Overseas",
+    "category": "Compressed Air",
+    "industry": "Garments",
+    "location": "Kundli, Haryana",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for sock manufacturing operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "tiwana-nutrition",
+    "title": "Tiwana Nutrition Global Private Limited",
+    "category": "Compressed Air",
+    "industry": "Food",
+    "location": "Patiala, Punjab",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for cattle feed operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "shree-ram-papads",
+    "title": "Shree Ram Papads Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Food",
+    "location": "Bikaner, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for papad and bhujia operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "prosper-print-packs",
+    "title": "Prosper Print & Packs LLP",
+    "category": "Compressed Air",
+    "industry": "Printing",
+    "location": "Guwahati, Assam",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for printed packaging materials operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "ayush-kasliwal-design",
+    "title": "Ayush Kasliwal Design Private Limited",
+    "category": "Compressed Air",
+    "industry": "Furniture & handicrafts",
+    "location": "Jaipur, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for furniture operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "epack-durables",
+    "title": "Epack Durables Limited",
+    "category": "Compressed Air",
+    "industry": "Consumer durables",
+    "location": "Bhiwadi, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for appliances operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "shree-ram-mega-structure",
+    "title": "Shree Ram Mega Structure Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Stone processing",
+    "location": "Jalore, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for granite operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "vinayak-diamond-tool",
+    "title": "Vinayak Diamond Tool Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Furniture",
+    "location": "Jaipur, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for furniture operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "uttam-bharat-electricals",
+    "title": "Uttam Bharat Electricals Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Infrastructure",
+    "location": "Jaipur, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for transformers operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "suzuki-motor-gujarat",
+    "title": "Suzuki Motor Gujarat",
+    "category": "Compressed Air",
+    "industry": "Automotive",
+    "location": "Hansalpur, Gujarat",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for passenger cars operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "ray-polytech",
+    "title": "Ray Polytech Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Plastics",
+    "location": "Udaipur, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for engineering plastics operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "eci-display-india",
+    "title": "ECI Display India Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Automotive",
+    "location": "Chennai, Tamil Nadu",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for glass forming operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "laxmi-ideal-interiors",
+    "title": "Laxmi Ideal Interiors",
+    "category": "Compressed Air",
+    "industry": "Furniture",
+    "location": "Jaipur, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for furniture operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "ruj-woodcraft",
+    "title": "RUJ Woodcraft Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Furniture",
+    "location": "Jaipur, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for furniture operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "pec-ventures",
+    "title": "PEC Ventures",
+    "category": "Compressed Air",
+    "industry": "Electrical",
+    "location": "Vasna, Gujarat",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for precision stators and rotors operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "paras-miracle-poly",
+    "title": "Paras Miracle Poly Products Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Plastics",
+    "location": "Ahmednagar, Maharashtra",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for plastic consumer products operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "aaram-plastics",
+    "title": "Aaram Plastics Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Plastics",
+    "location": "Jaipur, Rajasthan",
+    "material": "Multi-layer composite",
+    "description": "Multi-layer composite compressed air piping for hdpe pipes operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "agarwal-matpack",
+    "title": "Agarwal Matpack Industries",
+    "category": "Compressed Air",
+    "industry": "Packaging",
+    "location": "Jaipur, Rajasthan",
+    "material": "Composite",
+    "description": "Composite compressed air piping for corrugated boxes operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "choudhary-fashions",
+    "title": "Choudhary Fashions",
+    "category": "Compressed Air",
+    "industry": "Garments",
+    "location": "Jaipur, Rajasthan",
+    "material": "Composite",
+    "description": "Composite compressed air piping for woven garments operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "dynamic-cables-air",
+    "title": "Dynamic Cables Limited",
+    "category": "Compressed Air",
+    "industry": "Infrastructure",
+    "location": "Jaipur, Rajasthan",
+    "material": "Composite",
+    "description": "Composite compressed air piping for cables operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "oswal-cables",
+    "title": "Oswal Cables",
+    "category": "Compressed Air",
+    "industry": "Infrastructure",
+    "location": "Jaipur, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for cables operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "engineers-and-engineers",
+    "title": "Engineers and Engineers (Electricals) Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Electrical equipment",
+    "location": "Jaipur, Rajasthan",
+    "material": "Composite",
+    "description": "Composite compressed air piping for electrical panels operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "rajesh-motors",
+    "title": "Rajesh Motors",
+    "category": "Compressed Air",
+    "industry": "Automotive workshop",
+    "location": "Various locations, Rajasthan",
+    "material": "Composite",
+    "description": "Composite compressed air piping for workshops operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "chirag-refrigration",
+    "title": "Chirag Refrigration Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Engineering",
+    "location": "Jaipur, Rajasthan",
+    "material": "Composite",
+    "description": "Composite compressed air piping for fabrication operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "prabhasons",
+    "title": "Prabhasons",
+    "category": "Compressed Air",
+    "industry": "Garments",
+    "location": "Jaipur, Rajasthan",
+    "material": "Composite",
+    "description": "Composite compressed air piping for kurti manufacturing operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "modi-furniture",
+    "title": "Modi Furniture",
+    "category": "Compressed Air",
+    "industry": "Furniture",
+    "location": "Jaipur, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for furniture operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "hlbs-tech",
+    "title": "HLBS Tech Pvt. Ltd.",
+    "category": "Compressed Air",
+    "industry": "Electronics",
+    "location": "Bhopal, Madhya Pradesh",
+    "material": "Blue PPR",
+    "description": "Blue PPR compressed air piping for it hardware operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "sapphire-fashions",
+    "title": "Sapphire Fashions",
+    "category": "Compressed Air",
+    "industry": "Garments",
+    "location": "Jaipur, Rajasthan",
+    "material": "Composite",
+    "description": "Composite compressed air piping for garments operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "windowtech",
+    "title": "Windowtech",
+    "category": "Compressed Air",
+    "industry": "Engineering",
+    "location": "Jaipur, Rajasthan",
+    "material": "Aluminium",
+    "description": "Aluminium compressed air piping for steel doors operations.",
+    "image": "compressed-air-piping.webp",
+    "alt": "Representative compressed air piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "ananta-medicare",
+    "title": "Ananta Medicare Ltd.",
+    "category": "Chilled & Hot Water",
+    "industry": "Pharmaceuticals",
+    "location": "Ganganagar, Rajasthan",
+    "material": "Green PPR",
+    "description": "Green PPR chilled & hot water piping for pharmaceuticals operations.",
+    "image": "process-water-piping.webp",
+    "alt": "Representative chilled & hot water piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "qualisure-manufacturing",
+    "title": "Qualisure Manufacturing Ltd.",
+    "category": "Chilled & Hot Water",
+    "industry": "Plastics",
+    "location": "Jaipur, Rajasthan",
+    "material": "Green PPR",
+    "description": "Green PPR chilled & hot water piping for bags operations.",
+    "image": "process-water-piping.webp",
+    "alt": "Representative chilled & hot water piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "miracle-group",
+    "title": "Miracle Group",
+    "category": "Process Water",
+    "industry": "Packaging",
+    "location": "Various locations",
+    "material": "Green PPR",
+    "description": "Green PPR process water piping for packaging operations.",
+    "image": "process-water-piping.webp",
+    "alt": "Representative process water piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  },
+  {
+    "slug": "argl-limited",
+    "title": "ARGL Limited (Amtek Ring Gears Limited)",
+    "category": "Process Water",
+    "industry": "Automotive",
+    "location": "Alwar, Rajasthan",
+    "material": "Green PPR",
+    "description": "Green PPR process water piping for auto components operations.",
+    "image": "process-water-piping.webp",
+    "alt": "Representative process water piping imagery",
+    "source": "https://ahujagroup.in/project-portfolio/"
+  }
+]);
+
 export const services = [
   'Design, supply, installation and commissioning',
   'Annual maintenance contracts',
@@ -300,3 +711,74 @@ export const contacts = [
     phone: '+91 82338 31616',
   },
 ];
+
+export const customerGroups = {
+  "Automotive": [
+    "Ashok Leyland",
+    "Bosch",
+    "Hero MotoCorp",
+    "Universal Autofoundry Limited",
+    "NBC Flexible Solutions"
+  ],
+  "Food": [
+    "Gustora",
+    "Emami",
+    "Fru Bon",
+    "Kanha Group"
+  ],
+  "Furniture & Handicrafts": [
+    "Laxmi Ideal Interiors",
+    "Primark Aspirational Interior Products",
+    "AKFD Studio",
+    "Heritage",
+    "Artasia Furniture Textile Rugs",
+    "Haus Luxuriant"
+  ],
+  "Infrastructure": [
+    "Dynamic Cables",
+    "R.S. Group",
+    "Mangal",
+    "Uttam Power and Distribution Transformers"
+  ],
+  "Pharmaceuticals": [
+    "Amol Pharmaceuticals Private Limited",
+    "Vitro Naturals"
+  ],
+  "Plastics": [
+    "Supreme",
+    "Nimbus",
+    "Miraj Pipes & Fittings"
+  ],
+  "Printing & Packaging": [
+    "Miracle Group of Companies",
+    "Dainik Bhaskar",
+    "Pack Perfect Pvt. Ltd.",
+    "Rajasthan Patrika",
+    "Marudhara Polypack Pvt. Ltd."
+  ],
+  "Cement": [
+    "UltraTech Cement",
+    "Wonder Cement",
+    "Shree Cement"
+  ],
+  "Solar": [
+    "Grew Solar",
+    "Humanity Ahead",
+    "ReNew",
+    "INA Solar"
+  ],
+  "Stone Processing": [
+    "RK Marble",
+    "Ninety Degree",
+    "Stonex",
+    "Shree Ram Mega Structures Pvt. Ltd.",
+    "Specta Quartz Surfaces"
+  ],
+  "Textile & Apparel": [
+    "RSWM Limited",
+    "Sutlej",
+    "DCM",
+    "Nitin Spinners Limited",
+    "Ratan"
+  ]
+};

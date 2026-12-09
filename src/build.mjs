@@ -2,7 +2,7 @@ import { stackerSVG } from './stacker.mjs';
 import { access, cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import {
-  company, solutions, projects, facilities, organizations, clients, images, services, contacts,
+  company, solutions, projects, facilities, organizations, clients, images, services, contacts, customerGroups,
 } from './content.mjs';
 
 const origin = 'https://www.ahujagroup.site';
@@ -11,6 +11,7 @@ const launchDescription = 'Turnkey industrial solutions for manufacturing and in
 const navigation = [
   ['Solutions', '/solutions/'],
   ['Projects', '/projects/'],
+  ['Customers', '/customers/'],
   ['Services & Support', '/services/'],
   ['Company', '/company/'],
   ['Search', '/search/'],
@@ -172,11 +173,26 @@ function clientGrid(items) {
   }).join('')}</ul>`;
 }
 
+function customerDirectory(){
+ const count=Object.values(customerGroups).flat().length;
+ const known=new Map(clients.map(c=>[c.name.toLowerCase(),c]));
+ return `<section class="section customer-directory" id="customer-directory"><div class="wrap">${sectionHead({eyebrow:'Customer directory',title:'Trusted across industries.',intro:count+' named customers in 11 industry groups, as listed on the original Ahuja Group customer page.'})}<div class="customer-tools"><label>Find a customer <input type="search" id="customer-search" placeholder="Search name or industry"></label><p id="customer-count" role="status">${count} customers</p></div><div class="customer-groups">${Object.entries(customerGroups).map(([industry,names])=>`<section class="customer-group" data-customer-group><h3>${escape(industry)} <span>${names.length}</span></h3><ul>${names.map(n=>{const c=known.get(n.toLowerCase());return `<li data-customer-name="${escape((n+' '+industry).toLowerCase())}">${c?photo(c.logo,n):''}<span>${escape(n)}</span></li>`}).join('')}</ul></section>`).join('')}</div><p class="source-note">Source: <a href="https://ahujagroup.in/our-customers/">Original customer directory</a>. Logos are shown where existing artwork is available.</p></div></section>`;
+}
+function companyResources(){
+ const leadership=[['V.K. Ahuja','Founder'],['Lalit Ahuja','Managing Director'],['Komal Ahuja','Business Unit Head'],['Pranav Ahuja','Business Unit Head']];
+ const links=[['Our story','https://ahujagroup.in/our-story/','Read the founding story, milestones, mission and values.'],['Our facilities','https://ahujagroup.in/our-facilities/','Explore our Jaipur offices, warehousing and service infrastructure.'],['Awards & dealership certificates','https://ahujagroup.in/awards-and-dealership-certificate/','View original recognition and partner documentation.'],['Exhibitions & events','https://ahujagroup.in/exhibitions/','Explore the group’s industry exhibitions and trade events.'],['Industry memberships','https://ahujagroup.in/our-organizations/','Discover professional and industry associations.'],['Customer testimonials','https://ahujagroup.in/our-customers/','Visit the original customer feedback section.']];
+ return `<section class="section"><div class="wrap">${sectionHead({eyebrow:'Our team',title:'Leadership and expertise.'})}<div class="leadership-grid">${leadership.map(([n,r])=>`<article><h3>${escape(n)}</h3><p>${escape(r)}</p></article>`).join('')}</div><p class="source-note"><a href="https://ahujagroup.in/our-team/">Original leadership page</a></p></div></section><section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Company information',title:'Explore Ahuja Group.'})}<div class="resource-grid">${links.map(([n,u,d])=>`<a href="${u}"><h3>${escape(n)}</h3><p>${escape(d)}</p><span>View original page ↗</span></a>`).join('')}</div></div></section>`;
+}
+function trustSection(){
+ const items=[['Ready inventory','Stock for industrial equipment and spares.'],['Engineering support','System advice, design and technical selection.'],['Lifecycle service','Maintenance, breakdown support and backup equipment.'],['Long-term partnerships','Serving manufacturers, EPC contractors and project consultants.']];
+ return `<section class="section"><div class="wrap">${sectionHead({eyebrow:'Why Ahuja Group',title:'Built for reliable industrial operations.'})}<div class="delivery-grid">${items.map(([n,d])=>`<article><h3>${escape(n)}</h3><p>${escape(d)}</p></article>`).join('')}</div></div></section>`;
+}
 function clientSection(items, full = false) {
   if (!items.length) return '';
   return `<section class="section client-section"><div class="wrap">
     ${sectionHead({ eyebrow: 'Our customers', title: 'Built with industry.', action: !full ? button('Meet our customers', '/customers/', 'outline') : '' })}
     ${clientGrid(items)}
+    ${!full?`<p class="customer-summary">Explore ${Object.values(customerGroups).flat().length} named customers across 11 industries. ${button('Browse customer directory','/customers/','outline')}</p>`:''}
   </div></section>`;
 }
 
@@ -184,7 +200,7 @@ function featureProject(p) {
   return `<article class="flagship"><figure>${photo(p.image,p.alt)}<figcaption>Representative system imagery · not a verified site photograph</figcaption></figure><div><p class="eyebrow">Featured project / ${escape(p.location)}</p><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}${button('Explore documented scope',homePath('projects',p))}</div></article>`;
 }
 const partnerBrands=[
- ['TUFIT','https://www.tufit.com/','https://static.wixstatic.com/media/89ef35_216c4664ff4b45cd9f654df54c90f941~mv2.png','Hydraulic fittings, hose assemblies and fluid conveyance solutions.'],
+ ['TUFIT','https://www.tufit.com/','https://static.wixstatic.com/media/89ef35_48e71f466f4c4680833e60fefb14986e~mv2.png','Hydraulic fittings, hose assemblies and fluid conveyance solutions.'],
  ['FESTO','pneumatic-automation','https://ahujagroup.in/wp-content/uploads/2026/04/Festo_logo.webp','Pneumatic and electric industrial automation solutions.'],
  ['QuickAir','compressed-air-piping','','Modular aluminium and stainless steel compressed air piping.'],
  ['Anest Iwata','air-compressors','https://ahujagroup.in/wp-content/uploads/2025/09/aim-logo-1024x382.png','Industrial air compressors and vacuum pumps.'],
@@ -222,11 +238,11 @@ function stackerShowcase(){
 function buildHome() {
  return `${stackerShowcase()}
  <section class="brand-section" aria-label="Our brands"><div class="wrap"><p class="eyebrow">Our brands and technology partners</p>${brandIndex()}</div></section>
- <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item"><strong>${projects.length}</strong><span>Published project profiles</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>States · piping project coverage</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management · certificate scope on request</span></div></div></section>
+ <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>4,000+</strong><span>Customers · company-reported</span></div><div class="proof-item"><strong>120+</strong><span>Piping projects · company-reported</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>States · piping project coverage</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management · certificate scope on request</span></div></div></section>
  <section class="section" id="featured-project"><div class="wrap">${featureProject(featuredProjects[0])}<div class="section-actions">${button('View all projects','/projects/','outline')}</div></div></section>
  <section class="section section--tinted" id="capabilities"><div class="wrap">${sectionHead({eyebrow:'Industrial solutions',title:'Find the right system.',intro:'Explore equipment and systems by application, with brands and technical selection guides.'})}${capabilityIndex()}</div></section>
  <section class="section"><div class="wrap">${sectionHead({eyebrow:'Industry applications',title:'Find comparable work.'})}${industryIndex()}</div></section>
- ${processSection()}${clientSection(clients)}${contactBand()}`;
+ ${processSection()}${trustSection()}${clientSection(clients)}${contactBand()}`;
 }
 
 function storyIntroduction() {
@@ -248,7 +264,7 @@ ${pageHero({ title: 'Industry has been our work since 1970.', eyebrow: 'Company'
 <section class="section section--tinted"><div class="wrap">${sectionHead({title:'Milestones and quality.',eyebrow:'Since 1970'})}<ol class="delivery-grid"><li><strong>1970</strong><p>Jaipur workshop founded</p></li><li><strong>1973</strong><p>TUFIT manufacturing begins</p></li><li><strong>2000–2002</strong><p>FESTO and StackEasy added</p></li><li><strong>2014</strong><p>Business units consolidated</p></li></ol><p>${escape(company.certification)} · Request certificate scope, issuer and validity, or vendor onboarding information.</p>${button('Request procurement documents',enquiry('equipment','Procurement documents'),'outline')}</div></section>
  ${infoSection('Industry associations.', organizations)}
 ${infoSection('Our facilities.', facilities, 'Jaipur, India')}
-${clientSection(clients)}
+${companyResources()}${clientSection(clients)}
 ${contactBand()}`;
 }
 
@@ -421,8 +437,8 @@ await writePage('/search/', {title:'Search systems and projects',active:'/search
 await writePage('/contact/', { title: 'Contact', active: '/contact/', body: buildContact() });
 if (clients.length) {
   await writePage('/customers/', {
-    title: 'Our customers', active: '/company/',
-    body: pageHero({ title: 'Our customers.', eyebrow: 'Ahuja Group', trail: [['Company', '/company/'], ['Our customers']] }) + clientSection(clients, true) + contactBand(),
+    title: 'Our customers', active: '/customers/',
+    body: pageHero({ title: 'Our customers.', eyebrow: 'Ahuja Group', intro:'Explore customer relationships across automotive, pharmaceuticals, food, textiles and other industries.', trail: [['Company', '/company/'], ['Our customers']] }) + clientSection(clients, true) + customerDirectory() + contactBand(),
   });
 }
 for (const [kind, entries] of [['solutions', solutions], ['projects', projects]]) {
