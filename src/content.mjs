@@ -109,7 +109,7 @@ export const solutions = [
     image: 'access-platforms.webp',
     alt: 'Dingli aerial work platforms and lifts',
     description: 'Scissor lifts, boom lifts and other aerial work platforms for industrial installation, maintenance and site access.',
-    details: ['Electric and rough-terrain scissor lifts', 'Articulating and telescopic boom lifts', 'Vertical access equipment', 'Purchase, rental, rent-to-buy and financing enquiries, subject to commercial approval'],
+    details: ['Electric and rough-terrain scissor lifts', 'Articulating and telescopic boom lifts', 'Vertical access equipment, stock and order pickers', 'TEUPEN LEO spider lifts', 'Purchase, rental, rent-to-buy and financing enquiries, subject to commercial approval'],
     source: `${source}industrial-solutions/dingli-aerial-work-platform/`,
   },
 ];
