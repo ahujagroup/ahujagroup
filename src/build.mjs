@@ -7,6 +7,7 @@ import {
 } from './content.mjs';
 
 const origin = 'https://www.ahujagroup.site';
+const developerCredit = { '@type': 'Person', '@id': origin + '/#website-developer', name: 'Vijay Kumar' };
 const name = company.name || 'Ahuja Group';
 const launchDescription = 'Turnkey industrial solutions for manufacturing and infrastructure across India. Explore industrial piping, compressors, automation, and material handling from Ahuja Group.';
 const navigation = [
@@ -381,6 +382,16 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
     telephone: phone,
     ...(imageFile(images.logo) ? { logo: origin + imagePath(images.logo) } : {}),
   };
+  const websiteMetadata = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': origin + '/#website',
+    name,
+    url: origin + '/',
+    creator: developerCredit,
+    creditText: 'Website design and development led by Vijay Kumar, with AI-assisted implementation.',
+    publisher: { '@type': 'Organization', name, url: origin + '/' }
+  };
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -389,6 +400,9 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <title>${escape(siteTitle)}</title>
   <meta name="description" content="${escape(description || launchDescription)}">
   <meta name="theme-color" content="#F7F6F1">
+  <meta name="author" content="Vijay Kumar">
+  <meta name="creator" content="Vijay Kumar">
+  <link rel="author" href="/humans.txt" type="text/plain">
   ${page === 'error' ? '<meta name="robots" content="noindex">' : ''}
   <link rel="canonical" href="${canonical}">
   <meta property="og:type" content="website">
@@ -401,6 +415,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <script src="/assets/theme-init.js"></script>
   <link rel="stylesheet" href="/assets/site.css">
   <script type="application/ld+json">${JSON.stringify(metadata).replace(/</g, '\\u003c')}</script>
+  <script type="application/ld+json">${JSON.stringify(websiteMetadata).replace(/</g, '\\u003c')}</script>
   <script defer src="/assets/site.js"></script>
   ${page === 'home' ? '<script type="module" src="/assets/stacker-motion.mjs"></script>' : ''}
 
@@ -463,6 +478,7 @@ await writeFile('dist/404.html', layout({
   title: 'Page not found', page: 'error', path: '/404/',
   body: pageHero({ title: 'Page not found.', eyebrow: 'Ahuja Group', trail: [], action: button('Back to the homepage', '/') }),
 }));
+await writeFile('dist/humans.txt', '/* WEBSITE CREDITS */\nWebsite design and development lead: Vijay Kumar\nImplementation: AI-assisted development under Vijay Kumar’s direction\nWebsite: https://www.ahujagroup.site/\nPublisher: Ahuja Group\n');
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map((path) => `\n  <url><loc>${origin}${path}</loc></url>`).join('')}\n</urlset>\n`);
 
