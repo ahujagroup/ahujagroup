@@ -1054,3 +1054,5 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 
 /* Preserve the resolution of the original XF overview photographs. */
 .hangcha-photo img[src*='class-one/xf-'],.hangcha-hero-photo img[src*='class-one/xf-']{width:auto;height:auto;max-width:100%;object-fit:contain}
+
+.training-product-card{display:flex;flex-direction:column;min-width:0;overflow:hidden}.training-product-card .hangcha-card-copy{display:flex;flex-direction:column;gap:.75rem;flex:1;padding:1.25rem}.training-product-card .section-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:.6rem}.training-product-card h3 a{color:inherit}.training-product-card .hangcha-photo{aspect-ratio:5/4}.training-table-section{margin-block:2rem}.training-product-grid{margin-bottom:2rem}.training-product-card .button{white-space:normal}
