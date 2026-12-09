@@ -10,31 +10,41 @@ function mesh(lift){
  }
  function cylinder(x,y,z,r,width,side,cap){const count=20,ring=(a,Y)=>[x+r*Math.cos(a),Y,z+r*Math.sin(a)];const left=[],right=[];for(let i=0;i<count;i++){let a=i*Math.PI*2/count;left.push(ring(a,y));right.push(ring(a,y+width))}for(let i=0;i<count;i++){let k=(i+1)%count;add([left[i],right[i],right[k],left[k]],side)}add(left.slice().reverse(),cap);add(right,cap)}
  function rod(x1,y1,z1,x2,y2,z2,r,color){const v=[x2-x1,y2-y1,z2-z1],L=Math.hypot(...v),d=v.map(x=>x/L);let a=[-d[1],d[0],0];if(Math.hypot(...a)<.01)a=[1,0,0];let m=Math.hypot(...a);a=a.map(x=>x/m);const q=[d[1]*a[2]-d[2]*a[1],d[2]*a[0]-d[0]*a[2],d[0]*a[1]-d[1]*a[0]];const ring=(p,i)=>p.map((v,j)=>v+r*(a[j]*Math.cos(i*Math.PI/6)+q[j]*Math.sin(i*Math.PI/6)));for(let i=0;i<12;i++)add([ring([x1,y1,z1],i),ring([x1,y1,z1],i+1),ring([x2,y2,z2],i+1),ring([x2,y2,z2],i)],color)}
- const red=[C.redDark,C.red,C.redTop],dark=[C.black,C.steel,C.steelTop],black=[C.black,C.black,C.blackTop],silver=['#707781','#9299a2','#d4d8df'];
- // Low stabilising legs and polyurethane load wheels.
- for(const y of [-42,30]){box(-26,y,12,151,13,12,black);box(111,y,10,14,13,7,dark);cylinder(113,y+1,11,10,11,C.wheel,C.hub)}
- cylinder(-64,-29,13,13,15,C.wheel,C.hub);cylinder(-64,14,13,13,15,C.wheel,C.hub);
- box(-82,-35,20,63,70,15,black);box(-79,-32,35,51,64,47,red);box(-73,-30,82,45,60,5,red);box(-28,-30,30,10,60,15,dark);
- // Twin mast channels, crossmembers, chrome lifting cylinder and chain rails.
- for(const y of [-31,22]){box(-22,y,28,13,9,176,black);box(-15,y+1,33,5,7,164,silver);box(-4,y,40,5,9,155,dark)}
- box(-22,-32,196,19,64,10,black);box(-22,-32,34,19,64,10,dark);box(-23,-32,142,7,64,6,dark);
- box(-18,-7,39,8,14,82,dark);box(-16,-3,117,4,6,71,silver);
- for(const y of [-21,17])rod(-6,y,47,-6,y,190,1.35,C.chrome);
- // Lift carriage, fork heels and horizontal tapered-looking forks.
- const z=35+lift*99;box(-4,-35,z-7,10,70,29,dark);box(4,-35,z+12,8,70,8,black);
- for(const y of [-29,17]){box(5,y,z,13,13,27,black);box(11,y,z,114,13,6,dark);box(122,y,z,10,13,3,black)}
- // Tiller handle, controls and guard hoop.
- rod(-68,-4,78,-101,-4,119,3.2,C.black);rod(-101,-18,119,-101,13,119,3.3,C.black);rod(-101,-18,119,-95,-18,132,2.8,C.black);rod(-95,-18,132,-95,13,132,2.8,C.black);rod(-95,13,132,-101,13,119,2.8,C.black);box(-100,-7,120,9,9,5,red);
+ const orange=['#ad470f','#ed771d','#ffac4d'],dark=['#15171b','#30343a','#60656c'],silver=['#828890','#b3b9bf','#e3e5e6'];
+ // Open-frame manual hydraulic stacker, based on supplied orange reference.
+ for(const y of [-43,30]){box(-29,y,10,153,13,12,orange);box(112,y,8,12,13,10,orange);cylinder(115,y+1,10,8,11,'#d9d7cc','#b7b6ac')}
+ box(-46,-43,13,29,86,18,orange);
+ for(const y of [-41,28]){box(-49,y,11,14,13,18,orange);cylinder(-49,y,12,12,12,'#e8e5d9','#b6b3a9')}
+ // Orange mast and top cross beam.
+ for(const y of [-33,23]){box(-17,y,25,15,12,184,orange);box(-2,y+2,34,5,8,163,dark)}
+ box(-17,-33,195,18,68,15,orange);box(-17,-33,34,18,68,9,orange);
+ // Open wire guard and central hydraulic pump with twin chain runners.
+ for(let y=-19;y<=19;y+=6)rod(-12,y,121,-12,y,195,.55,'#9a8171');
+ for(let h=125;h<195;h+=6)rod(-12,-20,h,-12,21,h,.55,'#9a8171');
+ box(-23,-8,28,12,16,77,dark);box(-21,-4,102,7,8,40,silver);
+ for(const y of [-17,15]){box(-9,y,47,7,5,97,dark);rod(-1,y,48,-1,y,145,1.1,'#999ca1');cylinder(-5,y,143,5,6,'#292c31','#6a6e73')}
+ // Orange side push handles.
+ for(const y of [-37,37]){rod(-16,y,120,-43,y,120,2.6,'#e87921');rod(-43,y,120,-49,y,112,2.6,'#e87921');rod(-49,y,112,-49,y,80,2.6,'#e87921');rod(-49,y,80,-40,y,72,2.6,'#e87921');rod(-40,y,72,-16,y,72,2.6,'#e87921')}
+ const h=42+lift*92;
+ box(2,-32,h-8,9,65,27,dark);box(10,-32,h+15,8,65,6,dark);
+ for(const y of [-26,14]){box(11,y,h,12,13,27,dark);box(21,y,h,105,13,6,dark);box(125,y,h,9,13,3,dark)}
+ // Black manual pump tiller with loop handle.
+ rod(-34,0,26,-70,0,93,3.5,'#25272b');rod(-70,-15,93,-70,15,93,2.8,'#25272b');rod(-70,-15,93,-65,-20,107,2.8,'#25272b');rod(-65,-20,107,-65,20,107,2.8,'#25272b');rod(-65,20,107,-70,15,93,2.8,'#25272b');rod(-70,0,93,-65,0,107,2.2,'#25272b');
+ // Small brand plate mounted on the top mast crossmember.
+ box(2,-30,170,2,60,25,orange);
  return faces;
 }
 export function stackerSVG(angle=.69,lift=.08){
  angle=clamp(angle,.35,1.14);lift=clamp(lift,0,1);
  const s=Math.sin(angle),c=Math.cos(angle),e=.40,f=Math.sqrt(1-e*e);
- const project=([x,y,z])=>[215+x*c+y*s,223+(x*s-y*c)*e-z*f];
+ const project=([x,y,z])=>[215-x*c-y*s,223+(x*s-y*c)*e-z*f];
  const depth=([x,y,z])=>(x*s-y*c)*f+z*e;
  const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
  const camera=[s*f,-c*f,e],sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const faces=mesh(lift).filter(({vertices:v})=>dot(cross(sub(v[1],v[0]),sub(v[2],v[0])),camera)>0).sort((a,b)=>a.vertices.reduce((s,v)=>s+depth(v),0)/a.vertices.length-b.vertices.reduce((s,v)=>s+depth(v),0)/b.vertices.length);
  const poly=faces.map(({vertices,fill,stroke,opacity})=>'<polygon points="'+vertices.map(v=>project(v).map(n=>n.toFixed(2)).join(',')).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-opacity=".54" stroke-width=".65" stroke-linejoin="round" opacity="'+opacity+'"/>').join('');
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 305" role="img" aria-label="Isometric industrial stacker with red body, twin mast, lifting forks and tiller"><g class="stacker-floor"><ellipse cx="234" cy="255" rx="141" ry="19" fill="currentColor" opacity=".07"/><path d="M69 244 220 287 376 232M102 225 253 268 410 214M135 206 286 249" fill="none" stroke="currentColor" opacity=".12" stroke-width=".7"/></g>'+poly+'<g class="stacker-guide" fill="none" stroke="currentColor" stroke-width="1.25" stroke-dasharray="220" stroke-dashoffset="220" stroke-linecap="round"><path d="M367 218V48M362 55l5-8 5 8M362 211l5 8 5-8"/><path d="M345 218h37M345 48h37" opacity=".5"/></g></svg>';
+ const q=project([4,30,195]),u=project([4,-30,195]),v=project([4,30,170]);
+ const matrix=[(u[0]-q[0])/200,(u[1]-q[1])/200,(v[0]-q[0])/98,(v[1]-q[1])/98,q[0],q[1]].map(n=>n.toFixed(4)).join(' ');
+ const decal='<g transform="matrix('+matrix+')"><rect width="200" height="98" rx="3" fill="#fff"/><image href="/assets/stackeasy-logo.png" x="5" y="4" width="190" height="90" preserveAspectRatio="xMidYMid meet"/></g>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="70 20 285 250" role="img" aria-label="Orange StackEasy manual hydraulic stacker with lifting forks and tiller">'+poly+decal+'</svg>';
 }
