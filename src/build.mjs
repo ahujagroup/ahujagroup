@@ -190,11 +190,11 @@ const partnerBrands=[
  ['FESTO','pneumatic-automation','https://ahujagroup.in/wp-content/uploads/2026/04/Festo_logo.webp'],
  ['StackEasy','material-handling',''],
  ['Dingli','aerial-work-platforms',''],
- ['TUFIT','https://www.tufit.com/','']
+ ['TUFIT','https://www.tufit.com/','https://static.wixstatic.com/media/89ef35_da4d450446164e70966db5216479ff73~mv2.png']
 ];
 function partnerMark(entry) {
  const [name,slug,url]=entry;
- return `<span class="partner-mark">${url?`<img class="partner-image" src="${escape(url)}" alt="${escape(name)} logo" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
+ return `<span class="partner-mark">${url?`<img class="partner-image" src="${escape(url)}" alt="${escape(name)} logo" loading="eager" decoding="async" referrerpolicy="no-referrer"><span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
 }
 function brandIndex(){
  return `<div class="brand-index">${partnerBrands.map(entry=>`<a href="${entry[1].startsWith('https://')?entry[1]:'/solutions/'+entry[1]+'/'}" aria-label="${escape(entry[0])}">${partnerMark(entry)}</a>`).join('')}</div>`;
@@ -314,7 +314,7 @@ function enquiryForm() {
 }
 function buildServices() {
  return `${pageHero({title:'Services & support.',eyebrow:'Equipment lifecycle',intro:'Installation, commissioning, preventive maintenance and breakdown support.',trail:[['Services & Support']],action:button('Request service',enquiry('service'))})}
- ${serviceSection()}${processSection()}<section class="section"><div class="wrap">${sectionHead({title:'Prepare your service request.',intro:'Include equipment family, model, site location, symptoms, operating conditions and urgency. Service availability is confirmed for each location.'})}${button('Request equipment support',enquiry('service'))}</div></section>${contactBand()}`;
+ <section class="section service-identity"><div class="wrap">${brand()}<p>Ahuja Group · Industrial engineering, installation and lifecycle support</p></div></section>${serviceSection()}${processSection()}<section class="section"><div class="wrap">${sectionHead({title:'Prepare your service request.',intro:'Include equipment family, model, site location, symptoms, operating conditions and urgency. Service availability is confirmed for each location.'})}${button('Request equipment support',enquiry('service'))}</div></section>${contactBand()}`;
 }
 function buildContact() {
   return `
