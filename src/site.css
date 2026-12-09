@@ -835,11 +835,11 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 .brand-index [data-brand="tufit"] .partner-mark img{width:min(100%,230px);max-width:230px;max-height:84px}
 .brand-index [data-brand="stackeasy"] .partner-mark img{width:min(100%,195px);max-width:195px;max-height:84px}
 .brand-index [data-brand="dingli"] .partner-mark img{width:min(100%,200px);max-width:200px;max-height:72px}
-.partner-mark[data-mark="stackeasy"] .stackeasy-dark-mark{display:none}
-:root[data-theme=dark] .partner-mark[data-mark="stackeasy"] .partner-image{display:none}
-:root[data-theme=dark] .partner-mark[data-mark="stackeasy"] .stackeasy-dark-mark{display:block;filter:none;mix-blend-mode:normal}
-:root[data-theme=dark] .partner-mark[data-mark="stackeasy"] .partner-image.is-loaded~.partner-fallback{display:none}
-.partner-mark[data-mark="stackeasy"] .partner-image.is-loaded~.partner-fallback{display:none}
+
+
+
+
+
 .solution-marks [data-mark="stackeasy"] img{max-width:170px;max-height:65px}
 @media(max-width:51rem){.brand-index>a{min-height:158px}.brand-index .partner-mark{height:76px;min-height:76px}.brand-index .partner-mark img{max-height:65px}.brand-index [data-brand="stackeasy"] .partner-mark img{max-width:100%;max-height:76px}.brand-index [data-brand="tufit"] .partner-mark img{max-width:100%;max-height:76px}.brand-index [data-brand="dingli"] .partner-mark img{max-width:100%}}
 
@@ -898,7 +898,7 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 :root[data-theme=dark] .solution-marks .partner-mark:has(.partner-image.is-loaded){
  background:#f8f8f8;border-radius:12px
 }
-:root[data-theme=dark] .partner-mark[data-mark=stackeasy] .partner-image.is-loaded{display:block!important}
+
 .customer-logo-groups .customer-group ul{grid-template-columns:repeat(5,minmax(0,1fr));padding:.5rem;gap:1rem}
 .customer-logo-slot{height:96px;min-height:96px;padding:.65rem}
 .customer-logo-slot img,.customer-logo-slot img.is-loaded{
@@ -980,3 +980,12 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 .enquiry-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}
 .enquiry-actions button{max-width:100%}
 @media(max-width:480px){.enquiry-actions button{width:100%}}
+
+/* Theme exclusivity: inactive logo variants never occupy layout, even after loading. */
+:root:not([data-theme=dark]) img.logo-night,
+:root[data-theme=dark] img.logo-day,
+:root img.logo-day[hidden],:root img.logo-night[hidden]{display:none!important}
+:root[data-theme=dark] .partner-mark[data-mark="stackeasy"] img.partner-image.logo-day.is-loaded{display:none!important}
+:root[data-theme=dark] .partner-mark[data-mark="stackeasy"]:not(.logo-failed) img.partner-image.logo-night{display:block!important}
+:root:not([data-theme=dark]) .partner-mark[data-mark="stackeasy"] img.partner-image.logo-night.is-loaded{display:none!important}
+:root .partner-mark.logo-failed img.partner-image,:root .customer-logo-slot.logo-failed img.customer-logo-image{display:none!important}
