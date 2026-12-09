@@ -12,6 +12,7 @@ const navigation = [
   ['Projects', '/projects/'],
   ['Services & Support', '/services/'],
   ['Company', '/company/'],
+  ['Search', '/search/'],
 ];
 const routes = [];
 const assets = new Set();
@@ -73,7 +74,7 @@ function header(active) {
     ${brand()}
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation"><span>Menu</span><span class="menu-icon" aria-hidden="true"></span></button>
     <nav class="site-nav" id="main-navigation" aria-label="Main navigation">
-      ${navigation.map(([title, href]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${title}</a>`).join('\n')}
+      ${navigation.map(([title, href]) => href === '/solutions/' ? `<div class="nav-solutions"><a href="/solutions/"${active === href ? ' aria-current="page"' : ''}>Solutions</a><details><summary aria-label="Browse solutions">▾</summary><div class="nav-popover">${solutions.map(s=>`<a href="${homePath('solutions',s)}"><strong>${escape(s.title)}</strong><span>${escape(s.brand)} · ${escape(s.description)}</span></a>`).join('')}</div></details></div>` : `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${title}</a>`).join('\n')}
       ${button('Discuss a project', enquiry('project'))}
     </nav>
   </div>
@@ -273,7 +274,7 @@ function buildDetail(kind,item) {
  return `${pageHero({title:label(item),eyebrow:item.brand||item.category,intro:item.description,trail:[[listTitle,'/'+kind+'/'],[label(item)]]})}
  <div class="wrap section-links"><a href="#overview">Overview</a><a href="#${isProject?'evidence':'selection'}">${isProject?'Project evidence':'Selection guide'}</a><a href="#related">Related work</a><a href="/services/">Support</a></div>
  <section class="section detail-section" id="overview"><div class="wrap detail-grid"><figure class="detail-figure"><a class="detail-image inspect-image" href="${imagePath(item.image)}" data-caption="${escape(item.alt)}">${photo(item.image,item.alt,{priority:true})}</a><figcaption>${isProject?'Representative imagery; not verified as a photograph of this site.':'Equipment or system imagery.'} Select image to inspect.</figcaption></figure><div class="detail-copy"><h2>${isProject?'Requirement and system':'Solution overview'}</h2>${paragraphs(item.description)}${isProject?projectFacts(item):detailItems(item)}<div class="section-actions">${button(isProject?'Discuss a similar project':'Ask about this system',enquiry(isProject?'project':'equipment',item.title))}</div></div></div></section>
- ${isProject?`<section class="section section--tinted" id="evidence"><div class="wrap">${sectionHead({eyebrow:'Documented scope',title:'Project decisions and evidence.'})}<dl class="decision-list"><div><dt>Client application</dt><dd>${escape(item.industry)}</dd></div><div><dt>Installed system listed</dt><dd>${escape(item.material)} · ${escape(item.category)}</dd></div><div><dt>Site constraints and delivery responsibilities</dt><dd>Detailed engineering scope is available for discussion; not specified in the published project listing.</dd></div><div><dt>Measured results</dt><dd>No verified performance figures are published for this case.</dd></div></dl><p class="source-note"><a href="${escape(item.source)}">Original project portfolio</a></p>${system?button('Explore the related system',homePath('solutions',system),'outline'):''}</div></section>`:selectionTable(item)}
+ ${isProject?`<section class="section section--tinted" id="evidence"><div class="wrap">${sectionHead({eyebrow:'Documented scope',title:'Project decisions and evidence.'})}<dl class="decision-list"><div><dt>Client application</dt><dd>${escape(item.industry)}</dd></div><div><dt>Installed system listed</dt><dd>${escape(item.material)} · ${escape(item.category)}</dd></div><div><dt>Site constraints and delivery responsibilities</dt><dd>Detailed engineering scope is available for discussion; not specified in the published project listing.</dd></div><div><dt>Measured results</dt><dd>No verified performance figures are published for this case.</dd></div></dl><p class="source-note"><a href="${escape(item.source)}">Original project portfolio</a> · <a href="/summaries/${item.slug}.html" download>Download project summary (HTML)</a></p>${system?button('Explore the related system',homePath('solutions',system),'outline'):''}</div></section>`:selectionTable(item)}
  <section class="section" id="related"><div class="wrap">${sectionHead({title:isProject?'Comparable projects.':'Related project evidence.',action:button('View project portfolio','/projects/','outline')})}${related.length?cardGrid(related,'projects'):'<p>Ask our team for application references relevant to your requirement.</p>'}</div></section>${contactBand()}`;
 }
 
@@ -286,7 +287,7 @@ function enquiryForm() {
  <label>Requirement (required)<textarea name="description" required maxlength="3000"></textarea></label>
  <label id="technical-label">Optional technical details (pressure, flow, capacity or target date)<textarea name="technical" maxlength="2000"></textarea></label>
  <div class="visually-hidden" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
- <p>We use these details to respond to your request. Do not include confidential drawings or sensitive personal information.</p>
+ <p>We use these details to respond to your request. Do not include confidential drawings or sensitive personal information. If the online service is unavailable, contact the team directly below.</p>
  <label class="consent"><input type="checkbox" name="consent" value="yes" required> I agree to be contacted regarding this enquiry.</label>
  <button class="button button--solid" type="submit">Submit enquiry</button><p id="form-status" role="status" aria-live="polite"></p><noscript><p>JavaScript is required for this enquiry form. Alternatively, call or email the team below.</p></noscript></form>`;
 }
@@ -345,7 +346,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <meta property="og:url" content="${canonical}">
   ${thumbnail ? `<meta property="og:image" content="${origin}${escape(thumbnail)}">` : ''}
   <link rel="icon" href="${escape(imagePath(images.favicon))}" type="image/png" sizes="32x32">
-  <link rel="preload" href="/assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <script type="application/ld+json">${JSON.stringify(metadata).replace(/</g, '\\u003c')}</script>
   <script defer src="/assets/site.js"></script>
@@ -356,6 +357,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   ${header(active)}
   <main id="main-content" tabindex="-1">${body}</main>
   ${footer()}
+<dialog id="image-dialog" aria-label="Expanded engineering image"><button type="button" class="button" id="close-image">Close image</button><figure><img alt=""><figcaption></figcaption></figure></dialog>
 </body>
 </html>
 `;
@@ -379,6 +381,7 @@ await writePage('/company/', { title: 'Our company', active: '/company/', body: 
 await writePage('/solutions/', { title: 'Industrial solutions', active: '/solutions/', body: buildDirectory('solutions') });
 await writePage('/projects/', { title: 'Project portfolio', active: '/projects/', body: buildDirectory('projects') });
 await writePage('/services/', { title: 'Services & Support', active: '/services/', body: buildServices(), description: 'Industrial installation, commissioning, maintenance and equipment support.' });
+await writePage('/search/', {title:'Search systems and projects',active:'/search/',description:'Search Ahuja Group solutions, industrial projects and support.',body:pageHero({title:'Find a system or project.',eyebrow:'Technical search',trail:[['Search']]})+`<section class="section"><div class="wrap"><form id="site-search" role="search"><label>Search by system, application, brand or client<input type="search" name="q" placeholder="e.g. air line, FESTO, railway"></label><button class="button" type="submit">Search</button></form><p id="search-count" role="status"></p><div class="search-results">${[...solutions.map(s=>({item:s,kind:'solutions'})),...projects.map(p=>({item:p,kind:'projects'}))].map(({item,kind})=>`<article data-search="${escape([item.title,item.description,item.brand,item.industry,item.location,item.material,item.category,item.slug==='compressed-air-piping'?'air line airline air distribution':item.category==='Compressed Air'?'air line airline':''].filter(Boolean).join(' ').toLowerCase())}"><a href="${homePath(kind,item)}"><h2>${escape(item.title)}</h2></a><p>${escape(item.description)}</p></article>`).join('')}<article data-search="services support maintenance breakdown amc commissioning repair"><a href="/services/"><h2>Services & Support</h2></a><p>Installation, commissioning and maintenance.</p></article></div></div></section>`});
 await writePage('/contact/', { title: 'Contact', active: '/contact/', body: buildContact() });
 if (clients.length) {
   await writePage('/customers/', {
@@ -394,6 +397,8 @@ for (const [kind, entries] of [['solutions', solutions], ['projects', projects]]
     });
   }
 }
+await mkdir('dist/summaries',{recursive:true});
+for(const p of projects){const s=systemFor(p);await writeFile('dist/summaries/'+p.slug+'.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(p.title)} | Ahuja Group project summary</title><style>body{font:16px/1.6 system-ui;max-width:780px;margin:40px auto;padding:20px;color:#0c1720}dt{font-weight:bold}dd{margin:0 0 12px}@media print{button{display:none}}</style><h1>Ahuja Group — Project summary</h1><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}<p>Published scope only. Site constraints, precise delivery responsibilities and measured outcomes require confirmation.</p><p>Related system: ${escape(s?.title||'Industrial piping')}</p><p>Contact: ${escape(email)} · ${escape(phone)}</p><p>Source: <a href="${escape(p.source)}">${escape(p.source)}</a></p><button onclick="window.print()">Print / Save as PDF</button></html>`)}
 await writeFile('dist/404.html', layout({
   title: 'Page not found', page: 'error', path: '/404/',
   body: pageHero({ title: 'Page not found.', eyebrow: 'Ahuja Group', trail: [], action: button('Back to the homepage', '/') }),
