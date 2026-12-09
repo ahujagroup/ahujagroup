@@ -64,7 +64,7 @@ function button(text, href, variant = 'solid') {
 }
 
 function brand() {
-  return `<a class="brand" href="/" aria-label="Ahuja Group home"><img src="${escape(imagePath(images.logo))}" width="320" height="160" alt="Ahuja Group"></a>`;
+  return `<a class="brand" href="/" aria-label="Ahuja Group home"><img class="brand-light" src="${escape(imagePath(images.logo))}" width="320" height="160" alt=""><img class="brand-dark" src="${escape(imagePath('ahuja-wordmark-dark.png'))}" width="320" height="160" alt=""></a>`;
 }
 
 function header(active) {
