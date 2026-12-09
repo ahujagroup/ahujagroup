@@ -12,9 +12,12 @@ export async function installSheetArtwork(){
  if(out.size===104)return out;
  let doc;
  try{
-  const res=await fetch(source,{signal:AbortSignal.timeout(25000),redirect:'follow',headers:{'User-Agent':'Mozilla/5.0'}});
-  if(!res.ok||!['ahujagroup.in','www.ahujagroup.in'].includes(new URL(res.url).hostname)||Number(res.headers.get('content-length')||0)>60_000_000)throw Error('Manufacturer PDF response '+res.status);
-  const bytes=new Uint8Array(await res.arrayBuffer());if(bytes.length>60_000_000||String.fromCharCode(...bytes.slice(0,5))!=='%PDF-')throw Error('Invalid source PDF');
+  const validHost=u=>u.protocol==='https:'&&['ahujagroup.in','www.ahujagroup.in'].includes(u.hostname);
+  const candidates=new Set([source.replace('.pdf','-compressed.pdf'),source,source.replace('://ahujagroup.in','://www.ahujagroup.in').replace('.pdf','-compressed.pdf'),source.replace('://ahujagroup.in','://www.ahujagroup.in')]);
+  try{const page='https://ahujagroup.in/material-handling-equipment/';const htmlRes=await fetch(page,{signal:AbortSignal.timeout(8000),redirect:'follow'});if(htmlRes.ok&&validHost(new URL(htmlRes.url))){const html=await htmlRes.text();for(const m of html.matchAll(/(?:href|data-url|data-href|data-download-url)\s*=\s*["']([^"']+)["']/gi)){try{const u=new URL(m[1].replaceAll('&amp;','&'),page);if(validHost(u)&&/StackEasy[_-]Product[_-]Specifications[_-]Sheet/i.test(decodeURIComponent(u.pathname)))candidates.add(u.href)}catch{}}}}catch{}
+  let bytes=null;
+  for(const url of candidates){try{const res=await fetch(url,{signal:AbortSignal.timeout(8000),redirect:'follow',headers:{'User-Agent':'Mozilla/5.0','Referer':'https://ahujagroup.in/material-handling-equipment/'}});if(!res.ok||!validHost(new URL(res.url))||Number(res.headers.get('content-length')||0)>60_000_000)continue;const v=new Uint8Array(await res.arrayBuffer());if(v.length<=60_000_000&&String.fromCharCode(...v.slice(0,5))==='%PDF-'){bytes=v;break}}catch{}}
+  if(!bytes)throw Error('No verified manufacturer PDF download available');
   globalThis.DOMMatrix??=DOMMatrix;globalThis.ImageData??=ImageData;globalThis.Path2D??=Path2D;
   const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs');
   doc=await getDocument({data:bytes,isEvalSupported:false,useSystemFonts:true,disableFontFace:true}).promise;
