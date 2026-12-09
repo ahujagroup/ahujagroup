@@ -914,3 +914,23 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 /* Corporate credits and logo fallbacks remain readable in both themes. */
 .customer-name-text{display:block;font-size:.82rem;text-align:center;line-height:1.35;color:#293344;padding:.4rem;overflow-wrap:anywhere}.customer-name-text[hidden],.customer-logo-image[hidden]{display:none!important}.customer-logo-groups li[data-logo-unavailable=true]{display:block!important}.customer-logo-groups li[hidden]{display:none!important}.footer-utilities{flex-wrap:wrap}.footer-utilities a:focus-visible{outline:2px solid currentColor;outline-offset:4px}.stacker-viewport{background:transparent}.info-card,.delivery-grid>article{box-shadow:none}.button:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Transparent logo system: one visual mark per theme, no backing plates. */
+.brand,.brand-index>a,.partner-mark,.solution-marks .partner-mark,.solution-banner-logos .partner-mark,.customer-logo-slot,.customer-logo-groups .customer-group ul,.client-grid,
+:root[data-theme=dark] .brand,:root[data-theme=dark] .brand-index>a,:root[data-theme=dark] .brand-index .partner-mark:has(.partner-image.is-loaded),:root[data-theme=dark] .solution-marks .partner-mark:has(.partner-image.is-loaded),:root[data-theme=dark] .customer-logo-groups .customer-group ul,:root[data-theme=dark] .client-grid{background:transparent!important;box-shadow:none!important;border:0!important}
+.brand-index>a{border-radius:0;min-height:145px}.brand-index>a:hover{background:var(--surface)!important}
+.brand-index .partner-mark{height:84px;min-height:84px;overflow:visible!important;padding:.3rem}
+.brand-index [data-brand] .partner-mark img,.brand-index [data-brand=tufit] .partner-mark img,.brand-index [data-brand=dingli] .partner-mark img{height:auto!important;width:auto!important;max-height:72px!important;max-width:min(100%,205px)!important;transform:none!important;object-fit:contain}
+.brand img.brand-art{width:clamp(125px,14vw,172px);height:auto;max-height:76px;object-fit:contain}
+.brand img.logo-night,.partner-mark img.logo-night,.customer-logo-slot img.logo-night,.client-grid img.logo-night{display:none!important}
+:root[data-theme=dark] .brand img.logo-day,:root[data-theme=dark] .partner-mark img.logo-day,:root[data-theme=dark] .customer-logo-slot img.logo-day,:root[data-theme=dark] .client-grid img.logo-day{display:none!important}
+:root[data-theme=dark] .brand img.logo-night,:root[data-theme=dark] .partner-mark img.logo-night,:root[data-theme=dark] .customer-logo-slot img.logo-night,:root[data-theme=dark] .client-grid img.logo-night{display:block!important}
+.partner-mark:has(.partner-image.is-loaded) .partner-fallback{display:none!important}
+.partner-mark .logo-unprocessed,.customer-logo-slot .logo-unprocessed,.client-grid .logo-unprocessed{mix-blend-mode:multiply!important}
+:root[data-theme=dark] .partner-mark .logo-unprocessed,:root[data-theme=dark] .customer-logo-slot .logo-unprocessed,:root[data-theme=dark] .client-grid .logo-unprocessed{mix-blend-mode:screen!important;filter:grayscale(1) invert(1) contrast(1.15)!important}
+.solution-banner-logos{display:flex;align-items:center;flex-wrap:wrap;gap:clamp(1rem,2.5vw,2rem);margin:1rem 0 1.35rem}
+.solution-banner-logos .partner-mark{display:flex;align-items:center;justify-content:flex-start;min-width:0;width:auto;height:auto;min-height:44px;padding:0;overflow:visible;flex:0 1 auto}
+.solution-banner-logos .partner-mark img{width:auto!important;height:auto!important;max-width:170px!important;max-height:48px!important;object-fit:contain;transform:none!important}
+.solution-banner-logos .partner-fallback{font-size:1.2rem;color:var(--ink);font-weight:750}
+.customer-name-text{color:var(--ink)}
+@media(max-width:760px){.solution-banner-logos{gap:.75rem 1.15rem;margin:.75rem 0 1rem}.solution-banner-logos .partner-mark{min-height:32px}.solution-banner-logos .partner-mark img{max-width:122px!important;max-height:36px!important}.brand-index [data-brand] .partner-mark img{max-width:100%!important;max-height:60px!important}.brand-index>a{min-height:130px}.brand-index .partner-mark{height:70px;min-height:70px}}

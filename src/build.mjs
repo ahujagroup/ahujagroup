@@ -1,4 +1,5 @@
 import { milestones, leadership, events, recognitions, associationNames, productFamilies, serviceDetails } from './expanded-content.mjs';
+import { transparentLogo, quickAirLogo } from './logo-assets.mjs';
 import { importCustomerLogos } from './customer-logos.mjs';
 import { stackerSVG } from './stacker.mjs';
 import { access, cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
@@ -71,7 +72,7 @@ function button(text, href, variant = 'solid') {
 }
 
 function brand() {
-  return `<a class="brand" href="/" aria-label="Ahuja Group home"><img class="brand-light" src="${escape(imagePath(images.logo))}" width="320" height="160" alt=""></a>`;
+  return `<a class="brand" href="/" aria-label="Ahuja Group home">${themeLogo(imagePath(images.logo),'Ahuja Group','brand-art',true)}</a>`;
 }
 
 function header(active) {
@@ -140,13 +141,14 @@ function breadcrumbs(items) {
   return `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a>${items.map(([title, href]) => `<span aria-hidden="true">/</span>${href ? `<a href="${href}">${escape(title)}</a>` : `<span aria-current="page">${escape(title)}</span>`}`).join('')}</nav>`;
 }
 
-function pageHero({ title, eyebrow, intro, trail, action = '' }) {
+function pageHero({ title, eyebrow, intro, trail, action = '', logoEntries = [] }) {
   return `
-<section class="page-hero">
+<section class="page-hero${logoEntries.length?' page-hero--solution':''}">
   <div class="wrap">
     ${breadcrumbs(trail)}
     <p class="eyebrow">${escape(eyebrow)}</p>
     <h1>${escape(title)}</h1>
+    ${logoEntries.length?`<div class="solution-banner-logos" aria-label="Solution brands">${logoEntries.map(e=>partnerMark(e,true)).join('')}</div>`:''}
     ${intro ? `<div class="section-intro">${paragraphs(intro)}</div>` : ''}
     ${action}
   </div>
@@ -174,16 +176,19 @@ function infoSection(title, items, eyebrow = '') {
 function clientGrid(items) {
   return `<ul class="client-grid" role="list">${items.map(({ name, logo, matte, compact }) => {
     const className = [matte && 'client-logo--matte', compact && 'client-logo--compact'].filter(Boolean).join(' ');
-    const project = projects.find(p => p.title === name); return `<li>${project ? `<a href="${homePath('projects', project)}">${photo(logo, name, { className })}<span>View project</span></a>` : photo(logo, name, { className })}</li>`;
+    const project = projects.find(p => p.title === name); return `<li>${project ? `<a href="${homePath('projects', project)}">${themeLogo(imagePath(logo),name,className)}<span>View project</span></a>` : themeLogo(imagePath(logo),name,className)}</li>`;
   }).join('')}</ul>`;
 }
 
 const customerArtwork = new Map();
+const logoVariants = new Map();
+const partnerArtwork = new Map();
+function themeLogo(src,alt,cls='',eager=false){const v=logoVariants.get(src);const loading=eager?'eager':'lazy';return v?`<img class="${cls} logo-day" src="${escape(v.light)}" alt="${escape(alt)}" loading="${loading}" decoding="async"><img class="${cls} logo-night" src="${escape(v.dark)}" alt="${escape(alt)}" loading="lazy" decoding="async">`:`<img class="${cls} logo-unprocessed" src="${escape(src)}" alt="${escape(alt)}" loading="${loading}" decoding="async" referrerpolicy="no-referrer">`;}
 function customerLogo(name,industry){
  const local=clients.find(c=>c.name.toLowerCase()===name.toLowerCase());
  const src=customerArtwork.get(name) || (local?imagePath(local.logo):'');
  if(!src)return `<li data-customer-name="${escape((name+' '+industry).toLowerCase())}"><span class="customer-name-text">${escape(name)}</span></li>`;
- return `<li data-customer-name="${escape((name+' '+industry).toLowerCase())}"><div class="customer-logo-slot"><img class="customer-logo-image" src="${escape(src)}" alt="${escape(name)}" loading="lazy" decoding="async"><span class="customer-name-text" hidden>${escape(name)}</span></div></li>`;
+ return `<li data-customer-name="${escape((name+' '+industry).toLowerCase())}"><div class="customer-logo-slot">${themeLogo(src,name,'customer-logo-image')}<span class="customer-name-text" hidden>${escape(name)}</span></div></li>`;
 }
 
 function customerDirectory(full=false){
@@ -220,16 +225,15 @@ const partnerBrands=[
  ['StackEasy','material-handling','/assets/stackeasy-logo-hd.svg','Material handling, lifting and warehouse equipment.'],
  ['Dingli','aerial-work-platforms','https://qfab.com.qa/wp-content/uploads/2023/10/Dingli-logo-vector-600px.svg','Scissor lifts, boom lifts and aerial work platforms.']
 ];
-function partnerMark(entry) {
- const [name,slug,url]=entry;
- return `<span class="partner-mark" data-mark="${escape(name.toLowerCase())}">${url?`<img class="partner-image" src="${escape(url)}" alt="${escape(name)} logo" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
+function partnerMark(entry,eager=false) {
+ const [name,slug,original]=entry;const url=partnerArtwork.get(name)||original;
+ return `<span class="partner-mark" data-mark="${escape(name.toLowerCase())}">${url?`${themeLogo(url,name+' logo','partner-image',eager)}<span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
 }
 function brandIndex(){
  return `<div class="brand-index">${partnerBrands.map(entry=>`<a href="${entry[1].startsWith('https://')?entry[1]:'/solutions/'+entry[1]+'/'}" aria-label="${escape(entry[0]+' — '+entry[3])}" data-brand="${escape(entry[0].toLowerCase())}">${partnerMark(entry)}<span class="partner-description">${escape(entry[3])}</span></a>`).join('')}</div>`;
 }
-function solutionMarks(s){
- return `<div class="solution-marks">${partnerBrands.filter(entry=>entry[1]===s.slug||(s.slug==='compressed-air-piping'&&entry[0]==='KPT')).map(partnerMark).join('')}</div>`;
-}
+function brandsFor(s){const brand=String(s.brand||'').toLowerCase();return partnerBrands.filter(e=>e[1]===s.slug||(s.slug==='compressed-air-piping'&&e[0]==='KPT')||(brand&&brand.includes(e[0].toLowerCase())));}
+function solutionMarks(s){return `<div class="solution-marks">${brandsFor(s).map(e=>partnerMark(e)).join('')}</div>`;}
 function capabilityIndex() {
   return `<div class="capability-index glass-capabilities">${solutions.map(s=>`<a href="${homePath('solutions',s)}"><figure>${photo(s.image,s.alt)}</figure><div>${solutionMarks(s)}<h3>${escape(s.title)}</h3><p>${escape(s.description)}</p><span class="capability-link">Explore solution <span class="arrow-icon" aria-hidden="true"></span></span></div></a>`).join('')}</div>`;
 }
@@ -268,7 +272,7 @@ function productFamilyDirectory(){
  return `<section class="section"><div class="wrap">${sectionHead({title:'Product families'})}<div class="resource-grid">${productFamilies.map(p=>`<a href="/solutions/${p.slug}/"><h3>${escape(p.title)}</h3><p>${escape(p.description)}</p><span>Product details</span></a>`).join('')}</div></div></section>`;
 }
 function buildProductFamily(p){
- return pageHero({title:p.title,eyebrow:p.brand,intro:p.description,trail:[['Solutions','/solutions/'],[p.title]],action:button('Request a quotation',enquiry('equipment',p.title))})+`<section class="section"><div class="wrap">${p.image?photo(p.image,p.title,{priority:true}):''}${sectionHead({title:'Product range and selection'})}<ul class="detail-list">${p.details.map(d=>`<li>${escape(d)}</li>`).join('')}</ul><div class="section-actions">${button('Technical information and catalogue',p.source)}${button('Related systems','/solutions/'+p.parent+'/','outline')}</div></div></section>`+contactBand();
+ return pageHero({title:p.title,eyebrow:p.brand,intro:p.description,trail:[['Solutions','/solutions/'],[p.title]],logoEntries:brandsFor(p),action:button('Request a quotation',enquiry('equipment',p.title))})+`<section class="section"><div class="wrap">${p.image?photo(p.image,p.title,{priority:true}):''}${sectionHead({title:'Product range and selection'})}<ul class="detail-list">${p.details.map(d=>`<li>${escape(d)}</li>`).join('')}</ul><div class="section-actions">${button('Technical information and catalogue',p.source)}${button('Related systems','/solutions/'+p.parent+'/','outline')}</div></div></section>`+contactBand();
 }
 function corporatePage(title,description,body){
  return pageHero({title,eyebrow:'Ahuja Group',intro:description,trail:[['Company','/company/'],[title]]})+`<section class="section"><div class="wrap">${body}</div></section>`+contactBand();
@@ -316,11 +320,11 @@ function tufitLink(){
 }
 function buildTufit(){
  const families=[['Hydraulic tube fittings','Single and double ferrule fittings, adaptors and port connections for fluid conveyance.','https://www.tufit.com/product-range'],['Hose assemblies','Flexible connections for hydraulic and pneumatic systems.','https://www.tufit.com/product-range'],['Tube clamps','Support and routing of tubes and pipes.','https://www.tufit.com/tube-clamps'],['Seamless tubes','Tubing for hydraulic and instrumentation applications.','https://www.tufit.com/product-range'],['Precision pipe fittings','Pipe fittings and port adaptors for system connections.','https://www.tufit.com/precision-pipe-fittings'],['Hydraulic valves','Valves for fluid control and isolation.','https://www.tufit.com/hydraulic-valves']];
- return pageHero({title:'TUFIT hydraulic fittings & fluid conveyance',eyebrow:'Ahuja Group · TUFIT',intro:'Manufactured in Jaipur, TUFIT supplies stainless steel and carbon steel fittings, hose assemblies, tube clamps and seamless tubes for hydraulic, instrumentation, alternative fuel and pneumatic applications.',trail:[['Solutions','/solutions/'],['TUFIT']],action:button('Request a quotation',enquiry('equipment','TUFIT hydraulic fittings'))})+`<section class="section"><div class="wrap">${solutionMarks({slug:'tufit-hydraulic-fittings'})}${sectionHead({title:'Product families',intro:'Choose the connection type, tube or hose size, material and operating conditions to identify the appropriate product.'})}<div class="info-grid">${families.map(([title,desc,url])=>`<article class="info-card"><div><h3>${escape(title)}</h3><p>${escape(desc)}</p><a href="${escape(url)}">Official TUFIT product information</a></div></article>`).join('')}</div></div></section><section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Technical selection',title:'Connection specifications'})}<ul class="detail-list"><li>Tube outside diameter or hose size and thread standard</li><li>Working pressure, temperature and fluid compatibility</li><li>Material, surface finish and seal requirements</li><li>Quantity, drawings and application conditions</li></ul><p>Confirm the exact part number and model-specific ratings against the current manufacturer catalogue.</p><div class="section-actions">${button('View official catalogues','https://www.tufit.com/downloads')}${button('Visit TUFIT website','https://www.tufit.com/','outline')}</div><p>Manufacturing location: A-185, RIICO Prahladpura Industrial Area, Jaipur 302022, Rajasthan, India.</p></div></section>`+contactBand();
+ return pageHero({title:'TUFIT hydraulic fittings & fluid conveyance',eyebrow:'Ahuja Group · TUFIT',intro:'Manufactured in Jaipur, TUFIT supplies stainless steel and carbon steel fittings, hose assemblies, tube clamps and seamless tubes for hydraulic, instrumentation, alternative fuel and pneumatic applications.',trail:[['Solutions','/solutions/'],['TUFIT']],logoEntries:brandsFor({slug:'tufit-hydraulic-fittings'}),action:button('Request a quotation',enquiry('equipment','TUFIT hydraulic fittings'))})+`<section class="section"><div class="wrap">${sectionHead({title:'Product families',intro:'Choose the connection type, tube or hose size, material and operating conditions to identify the appropriate product.'})}<div class="info-grid">${families.map(([title,desc,url])=>`<article class="info-card"><div><h3>${escape(title)}</h3><p>${escape(desc)}</p><a href="${escape(url)}">Official TUFIT product information</a></div></article>`).join('')}</div></div></section><section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Technical selection',title:'Connection specifications'})}<ul class="detail-list"><li>Tube outside diameter or hose size and thread standard</li><li>Working pressure, temperature and fluid compatibility</li><li>Material, surface finish and seal requirements</li><li>Quantity, drawings and application conditions</li></ul><p>Confirm the exact part number and model-specific ratings against the current manufacturer catalogue.</p><div class="section-actions">${button('View official catalogues','https://www.tufit.com/downloads')}${button('Visit TUFIT website','https://www.tufit.com/','outline')}</div><p>Manufacturing location: A-185, RIICO Prahladpura Industrial Area, Jaipur 302022, Rajasthan, India.</p></div></section>`+contactBand();
 }
 function buildDirectory(kind) {
  const isProject=kind==='projects';
- return `${pageHero({title:isProject?'Project portfolio.':'Industrial solutions',eyebrow:isProject?'Industrial projects':'Selection guide',intro:isProject?'Browse by installed system and industry.':'Compressed air, process water, automation, hydraulics, material handling and access equipment.',trail:[[isProject?'Projects':'Solutions']]})}
+ return `${pageHero({title:isProject?'Project portfolio.':'Industrial solutions',eyebrow:isProject?'Industrial projects':'Selection guide',intro:isProject?'Browse by installed system and industry.':'Compressed air, process water, automation, hydraulics, material handling and access equipment.',trail:[[isProject?'Projects':'Solutions']],logoEntries:isProject?[]:partnerBrands})}
  <section class="section"><div class="wrap">${isProject?featureProject(featuredProjects[0])+projectFilters()+cardGrid(projects,'projects'):capabilityIndex()+tufitLink()}</div></section>${isProject?'':productFamilyDirectory()+processSection()}${contactBand()}`;
 }
 
@@ -349,9 +353,9 @@ function selectionTable(item) {
 function buildDetail(kind,item) {
  const isProject=kind==='projects', listTitle=isProject?'Projects':'Solutions', system=isProject?systemFor(item):item;
  const related=isProject?projects.filter(p=>p.slug!==item.slug&&p.category===item.category):projects.filter(p=>systemFor(p)?.slug===item.slug);
- return `${pageHero({title:label(item),eyebrow:item.brand||item.category,intro:item.description,trail:[[listTitle,'/'+kind+'/'],[label(item)]]})}
+ return `${pageHero({title:label(item),eyebrow:item.brand||item.category,intro:item.description,trail:[[listTitle,'/'+kind+'/'],[label(item)]],logoEntries:isProject?[]:brandsFor(item)})}
  <div class="wrap section-links"><a href="#overview">Overview</a><a href="#${isProject?'evidence':'selection'}">${isProject?'Project scope':'Selection guide'}</a><a href="#related">Related work</a><a href="/services/">Support</a></div>
- <section class="section detail-section" id="overview"><div class="wrap detail-grid"><figure class="detail-figure"><a class="detail-image inspect-image" href="${imagePath(item.image)}" data-caption="${escape(item.alt)}">${photo(item.image,item.alt,{priority:true})}</a><figcaption>${isProject?'System illustration':'Equipment overview'}</figcaption></figure><div class="detail-copy"><h2>${isProject?'Requirement and system':'Solution overview'}</h2>${paragraphs(item.description)}${isProject?projectFacts(item):solutionMarks(item)+detailItems(item)+productFamilyLinks(item.slug)}${item.slug==='material-handling'?`<h3>StackEasy manual hydraulic stacker</h3><p>Manual hydraulic stacker for lifting and positioning palletised material. Confirm model-specific specifications before ordering.</p><a class="text-link" href="/#stacker-lift">Explore the StackEasy stacker <span class="arrow-icon" aria-hidden="true"></span></a>`:''}<div class="section-actions">${button(isProject?'Discuss a similar project':'Ask about this system',enquiry(isProject?'project':'equipment',item.title))}</div></div></div></section>
+ <section class="section detail-section" id="overview"><div class="wrap detail-grid"><figure class="detail-figure"><a class="detail-image inspect-image" href="${imagePath(item.image)}" data-caption="${escape(item.alt)}">${photo(item.image,item.alt,{priority:true})}</a><figcaption>${isProject?'System illustration':'Equipment overview'}</figcaption></figure><div class="detail-copy"><h2>${isProject?'Requirement and system':'Solution overview'}</h2>${paragraphs(item.description)}${isProject?projectFacts(item):detailItems(item)+productFamilyLinks(item.slug)}${item.slug==='material-handling'?`<h3>StackEasy manual hydraulic stacker</h3><p>Manual hydraulic stacker for lifting and positioning palletised material. Confirm model-specific specifications before ordering.</p><a class="text-link" href="/#stacker-lift">Explore the StackEasy stacker <span class="arrow-icon" aria-hidden="true"></span></a>`:''}<div class="section-actions">${button(isProject?'Discuss a similar project':'Ask about this system',enquiry(isProject?'project':'equipment',item.title))}</div></div></div></section>
  ${isProject?`<section class="section section--tinted" id="evidence"><div class="wrap">${sectionHead({eyebrow:'Project scope',title:'System and application'})}<dl class="decision-list"><div><dt>Client application</dt><dd>${escape(item.industry)}</dd></div><div><dt>System</dt><dd>${escape(item.material)} · ${escape(item.category)}</dd></div><div><dt>Engineering enquiries</dt><dd>Contact our team for application-specific scope and technical requirements.</dd></div></dl><p class="source-note"><a href="${escape(item.source)}">Project portfolio</a> · <a href="/summaries/${item.slug}.html" download>Download project summary</a></p>${system?button('Explore the related system',homePath('solutions',system),'outline'):''}</div></section>`:selectionTable(item)}
  <section class="section" id="related"><div class="wrap">${sectionHead({title:isProject?'Related projects':'Project references',action:button('View project portfolio','/projects/','outline')})}${related.length?cardGrid(related,'projects'):'<p>Contact our team for relevant project references.</p>'}</div></section>${contactBand()}`;
 }
@@ -508,6 +512,10 @@ await cp('src/stacker-motion.mjs', 'dist/assets/stacker-motion.mjs');
 await cp('src/theme-init.js', 'dist/assets/theme-init.js');
 await writeFile('dist/assets/print-summary.js',"document.getElementById('print-summary')?.addEventListener('click',()=>window.print());");
 for(const [name,path] of await importCustomerLogos(customerGroups)) customerArtwork.set(name,path);
+const logoJobs=[];for(const [name,path] of customerArtwork)logoJobs.push([path,'customer-'+slugOf(name)]);for(const client of clients)logoJobs.push([imagePath(client.logo),'client-'+slugOf(client.name)]);logoJobs.push([imagePath(images.logo),'ahuja-group']);
+for(const entry of partnerBrands){const src=entry[2]||await quickAirLogo();if(src){partnerArtwork.set(entry[0],src);logoJobs.push([src,'partner-'+slugOf(entry[0])]);}}
+for(let i=0;i<logoJobs.length;i+=6)await Promise.all(logoJobs.slice(i,i+6).map(async([src,key])=>{const variants=await transparentLogo(src,key);if(variants)logoVariants.set(src,variants)}));
+console.log('Transparent theme-aware logos generated:',logoVariants.size,'of',logoJobs.length,'; partner logos:',partnerBrands.filter(e=>logoVariants.has(partnerArtwork.get(e[0])||e[2])).length,'of',partnerBrands.length);
 await writePage('/', { title: name, body: buildHome(), page: 'home' });
 await writePage('/privacy/', {title:'Privacy & cookie preferences',description:'Learn how Ahuja Group handles website preferences, enquiries and external resources.',active:'',body:pageHero({title:'Privacy & cookie preferences',eyebrow:'Website preferences',trail:[['Privacy']]})+`<section class="section"><div class="wrap privacy-copy"><h2>Essential browser storage</h2><p>We store your cookie choice and light or dark display preference in your browser. No analytics or advertising cookies are currently installed. You can change your choice at any time using Cookie preferences in the footer.</p><h2>Enquiries</h2><p>Information submitted through the enquiry form is intended to be used to respond to your request. Please do not include confidential drawings or sensitive information. For questions, contact <a href="mailto:${escape(email)}">${escape(email)}</a>.</p><h2>External resources</h2><p>Some partner logos are loaded from the original Ahuja Group website. External links and services have their own privacy practices.</p></div></section>`});
 await writePage('/company/', { title: 'Our company', description: 'Learn about Ahuja Group, its industrial engineering history since 1970 and manufacturing and service operations in Jaipur.', active: '/company/', body: buildCompany() });
