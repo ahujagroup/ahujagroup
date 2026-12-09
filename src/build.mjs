@@ -8,11 +8,10 @@ const origin = 'https://www.ahujagroup.site';
 const name = company.name || 'Ahuja Group';
 const launchDescription = 'Turnkey industrial solutions for manufacturing and infrastructure across India. Explore industrial piping, compressors, automation, and material handling from Ahuja Group.';
 const navigation = [
-  ['Home', '/'],
   ['Solutions', '/solutions/'],
   ['Projects', '/projects/'],
+  ['Services & Support', '/services/'],
   ['Company', '/company/'],
-  ['Contact', '/contact/'],
 ];
 const routes = [];
 const assets = new Set();
@@ -29,6 +28,9 @@ const phone = company.phone || '+91 70235 40310';
 const tel = (number) => `tel:${number.replace(/[^\d+]/g, '')}`;
 const telephone = tel(phone);
 const inquiry = `mailto:${email}?subject=${encodeURIComponent('Project enquiry | Ahuja Group')}`;
+const enquiry = (type = 'project', context = '') => '/contact/?' + new URLSearchParams({ type, ...(context ? { context } : {}) }) + '#enquire';
+const sector = p => p.industry.includes('Railway') ? 'Rail' : p.industry.includes('port') ? 'Ports' : p.industry.includes('Pharmaceutical') ? 'Pharmaceuticals' : 'Manufacturing';
+const systemFor = p => solutions.find(s => s.slug === (p.category === 'Compressed Air' ? 'compressed-air-piping' : 'industrial-water-piping'));
 const featuredProjects = ['kalyan-diesel-loco-shed', 'mankind-pharma', 'safari-manufacturing']
   .map((id) => projects.find((item) => item.slug === id)).filter(Boolean);
 
@@ -72,23 +74,14 @@ function header(active) {
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation"><span>Menu</span><span class="menu-icon" aria-hidden="true"></span></button>
     <nav class="site-nav" id="main-navigation" aria-label="Main navigation">
       ${navigation.map(([title, href]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${title}</a>`).join('\n')}
-      ${button('Get a quote', '/contact/#enquire')}
+      ${button('Discuss a project', enquiry('project'))}
     </nav>
   </div>
 </header>`;
 }
 
 function contactBand() {
-  return `
-<section class="contact-band">
-  <div class="wrap contact-inner">
-    <div><p class="eyebrow">Work with us</p><h2>Let’s talk about<br>your next project.</h2></div>
-    <div class="contact-actions">
-      ${button('Start an enquiry', '/contact/#enquire')}
-      <a class="contact-email" href="mailto:${escape(email)}">${escape(email)}</a>
-    </div>
-  </div>
-</section>`;
+  return `<section class="contact-band"><div class="wrap contact-inner"><div><p class="eyebrow">Talk to an engineer</p><h2>What are you working on?</h2><p>Tell us about a new installation, equipment requirement or an existing system.</p></div><div class="contact-actions">${button('Discuss a project', enquiry('project'))}${button('Request service', enquiry('service'), 'outline')}<a class="contact-email" href="mailto:${escape(email)}">${escape(email)}</a></div></div></section>`;
 }
 
 function footer() {
@@ -97,9 +90,9 @@ function footer() {
   <div class="wrap footer-grid">
     <div>${brand()}<p>Turnkey industrial solutions<br>from Jaipur, India.</p></div>
     <div><h3>Explore</h3><nav aria-label="Footer navigation"><ul>
-      ${navigation.slice(1).map(([title, href]) => `<li><a href="${href}">${title}</a></li>`).join('\n')}
+      ${navigation.map(([title, href]) => `<li><a href="${href}">${title}</a></li>`).join('\n')}
     </ul></nav></div>
-    <div><h3>Contact</h3><ul><li><a href="${escape(telephone)}">${escape(phone)}</a></li><li><a href="mailto:${escape(email)}">${escape(email)}</a></li></ul></div>
+    <div><h3>Solutions</h3><ul>${solutions.map(s=>`<li><a href="${homePath('solutions',s)}">${escape(s.title)}</a></li>`).join('')}</ul></div><div><h3>Contact</h3><ul><li><a href="${escape(telephone)}">${escape(phone)}</a></li><li><a href="mailto:${escape(email)}">${escape(email)}</a></li></ul></div>
   </div>
   <div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} ${escape(company.legalName || name)}</span><a href="#top">Back to top</a></div>
 </footer>`;
@@ -119,12 +112,13 @@ function card(item, kind) {
   const title = label(item);
   const overview = item.excerpt || item.description;
   return `
-<a class="${type}-card" href="${homePath(kind, item)}"${isProject ? ` data-project-category="${escape(item.category)}"` : ''}>
+<a class="${type}-card" href="${homePath(kind, item)}"${isProject ? ` data-project-category="${escape(item.category)}" data-industry="${escape(sector(item))}"` : ''}>
   <div class="card-media">${photo(item.image, item.alt || title)}</div>
   <div class="${isProject ? 'project-copy' : 'card-copy'}">
     ${item.brand || item.category ? `<span class="card-label">${escape(item.brand || item.category)}</span>` : ''}
     <h3>${escape(title)}</h3>
     ${paragraphs(overview)}
+    ${isProject ? '<small>Representative system imagery</small>' : ''}
     <span class="card-arrow" aria-hidden="true"><span class="arrow-icon"></span></span>
   </div>
 </a>`;
@@ -172,7 +166,7 @@ function infoSection(title, items, eyebrow = '') {
 function clientGrid(items) {
   return `<ul class="client-grid" role="list">${items.map(({ name, logo, matte, compact }) => {
     const className = [matte && 'client-logo--matte', compact && 'client-logo--compact'].filter(Boolean).join(' ');
-    return `<li>${photo(logo, name, { className })}</li>`;
+    const project = projects.find(p => p.title === name); return `<li>${project ? `<a href="${homePath('projects', project)}">${photo(logo, name, { className })}<span>View project</span></a>` : photo(logo, name, { className })}</li>`;
   }).join('')}</ul>`;
 }
 
@@ -184,55 +178,26 @@ function clientSection(items, full = false) {
   </div></section>`;
 }
 
+function featureProject(p) {
+  return `<article class="flagship"><figure>${photo(p.image,p.alt)}<figcaption>Representative system imagery · not a verified site photograph</figcaption></figure><div><p class="eyebrow">Featured project / ${escape(p.location)}</p><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}${button('Explore documented scope',homePath('projects',p))}</div></article>`;
+}
+function capabilityIndex() {
+  return `<div class="capability-index">${solutions.map((s,i)=>`<a href="${homePath('solutions',s)}"><span class="index-number">${String(i+1).padStart(2,'0')}</span><div><h3>${escape(s.title)}</h3><span class="card-label">${escape(s.brand)}</span></div><p>${escape(s.description)}</p><span class="arrow-icon" aria-hidden="true"></span></a>`).join('')}</div>`;
+}
+function industryIndex() {
+  return `<div class="industry-grid">${['Rail','Ports','Manufacturing','Pharmaceuticals'].map(s=>`<a href="/projects/?industry=${encodeURIComponent(s)}"><h3>${s}</h3><span>${projects.filter(p=>sector(p)===s).length} listed projects</span> <span class="arrow-icon" aria-hidden="true"></span></a>`).join('')}</div>`;
+}
+function processSection() {
+  const steps=[['Site assessment','Review application, demand and site conditions.'],['System selection','Select equipment, materials and layout against the requirement.'],['Installation','Coordinate supply, assembly and installation.'],['Commissioning','Test the installed system and plan maintenance support.']];
+  return `<section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Project delivery',title:'From requirement to operation.'})}<ol class="delivery-grid">${steps.map(([title,desc],i)=>`<li><span class="index-number">0${i+1}</span><h3>${title}</h3><p>${desc}</p></li>`).join('')}</ol>${button('Services & support','/services/','outline')}</div></section>`;
+}
 function buildHome() {
-  return `
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <p class="eyebrow">Ahuja Group · Est. ${escape(company.founded || 1970)}</p>
-      <h1>Engineered<br>for <span>industry.</span></h1>
-      <p class="hero-description">Turnkey industrial solutions for manufacturers and infrastructure projects across India.</p>
-      <div class="hero-actions">${button('Explore our solutions', '/solutions/')} <a class="text-link" href="/company/">Our story <span class="arrow-icon" aria-hidden="true"></span></a></div>
-    </div>
-    <figure class="hero-media">
-      ${photo(images.hero, images.heroAlt, { priority: true })}
-      <figcaption class="hero-caption">Ahuja Group facility · Jaipur, India</figcaption>
-    </figure>
-  </div>
-</section>
-<section class="proof-strip" aria-label="Ahuja Group at a glance">
-  <div class="wrap proof-grid">
-    <div class="proof-item"><strong>${escape(company.founded || 1970)}</strong><span>Year established</span></div>
-    <div class="proof-item"><strong>${escape(company.metrics.projects)}</strong><span>Projects completed</span></div>
-    <div class="proof-item"><strong>${escape(company.metrics.projectStates)}</strong><span>States served</span></div>
-    <div class="proof-item"><strong>${escape(company.certification)}</strong><span>Certified quality management</span></div>
-  </div>
-</section>
-<section class="section solutions-section" id="solutions">
-  <div class="wrap">
-    ${sectionHead({ eyebrow: 'Industrial solutions', title: 'What we do.', intro: 'From moving compressed air and water to automating production and lifting materials, we help industrial teams keep operations moving.' })}
-    ${cardGrid(solutions, 'solutions')}
-  </div>
-</section>
-<section class="section projects-section" id="projects">
-  <div class="wrap">
-    ${sectionHead({ eyebrow: 'Project portfolio', title: 'On the ground.', intro: 'Project work across manufacturing, transport and infrastructure.', action: button('Explore the portfolio', '/projects/', 'light') })}
-    ${cardGrid(featuredProjects, 'projects')}
-  </div>
-</section>
-<section class="section story-section" id="company">
-  <div class="wrap story-grid">
-    <div class="story-image">${photo(images.story, images.storyAlt)}</div>
-    <div class="story-copy">
-      <p class="eyebrow">Our story</p>
-      <h2>Built in Jaipur.<br>Working across India.</h2>
-      ${paragraphs(storyIntroduction())}
-      ${button('Meet Ahuja Group', '/company/', 'outline')}
-    </div>
-  </div>
-</section>
-${clientSection(clients)}
-${contactBand()}`;
+ return `<section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><p class="eyebrow">Ahuja Group · Since ${company.founded}</p><h1>Industrial systems, <span>from design to commissioning.</span></h1><p class="hero-description">Compressed air, industrial piping and automation — with equipment selection, installation and lifecycle support.</p><div class="hero-actions">${button('Discuss a project',enquiry('project'))}${button('Explore solutions','/solutions/','outline')}</div></div><figure class="hero-media">${photo(images.heroAlternate,images.heroAlternateAlt,{priority:true})}<figcaption class="hero-caption">Aluminium compressed-air system · representative imagery</figcaption></figure></div></section>
+ <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item"><strong>${projects.length}</strong><span>Published project profiles</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>States · piping project coverage</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management · certificate scope on request</span></div></div></section>
+ <section class="section"><div class="wrap">${featureProject(featuredProjects[0])}<div class="section-actions">${button('View all projects','/projects/','outline')}</div></div></section>
+ <section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Capability index',title:'Find the right system.',intro:'Start with the application, not the equipment brand.'})}${capabilityIndex()}</div></section>
+ <section class="section"><div class="wrap">${sectionHead({eyebrow:'Industry applications',title:'Find comparable work.'})}${industryIndex()}</div></section>
+ ${processSection()}${clientSection(clients)}${contactBand()}`;
 }
 
 function storyIntroduction() {
@@ -251,18 +216,17 @@ ${pageHero({ title: 'Industry has been our work since 1970.', eyebrow: 'Company'
     </div>
   </div>
 </section>
-${infoSection('Industry associations.', organizations)}
+<section class="section section--tinted"><div class="wrap">${sectionHead({title:'Milestones and quality.',eyebrow:'Since 1970'})}<ol class="delivery-grid"><li><strong>1970</strong><p>Jaipur workshop founded</p></li><li><strong>1973</strong><p>TUFIT manufacturing begins</p></li><li><strong>2000–2002</strong><p>FESTO and StackEasy added</p></li><li><strong>2014</strong><p>Business units consolidated</p></li></ol><p>${escape(company.certification)} · Request certificate scope, issuer and validity, or vendor onboarding information.</p>${button('Request procurement documents',enquiry('equipment','Procurement documents'),'outline')}</div></section>
+ ${infoSection('Industry associations.', organizations)}
 ${infoSection('Our facilities.', facilities, 'Jaipur, India')}
 ${clientSection(clients)}
 ${contactBand()}`;
 }
 
 function projectFilters() {
-  const categories = [...new Set(projects.map((project) => project.category))];
-  return `<div class="project-filters" role="group" aria-label="Filter projects by system" hidden>
-    ${['All projects', ...categories].map((category, index) => `<button type="button" data-filter="${index ? escape(category) : ''}" aria-pressed="${index === 0}">${escape(category)}</button>`).join('')}
-    <span class="visually-hidden" role="status"></span>
-  </div>`;
+ const categories=[...new Set(projects.map(p=>p.category))], industries=[...new Set(projects.map(sector))];
+ const select=(name,label,options)=>`<label>${label}<select name="${name}"><option value="">All</option>${options.map(x=>`<option>${escape(x)}</option>`).join('')}</select></label>`;
+ return `<form class="project-filters" hidden>${select('system','System',categories)}${select('industry','Industry',industries)}<button type="reset">Reset filters</button><span role="status" aria-live="polite"></span></form>`;
 }
 
 function serviceSection() {
@@ -276,20 +240,9 @@ function serviceSection() {
 }
 
 function buildDirectory(kind) {
-  const isProject = kind === 'projects';
-  return `
-${pageHero({
-    title: isProject ? 'Industrial projects.' : 'Industrial solutions.',
-    eyebrow: isProject ? 'Project portfolio' : 'Turnkey capabilities',
-    intro: isProject ? 'Explore projects for manufacturing sites, transport operators and infrastructure across India.' : 'Explore the brands and industrial systems we use to solve challenges in manufacturing and infrastructure.',
-    trail: [[isProject ? 'Projects' : 'Solutions']],
-  })}
-<section class="section ${isProject ? 'projects-directory' : 'solutions-section'}"><div class="wrap">
-  ${isProject ? projectFilters() : ''}
-  ${cardGrid(isProject ? projects : solutions, kind)}
-</div></section>
-${isProject ? '' : serviceSection()}
-${contactBand()}`;
+ const isProject=kind==='projects';
+ return `${pageHero({title:isProject?'Project portfolio.':'Find your industrial system.',eyebrow:isProject?'Documented work':'Selection guide',intro:isProject?'Browse by installed system and industry.':'Choose an application: distribute air, move process water, automate a line or improve site access.',trail:[[isProject?'Projects':'Solutions']]})}
+ <section class="section"><div class="wrap">${isProject?featureProject(featuredProjects[0])+projectFilters()+cardGrid(projects,'projects'):capabilityIndex()}</div></section>${isProject?'':processSection()}${contactBand()}`;
 }
 
 function detailItems(item) {
@@ -299,47 +252,56 @@ function detailItems(item) {
 }
 
 function projectFacts(item) {
-  const facts = [['Industry', item.industry], ['Location', item.location], ['Material', item.material]].filter(([, value]) => value);
+  const facts = [['Industry', item.industry], ['Location', item.location], ['Application', item.category], ['Material', item.material], ['Stage', 'Listed in project portfolio']].filter(([, value]) => value);
   return `<dl class="project-facts">${facts.map(([key, value]) => `<div><dt>${key}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
 }
 
-function buildDetail(kind, item) {
-  const isProject = kind === 'projects';
-  const listTitle = isProject ? 'Projects' : 'Solutions';
-  const description = item.description || item.excerpt;
-  const detail = item.overview || item.story || item.summary;
-  const related = (isProject ? projects : solutions).filter((entry) => slug(entry) !== slug(item)).slice(0, 3);
-  return `
-${pageHero({
-    title: label(item), eyebrow: item.brand || item.category || (isProject ? 'Project portfolio' : 'Industrial solutions'),
-    intro: item.location || item.subheading, trail: [[listTitle, `/${kind}/`], [label(item)]],
-  })}
-<section class="section detail-section">
-  <div class="wrap detail-grid">
-    <figure class="detail-figure">
-      <div class="detail-image">${photo(item.image, item.alt || label(item), { priority: true })}</div>
-      ${isProject ? '<figcaption>Representative system imagery</figcaption>' : ''}
-    </figure>
-    <div class="detail-copy">
-      <h2>${isProject ? 'Project overview.' : 'Solution overview.'}</h2>
-      ${paragraphs(description)}
-      ${detail && detail !== description ? paragraphs(detail) : ''}
-      ${detailItems(item)}
-      ${isProject ? projectFacts(item) : ''}
-      <div class="section-actions">${button('Discuss your requirements', '/contact/#enquire')}</div>
-    </div>
-  </div>
-</section>
-${related.length ? `<section class="section section--tinted"><div class="wrap">${sectionHead({ title: isProject ? 'More projects.' : 'More solutions.', action: button(`All ${kind}`, `/${kind}/`, 'outline') })}${cardGrid(related, kind)}</div></section>` : ''}
-${contactBand()}`;
+function selectionTable(item) {
+ const guides={
+ 'compressed-air-piping':[['Aluminium / QuickAir','Modular compressed-air distribution'],['Stainless steel / QuickAir','Review corrosion and process requirements'],['Aluminium composite / Unipro','Review layout and duty'],['PPR / KPT Pneumato','Review pressure and temperature limits']],
+ 'air-compressors':[['Oil-free','Air quality, flow, pressure and duty'],['Lubricated','Flow, pressure, duty and air treatment'],['Vacuum pumps','Vacuum level, flow and application']],
+ 'pneumatic-automation':[['Actuation','Stroke, force, speed'],['Valves and terminals','Flow, ports, control voltage'],['Air preparation','Air quality, flow, pressure'],['Electric drives and controls','Load, travel, interface']],
+ 'industrial-water-piping':[['Chilled water','Temperature, insulation, condensation'],['Hot water','Temperature, pressure, expansion'],['Process water','Fluid compatibility, flow, pressure']],
+ 'material-handling':[['Pallet trucks','Load, fork dimensions, travel'],['Stackers','Load, lift height, aisle width'],['Lifting equipment','Load, stroke, operating environment']],
+ 'aerial-work-platforms':[['Scissor lifts','Working height, platform load, power'],['Boom lifts','Working height, outreach, platform load, power'],['Vertical access','Working height, capacity, footprint']]};
+ const rows=guides[item.slug]||[];
+ return `<section class="section section--tinted" id="selection"><div class="wrap">${sectionHead({eyebrow:'Engineering selection',title:'Compare the options.',intro:'Confirm model-specific ratings and operating limits with the engineering team before selection.'})}<div class="table-scroll" tabindex="0" role="region" aria-label="Selection guide"><table><thead><tr><th scope="col">System / family</th><th scope="col">Application or selection criteria</th></tr></thead><tbody>${rows.map(([a,b])=>`<tr><th scope="row">${escape(a)}</th><td>${escape(b)}</td></tr>`).join('')}</tbody></table></div><p class="source-note"><a href="${escape(item.source)}">Original Ahuja product information</a> · Request the current manufacturer catalogue, model ratings and revision before specifying.</p></div></section>`;
+}
+function buildDetail(kind,item) {
+ const isProject=kind==='projects', listTitle=isProject?'Projects':'Solutions', system=isProject?systemFor(item):item;
+ const related=isProject?projects.filter(p=>p.slug!==item.slug&&p.category===item.category):projects.filter(p=>systemFor(p)?.slug===item.slug);
+ return `${pageHero({title:label(item),eyebrow:item.brand||item.category,intro:item.description,trail:[[listTitle,'/'+kind+'/'],[label(item)]]})}
+ <div class="wrap section-links"><a href="#overview">Overview</a><a href="#${isProject?'evidence':'selection'}">${isProject?'Project evidence':'Selection guide'}</a><a href="#related">Related work</a><a href="/services/">Support</a></div>
+ <section class="section detail-section" id="overview"><div class="wrap detail-grid"><figure class="detail-figure"><a class="detail-image inspect-image" href="${imagePath(item.image)}" data-caption="${escape(item.alt)}">${photo(item.image,item.alt,{priority:true})}</a><figcaption>${isProject?'Representative imagery; not verified as a photograph of this site.':'Equipment or system imagery.'} Select image to inspect.</figcaption></figure><div class="detail-copy"><h2>${isProject?'Requirement and system':'Solution overview'}</h2>${paragraphs(item.description)}${isProject?projectFacts(item):detailItems(item)}<div class="section-actions">${button(isProject?'Discuss a similar project':'Ask about this system',enquiry(isProject?'project':'equipment',item.title))}</div></div></div></section>
+ ${isProject?`<section class="section section--tinted" id="evidence"><div class="wrap">${sectionHead({eyebrow:'Documented scope',title:'Project decisions and evidence.'})}<dl class="decision-list"><div><dt>Client application</dt><dd>${escape(item.industry)}</dd></div><div><dt>Installed system listed</dt><dd>${escape(item.material)} · ${escape(item.category)}</dd></div><div><dt>Site constraints and delivery responsibilities</dt><dd>Detailed engineering scope is available for discussion; not specified in the published project listing.</dd></div><div><dt>Measured results</dt><dd>No verified performance figures are published for this case.</dd></div></dl><p class="source-note"><a href="${escape(item.source)}">Original project portfolio</a></p>${system?button('Explore the related system',homePath('solutions',system),'outline'):''}</div></section>`:selectionTable(item)}
+ <section class="section" id="related"><div class="wrap">${sectionHead({title:isProject?'Comparable projects.':'Related project evidence.',action:button('View project portfolio','/projects/','outline')})}${related.length?cardGrid(related,'projects'):'<p>Ask our team for application references relevant to your requirement.</p>'}</div></section>${contactBand()}`;
 }
 
+function enquiryForm() {
+ const field=(name,label,required=false)=>`<label>${label}${required?' (required)':''}<input name="${name}" maxlength="200" ${required?'required':''}></label>`;
+ return `<form class="contact-form" id="request-form" action="/api/enquiries" method="post">
+ <label>Enquiry type (required)<select name="type" required><option value="project">New project</option><option value="equipment">Equipment enquiry</option><option value="service">Service request</option></select></label>
+ <div class="form-grid">${field('name','Name',true)}${field('company','Company',true)}${field('contact','Email or phone',true)}${field('location','Site location',true)}</div>
+ ${field('context','System, equipment or project reference')}
+ <label>Requirement (required)<textarea name="description" required maxlength="3000"></textarea></label>
+ <label id="technical-label">Optional technical details (pressure, flow, capacity or target date)<textarea name="technical" maxlength="2000"></textarea></label>
+ <div class="visually-hidden" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
+ <p>We use these details to respond to your request. Do not include confidential drawings or sensitive personal information.</p>
+ <label class="consent"><input type="checkbox" name="consent" value="yes" required> I agree to be contacted regarding this enquiry.</label>
+ <button class="button button--solid" type="submit">Submit enquiry</button><p id="form-status" role="status" aria-live="polite"></p><noscript><p>JavaScript is required for this enquiry form. Alternatively, call or email the team below.</p></noscript></form>`;
+}
+function buildServices() {
+ return `${pageHero({title:'Services & support.',eyebrow:'Equipment lifecycle',intro:'Installation, commissioning, preventive maintenance and breakdown support.',trail:[['Services & Support']],action:button('Request service',enquiry('service'))})}
+ ${serviceSection()}${processSection()}<section class="section"><div class="wrap">${sectionHead({title:'Prepare your service request.',intro:'Include equipment family, model, site location, symptoms, operating conditions and urgency. Service availability is confirmed for each location.'})}${button('Request equipment support',enquiry('service'))}</div></section>${contactBand()}`;
+}
 function buildContact() {
   return `
-${pageHero({ title: 'Let’s get to work.', eyebrow: 'Contact Ahuja Group', intro: 'Talk to our team about equipment, project requirements or an industrial solution for your site.', trail: [['Contact']], action: button('Email your enquiry', inquiry) })}
+${pageHero({ title: 'Let’s get to work.', eyebrow: 'Contact Ahuja Group', intro: 'Talk to our team about equipment, project requirements or an industrial solution for your site.', trail: [['Contact']], action: button('Submit an enquiry', '#enquire') })}
 <section class="section contact-section" id="enquire">
   <div class="wrap">
-    ${sectionHead({ eyebrow: 'Project enquiries', title: 'Reach our team.' })}
+    ${sectionHead({ eyebrow: 'Enquiries', title: 'Tell us what you need.' })}
+    ${enquiryForm()}
+    <h2 class="direct-heading">Direct contacts</h2>
     <div class="contact-options">
       ${contacts.map((contact) => `<article class="contact-card"><h3>${escape(contact.title)}</h3><a href="${escape(tel(contact.phone))}">${escape(contact.phone)}</a>${contact.email ? `<a href="mailto:${escape(contact.email)}">${escape(contact.email)}</a>${button('WhatsApp our team', company.whatsapp, 'outline')}` : ''}</article>`).join('')}
     </div>
@@ -353,7 +315,7 @@ ${pageHero({ title: 'Let’s get to work.', eyebrow: 'Contact Ahuja Group', intr
 </div></section>`;
 }
 
-function layout({ title, description, body, path, active = '/', page = 'detail', image = images.hero }) {
+function layout({ title, description, body, path, active = '/', page = 'detail', image = images.heroAlternate }) {
   const canonical = new URL(path, origin).href;
   const siteTitle = path === '/' ? 'Ahuja Group | Industrial Solutions Since 1970' : `${title} | ${name}`;
   const thumbnail = imagePath(image);
@@ -374,7 +336,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escape(siteTitle)}</title>
   <meta name="description" content="${escape(description || launchDescription)}">
-  <meta name="theme-color" content="#f7f5ec">
+  <meta name="theme-color" content="#F7F6F1">
   ${page === 'error' ? '<meta name="robots" content="noindex">' : ''}
   <link rel="canonical" href="${canonical}">
   <meta property="og:type" content="website">
@@ -416,6 +378,7 @@ await writePage('/', { title: name, body: buildHome(), page: 'home' });
 await writePage('/company/', { title: 'Our company', active: '/company/', body: buildCompany() });
 await writePage('/solutions/', { title: 'Industrial solutions', active: '/solutions/', body: buildDirectory('solutions') });
 await writePage('/projects/', { title: 'Project portfolio', active: '/projects/', body: buildDirectory('projects') });
+await writePage('/services/', { title: 'Services & Support', active: '/services/', body: buildServices(), description: 'Industrial installation, commissioning, maintenance and equipment support.' });
 await writePage('/contact/', { title: 'Contact', active: '/contact/', body: buildContact() });
 if (clients.length) {
   await writePage('/customers/', {
