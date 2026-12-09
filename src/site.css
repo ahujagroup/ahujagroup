@@ -795,3 +795,18 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 .client-grid li a{color:var(--muted);text-decoration:none}
 :root[data-theme=dark] .client-grid img{filter:grayscale(1) invert(1) contrast(1.15);mix-blend-mode:screen}
 @media(max-width:51rem){.brand img{width:7rem;max-height:52px}.brand-index>a{min-height:72px;padding:.55rem}.brand-index{gap:0}.partner-mark img{max-height:34px;max-width:95px}}
+
+/* Spacious brand directory: optical logo sizing and short capability captions. */
+.brand-section{padding:clamp(1.8rem,4vw,3.5rem) 0}
+.brand-index{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:.5rem 0}
+.brand-index>a{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;min-height:154px;padding:1.25rem .9rem 1rem;gap:.65rem}
+.brand-index .partner-mark{width:100%;height:64px;min-height:64px}
+.brand-index .partner-mark img{width:auto;height:auto;max-width:min(100%,196px);max-height:60px;object-fit:contain}
+.brand-index [data-brand="tufit"] .partner-mark img{max-width:min(100%,210px);max-height:64px}
+.brand-index [data-brand="unipro"] .partner-mark img{max-width:min(100%,205px)}
+.brand-index .partner-fallback{font-size:clamp(1.3rem,2.2vw,1.8rem);line-height:1.15;font-weight:800;letter-spacing:-.045em}
+.partner-description{display:block;max-width:26ch;text-align:center;font-size:.84rem;line-height:1.45;font-weight:500;color:var(--muted);text-wrap:pretty}
+.solution-marks .partner-mark img{max-height:42px;max-width:150px}
+@media(max-width:67rem){.brand-index>a{min-height:150px;padding:1rem .65rem}}
+@media(max-width:51rem){.brand-index{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-index>a{min-height:145px;gap:.55rem;padding:1rem .55rem}.brand-index .partner-mark{height:58px;min-height:58px}.brand-index .partner-mark img{max-width:min(100%,170px);max-height:54px}.brand-index [data-brand="tufit"] .partner-mark img{max-width:min(100%,180px);max-height:58px}.partner-description{font-size:.78rem;max-width:23ch}.brand-index .partner-fallback{font-size:1.45rem}}
+@media(max-width:360px){.brand-index>a{padding-inline:.35rem}.partner-description{font-size:.75rem}}

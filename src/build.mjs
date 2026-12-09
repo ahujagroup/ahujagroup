@@ -183,21 +183,21 @@ function featureProject(p) {
   return `<article class="flagship"><figure>${photo(p.image,p.alt)}<figcaption>Representative system imagery · not a verified site photograph</figcaption></figure><div><p class="eyebrow">Featured project / ${escape(p.location)}</p><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}${button('Explore documented scope',homePath('projects',p))}</div></article>`;
 }
 const partnerBrands=[
- ['QuickAir','compressed-air-piping',''],
- ['Unipro','compressed-air-piping','https://ahujagroup.in/wp-content/uploads/2025/08/50f47e_d14a6803b0a342629c1948a71e90c6e6mv2-1024x178.png'],
- ['KPT','industrial-water-piping','https://ahujagroup.in/wp-content/uploads/2025/09/imgi_1_new-kpt-logo.png'],
- ['Anest Iwata','air-compressors','https://ahujagroup.in/wp-content/uploads/2025/09/aim-logo-1024x382.png'],
- ['FESTO','pneumatic-automation','https://ahujagroup.in/wp-content/uploads/2026/04/Festo_logo.webp'],
- ['StackEasy','material-handling',''],
- ['Dingli','aerial-work-platforms',''],
- ['TUFIT','https://www.tufit.com/','https://static.wixstatic.com/media/89ef35_da4d450446164e70966db5216479ff73~mv2.png']
+ ['TUFIT','https://www.tufit.com/','https://static.wixstatic.com/media/89ef35_da4d450446164e70966db5216479ff73~mv2.png','Hydraulic fittings, hose assemblies and fluid conveyance solutions.'],
+ ['FESTO','pneumatic-automation','https://ahujagroup.in/wp-content/uploads/2026/04/Festo_logo.webp','Pneumatic and electric industrial automation solutions.'],
+ ['QuickAir','compressed-air-piping','','Modular aluminium and stainless steel compressed air piping.'],
+ ['Anest Iwata','air-compressors','https://ahujagroup.in/wp-content/uploads/2025/09/aim-logo-1024x382.png','Industrial air compressors and vacuum pumps.'],
+ ['Unipro','compressed-air-piping','https://ahujagroup.in/wp-content/uploads/2025/08/50f47e_d14a6803b0a342629c1948a71e90c6e6mv2-1024x178.png','Aluminium composite piping for compressed air distribution.'],
+ ['KPT','industrial-water-piping','https://ahujagroup.in/wp-content/uploads/2025/09/imgi_1_new-kpt-logo.png','PPR piping systems for compressed air and industrial water.'],
+ ['StackEasy','material-handling','','Material handling, lifting and warehouse equipment.'],
+ ['Dingli','aerial-work-platforms','','Scissor lifts, boom lifts and aerial work platforms.']
 ];
 function partnerMark(entry) {
  const [name,slug,url]=entry;
  return `<span class="partner-mark">${url?`<img class="partner-image" src="${escape(url)}" alt="${escape(name)} logo" loading="eager" decoding="async" referrerpolicy="no-referrer"><span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
 }
 function brandIndex(){
- return `<div class="brand-index">${partnerBrands.map(entry=>`<a href="${entry[1].startsWith('https://')?entry[1]:'/solutions/'+entry[1]+'/'}" aria-label="${escape(entry[0])}">${partnerMark(entry)}</a>`).join('')}</div>`;
+ return `<div class="brand-index">${partnerBrands.map(entry=>`<a href="${entry[1].startsWith('https://')?entry[1]:'/solutions/'+entry[1]+'/'}" aria-label="${escape(entry[0]+' — '+entry[3])}" data-brand="${escape(entry[0].toLowerCase())}">${partnerMark(entry)}<span class="partner-description">${escape(entry[3])}</span></a>`).join('')}</div>`;
 }
 function solutionMarks(s){
  return `<div class="solution-marks">${partnerBrands.filter(entry=>entry[1]===s.slug||(s.slug==='compressed-air-piping'&&entry[0]==='KPT')).map(partnerMark).join('')}</div>`;
