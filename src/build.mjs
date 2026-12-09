@@ -72,7 +72,7 @@ function header(active) {
 <header class="site-header">
   <div class="wrap header-inner">
     ${brand()}
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation"><span>Menu</span><span class="menu-icon" aria-hidden="true"></span></button>
+    <div class="header-controls"><button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false"><span aria-hidden="true">☾</span><span class="theme-label">Dark</span></button><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation"><span>Menu</span><span class="menu-icon" aria-hidden="true"></span></button></div>
     <nav class="site-nav" id="main-navigation" aria-label="Main navigation">
       ${navigation.map(([title, href]) => href === '/solutions/' ? `<div class="nav-solutions"><a href="/solutions/"${active === href ? ' aria-current="page"' : ''}>Solutions</a><details><summary aria-label="Browse solutions">▾</summary><div class="nav-popover">${solutions.map(s=>`<a href="${homePath('solutions',s)}"><strong>${escape(s.title)}</strong><span>${escape(s.brand)} · ${escape(s.description)}</span></a>`).join('')}</div></details></div>` : `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${title}</a>`).join('\n')}
       ${button('Discuss a project', enquiry('project'))}
@@ -95,7 +95,7 @@ function footer() {
     </ul></nav></div>
     <div><h3>Solutions</h3><ul>${solutions.map(s=>`<li><a href="${homePath('solutions',s)}">${escape(s.title)}</a></li>`).join('')}</ul></div><div><h3>Contact</h3><ul><li><a href="${escape(telephone)}">${escape(phone)}</a></li><li><a href="mailto:${escape(email)}">${escape(email)}</a></li></ul></div>
   </div>
-  <div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} ${escape(company.legalName || name)}</span><a href="#top">Back to top</a></div>
+  <div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} ${escape(company.legalName || name)}</span><div class="footer-utilities"><button type="button" id="cookie-settings">Cookie preferences</button><a href="/privacy/">Privacy</a><a href="#top">Back to top</a></div></div>
 </footer>`;
 }
 
@@ -182,8 +182,28 @@ function clientSection(items, full = false) {
 function featureProject(p) {
   return `<article class="flagship"><figure>${photo(p.image,p.alt)}<figcaption>Representative system imagery · not a verified site photograph</figcaption></figure><div><p class="eyebrow">Featured project / ${escape(p.location)}</p><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}${button('Explore documented scope',homePath('projects',p))}</div></article>`;
 }
+const partnerBrands=[
+ ['QuickAir','compressed-air-piping',''],
+ ['Unipro','compressed-air-piping','https://ahujagroup.in/wp-content/uploads/2025/08/50f47e_d14a6803b0a342629c1948a71e90c6e6mv2-1024x178.png'],
+ ['KPT','industrial-water-piping','https://ahujagroup.in/wp-content/uploads/2025/09/imgi_1_new-kpt-logo.png'],
+ ['Anest Iwata','air-compressors','https://ahujagroup.in/wp-content/uploads/2025/09/aim-logo-1024x382.png'],
+ ['FESTO','pneumatic-automation','https://ahujagroup.in/wp-content/uploads/2026/04/Festo_logo.webp'],
+ ['StackEasy','material-handling',''],
+ ['Dingli','aerial-work-platforms',''],
+ ['TUFIT','https://www.tufit.com/','']
+];
+function partnerMark(entry) {
+ const [name,slug,url]=entry;
+ return `<span class="partner-mark">${url?`<img class="partner-image" src="${escape(url)}" alt="${escape(name)} logo" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
+}
+function brandIndex(){
+ return `<div class="brand-index">${partnerBrands.map(entry=>`<a href="${entry[1].startsWith('https://')?entry[1]:'/solutions/'+entry[1]+'/'}" aria-label="${escape(entry[0])}">${partnerMark(entry)}</a>`).join('')}</div>`;
+}
+function solutionMarks(s){
+ return `<div class="solution-marks">${partnerBrands.filter(entry=>entry[1]===s.slug||(s.slug==='compressed-air-piping'&&entry[0]==='KPT')).map(partnerMark).join('')}</div>`;
+}
 function capabilityIndex() {
-  return `<div class="capability-index">${solutions.map((s,i)=>`<a href="${homePath('solutions',s)}"><span class="index-number">${String(i+1).padStart(2,'0')}</span><div><h3>${escape(s.title)}</h3><span class="card-label">${escape(s.brand)}</span></div><p>${escape(s.description)}</p><span class="arrow-icon" aria-hidden="true"></span></a>`).join('')}</div>`;
+  return `<div class="capability-index glass-capabilities">${solutions.map(s=>`<a href="${homePath('solutions',s)}"><figure>${photo(s.image,s.alt)}</figure><div>${solutionMarks(s)}<h3>${escape(s.title)}</h3><p>${escape(s.description)}</p><span class="capability-link">Explore solution <span class="arrow-icon" aria-hidden="true"></span></span></div></a>`).join('')}</div>`;
 }
 function industryIndex() {
   return `<div class="industry-grid">${['Rail','Ports','Manufacturing','Pharmaceuticals'].map(s=>`<a href="/projects/?industry=${encodeURIComponent(s)}"><h3>${s}</h3><span>${projects.filter(p=>sector(p)===s).length} listed projects</span> <span class="arrow-icon" aria-hidden="true"></span></a>`).join('')}</div>`;
@@ -193,14 +213,13 @@ function processSection() {
   return `<section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Project delivery',title:'From requirement to operation.'})}<ol class="delivery-grid">${steps.map(([title,desc],i)=>`<li><span class="index-number">0${i+1}</span><h3>${title}</h3><p>${desc}</p></li>`).join('')}</ol>${button('Services & support','/services/','outline')}</div></section>`;
 }
 function buildHome() {
- const features=[['Hyper-React','01 / RESPONSIVE ENGINEERING','Pneumatic automation and motion control','Find actuation, valves, drives and controls for industrial motion.','pneumatic-automation','pink'],['Fluid Dynamics','02 / FLUID CONVEYANCE','Compressed air and industrial piping','Explore piping systems, materials and equipment for your site.','compressed-air-piping','green'],['Neural Core','03 / SYSTEM INTEGRATION','Engineering and lifecycle support','Connect project assessment, installation, commissioning and maintenance.','','purple']];
- return `<section class="tube-hero" id="experience" aria-labelledby="hero-title"><canvas id="tube-canvas" aria-hidden="true"></canvas><div class="tube-shade"></div><div class="wrap tube-layout"><div class="tube-content"><p class="eyebrow">Ahuja Group / Since ${company.founded}</p><h1 id="hero-title">Industrial systems.<br><span>Engineered to flow.</span></h1><p class="tube-intro">Compressed air, industrial piping and automation. From design to commissioning.</p><div class="hero-actions">${button('Discuss a project',enquiry('project'))}${button('Explore solutions','#capabilities','outline')}</div></div><div class="tube-controls"><p class="tube-instruction"><span class="tube-dot" aria-hidden="true"></span> Move your cursor or touch to interact. Click the canvas to change colours.</p><div class="tube-control-buttons"><button type="button" id="tube-colors" class="tube-control">Shuffle colours</button><button type="button" id="tube-motion" class="tube-control" aria-pressed="false">Pause motion</button></div></div><a class="tube-scroll" href="#capabilities">Explore below ↓</a></div></section>
- <section class="section neon-features" id="capabilities"><div class="wrap">${sectionHead({eyebrow:'Engineering in motion',title:'Three ways to move industry.',intro:'Discover the systems, equipment and engineering services behind industrial performance.'})}<div class="neon-grid">${features.map(([name,kicker,title,desc,slug,color])=>`<a class="neon-card neon-${color}" href="${slug?'/solutions/'+slug+'/':'/services/'}"><span class="neon-orb" aria-hidden="true"></span><p class="neon-kicker">${escape(kicker)}</p><h3>${escape(name)}</h3><h4>${escape(title)}</h4><p>${escape(desc)}</p><span class="neon-link">Explore capability ↗</span></a>`).join('')}</div></div></section>
- <section class="proof-strip neon-proof" aria-label="Ahuja Group at a glance"><div class="wrap"><p class="eyebrow">Engineering track record</p><div class="proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item"><strong>${projects.length}</strong><span>Published project profiles</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>States · piping project coverage</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management · certificate scope on request</span></div></div></div></section>
+ return `<section class="product-hero" id="experience" aria-labelledby="hero-title"><div class="wrap product-hero-grid"><div class="product-hero-copy"><p class="eyebrow">Ahuja Group · Since ${company.founded}</p><h1 id="hero-title">Engineering that keeps industry moving.</h1><p>Compressed air, fluid conveyance, automation, material handling and access equipment. From system selection to installation and support.</p><div class="hero-actions">${button('Discuss a project',enquiry('project'))}${button('Explore solutions','#capabilities','outline')}</div><p class="hero-subline">Industrial expertise · Jaipur, India</p></div><div class="product-visual"><figure class="product-main">${photo(images.heroAlternate,images.heroAlternateAlt,{priority:true})}<figcaption>Compressed air distribution · Representative system imagery</figcaption></figure><div class="product-insets"><a href="/solutions/pneumatic-automation/">${photo('pneumatic-automation.webp','Industrial pneumatic automation equipment')}<span>Automation</span></a><a href="/solutions/air-compressors/">${photo('air-compressors.webp','Industrial air compressor equipment')}<span>Compressed air</span></a></div></div></div></section>
+ <section class="brand-section" aria-label="Our brands"><div class="wrap"><p class="eyebrow">Our brands and technology partners</p>${brandIndex()}</div></section>
+ <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item"><strong>${projects.length}</strong><span>Published project profiles</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>States · piping project coverage</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management · certificate scope on request</span></div></div></section>
  <section class="section" id="featured-project"><div class="wrap">${featureProject(featuredProjects[0])}<div class="section-actions">${button('View all projects','/projects/','outline')}</div></div></section>
- <section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Capability index',title:'Find the right system.',intro:'Start with the application, not the equipment brand.'})}${capabilityIndex()}</div></section>
+ <section class="section section--tinted" id="capabilities"><div class="wrap">${sectionHead({eyebrow:'Industrial solutions',title:'Find the right system.',intro:'Explore equipment and systems by application, with brands and technical selection guides.'})}${capabilityIndex()}</div></section>
  <section class="section"><div class="wrap">${sectionHead({eyebrow:'Industry applications',title:'Find comparable work.'})}${industryIndex()}</div></section>
- ${processSection()}${clientSection(clients)}<section class="neon-cta"><div class="wrap"><p class="eyebrow">Your next industrial project</p><h2>Build what’s next.</h2><p>From a new installation to equipment support, connect with the right team.</p><div class="hero-actions">${button('Discuss a project',enquiry('project'))}${button('Request service',enquiry('service'),'outline')}</div></div></section>`;
+ ${processSection()}${clientSection(clients)}${contactBand()}`;
 }
 
 function storyIntroduction() {
@@ -275,7 +294,7 @@ function buildDetail(kind,item) {
  const related=isProject?projects.filter(p=>p.slug!==item.slug&&p.category===item.category):projects.filter(p=>systemFor(p)?.slug===item.slug);
  return `${pageHero({title:label(item),eyebrow:item.brand||item.category,intro:item.description,trail:[[listTitle,'/'+kind+'/'],[label(item)]]})}
  <div class="wrap section-links"><a href="#overview">Overview</a><a href="#${isProject?'evidence':'selection'}">${isProject?'Project evidence':'Selection guide'}</a><a href="#related">Related work</a><a href="/services/">Support</a></div>
- <section class="section detail-section" id="overview"><div class="wrap detail-grid"><figure class="detail-figure"><a class="detail-image inspect-image" href="${imagePath(item.image)}" data-caption="${escape(item.alt)}">${photo(item.image,item.alt,{priority:true})}</a><figcaption>${isProject?'Representative imagery; not verified as a photograph of this site.':'Equipment or system imagery.'} Select image to inspect.</figcaption></figure><div class="detail-copy"><h2>${isProject?'Requirement and system':'Solution overview'}</h2>${paragraphs(item.description)}${isProject?projectFacts(item):detailItems(item)}<div class="section-actions">${button(isProject?'Discuss a similar project':'Ask about this system',enquiry(isProject?'project':'equipment',item.title))}</div></div></div></section>
+ <section class="section detail-section" id="overview"><div class="wrap detail-grid"><figure class="detail-figure"><a class="detail-image inspect-image" href="${imagePath(item.image)}" data-caption="${escape(item.alt)}">${photo(item.image,item.alt,{priority:true})}</a><figcaption>${isProject?'Representative imagery; not verified as a photograph of this site.':'Equipment or system imagery.'} Select image to inspect.</figcaption></figure><div class="detail-copy"><h2>${isProject?'Requirement and system':'Solution overview'}</h2>${paragraphs(item.description)}${isProject?projectFacts(item):solutionMarks(item)+detailItems(item)}<div class="section-actions">${button(isProject?'Discuss a similar project':'Ask about this system',enquiry(isProject?'project':'equipment',item.title))}</div></div></div></section>
  ${isProject?`<section class="section section--tinted" id="evidence"><div class="wrap">${sectionHead({eyebrow:'Documented scope',title:'Project decisions and evidence.'})}<dl class="decision-list"><div><dt>Client application</dt><dd>${escape(item.industry)}</dd></div><div><dt>Installed system listed</dt><dd>${escape(item.material)} · ${escape(item.category)}</dd></div><div><dt>Site constraints and delivery responsibilities</dt><dd>Detailed engineering scope is available for discussion; not specified in the published project listing.</dd></div><div><dt>Measured results</dt><dd>No verified performance figures are published for this case.</dd></div></dl><p class="source-note"><a href="${escape(item.source)}">Original project portfolio</a> · <a href="/summaries/${item.slug}.html" download>Download project summary (HTML)</a></p>${system?button('Explore the related system',homePath('solutions',system),'outline'):''}</div></section>`:selectionTable(item)}
  <section class="section" id="related"><div class="wrap">${sectionHead({title:isProject?'Comparable projects.':'Related project evidence.',action:button('View project portfolio','/projects/','outline')})}${related.length?cardGrid(related,'projects'):'<p>Ask our team for application references relevant to your requirement.</p>'}</div></section>${contactBand()}`;
 }
@@ -349,10 +368,11 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   ${thumbnail ? `<meta property="og:image" content="${origin}${escape(thumbnail)}">` : ''}
   <link rel="icon" href="${escape(imagePath(images.favicon))}" type="image/png" sizes="32x32">
   <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/assets/theme-init.js"></script>
   <link rel="stylesheet" href="/assets/site.css">
   <script type="application/ld+json">${JSON.stringify(metadata).replace(/</g, '\\u003c')}</script>
   <script defer src="/assets/site.js"></script>
-  ${page === 'home' ? '<script defer src="/assets/tubes.js"></script>' : ''}
+
   <noscript><style>.nav-toggle{display:none!important}@media(max-width:860px){.site-nav{display:flex!important;position:static!important;flex-wrap:wrap}.header-inner{flex-wrap:wrap}}</style></noscript>
 </head>
 <body id="top" data-page="${escape(page)}">
@@ -360,6 +380,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   ${header(active)}
   <main id="main-content" tabindex="-1">${body}</main>
   ${footer()}
+<aside id="cookie-banner" class="cookie-banner" hidden aria-label="Cookie preferences"><div><h2>Cookie preferences</h2><p>We use essential browser storage to remember your preferences. Optional cookies are off unless you accept them. No advertising or analytics cookies are currently installed. <a href="/privacy/">Learn more</a>.</p></div><div class="cookie-actions"><button type="button" class="button button--outline" data-cookie="essential">Reject optional</button><button type="button" class="button button--solid" data-cookie="all">Accept all</button></div></aside>
 <dialog id="image-dialog" aria-label="Expanded engineering image"><button type="button" class="button" id="close-image">Close image</button><figure><img alt=""><figcaption></figcaption></figure></dialog>
 </body>
 </html>
@@ -379,8 +400,9 @@ await mkdir('dist/assets', { recursive: true });
 await cp('src/assets', 'dist/assets', { recursive: true });
 await cp('src/site.css', 'dist/assets/site.css');
 await cp('src/site.js', 'dist/assets/site.js');
-await cp('src/tubes.js', 'dist/assets/tubes.js');
+await cp('src/theme-init.js', 'dist/assets/theme-init.js');
 await writePage('/', { title: name, body: buildHome(), page: 'home' });
+await writePage('/privacy/', {title:'Privacy & cookie preferences',active:'',body:pageHero({title:'Privacy & cookie preferences',eyebrow:'Website preferences',trail:[['Privacy']]})+`<section class="section"><div class="wrap privacy-copy"><h2>Essential browser storage</h2><p>We store your cookie choice and light or dark display preference in your browser. No analytics or advertising cookies are currently installed. You can change your choice at any time using Cookie preferences in the footer.</p><h2>Enquiries</h2><p>Information submitted through the enquiry form is intended to be used to respond to your request. Please do not include confidential drawings or sensitive information. For questions, contact <a href="mailto:${escape(email)}">${escape(email)}</a>.</p><h2>External resources</h2><p>Some partner logos are loaded from the original Ahuja Group website. External links and services have their own privacy practices.</p></div></section>`});
 await writePage('/company/', { title: 'Our company', active: '/company/', body: buildCompany() });
 await writePage('/solutions/', { title: 'Industrial solutions', active: '/solutions/', body: buildDirectory('solutions') });
 await writePage('/projects/', { title: 'Project portfolio', active: '/projects/', body: buildDirectory('projects') });
