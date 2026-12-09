@@ -24,7 +24,8 @@ try{
  await page.locator('#solutions-menu').waitFor({state:'visible',timeout:3000});await page.locator('#solutions-menu a').first().hover();assert.equal(await page.locator('#solutions-menu').isVisible(),true);await page.keyboard.press('Escape');await page.locator('#solutions-menu').waitFor({state:'hidden',timeout:3000});console.log('Browser: desktop menu opens on pointer entry, remains open for selection and closes with Escape.');
  await page.mouse.move(550,360);await page.waitForFunction(()=>{const g=document.querySelector('#cursor-glow');return g.classList.contains('cursor-active')&&getComputedStyle(g).display!=='none'&&Number(getComputedStyle(g).opacity)>0.7},null,{timeout:3000});assert.equal(await page.locator('#cursor-glow').evaluate(e=>getComputedStyle(e).pointerEvents),'none');console.log('Browser: cursor effect visible and non-intercepting.');
  assert.deepEqual(errors,[]);console.log('Browser: no uncaught JavaScript errors on the homepage.');
- await page.close();
+ await browser.close();
+ browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  await mobile.goto(url,{waitUntil:'load'});await mobile.evaluate(()=>localStorage.setItem('ahuja-cookie-consent-v1','essential'));await mobile.reload({waitUntil:'load'});await mobile.locator('.nav-toggle').click();await mobile.locator('.solutions-toggle').click();await mobile.locator('#solutions-menu').waitFor({state:'visible',timeout:3000});assert.equal(await mobile.locator('#cursor-glow').evaluate(e=>getComputedStyle(e).display),'none');console.log('Browser: mobile menu works and reduced-motion cursor effect is disabled.');await mobile.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
