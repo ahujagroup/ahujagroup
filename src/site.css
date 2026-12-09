@@ -1051,3 +1051,6 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 @media(max-width:600px){.brand-index{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-index>a:last-child:nth-child(odd){grid-column:1/-1;max-width:50%;justify-self:center;width:100%}.hangcha-grid{grid-template-columns:1fr}.vertical-grid>a{flex-basis:calc(50% - .55rem)}.hangcha-card-copy .button{white-space:normal}.hangcha-specs>div{grid-template-columns:1fr 1fr}}
 
 .class-one-grid{margin-bottom:2rem}.class-one-card .hangcha-card-copy{gap:.8rem}.class-one-features{max-width:100ch;line-height:1.65}.class-one-card h3 a{color:inherit}.class-one-grid .button{white-space:normal}.class-one-grid .hangcha-photo{aspect-ratio:5/4}.table-scroll{max-width:100%;overflow-x:auto}.table-scroll th,.table-scroll td{min-width:110px;overflow-wrap:anywhere}.class-one-card .hangcha-card-copy .button{align-self:flex-start}
+
+/* Preserve the resolution of the original XF overview photographs. */
+.hangcha-photo img[src*='class-one/xf-'],.hangcha-hero-photo img[src*='class-one/xf-']{width:auto;height:auto;max-width:100%;object-fit:contain}
