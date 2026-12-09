@@ -1,3 +1,4 @@
+import { importCustomerLogos } from './customer-logos.mjs';
 import { stackerSVG } from './stacker.mjs';
 import { access, cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -173,11 +174,17 @@ function clientGrid(items) {
   }).join('')}</ul>`;
 }
 
-function customerDirectory(){
- const count=Object.values(customerGroups).flat().length;
- const known=new Map(clients.map(c=>[c.name.toLowerCase(),c]));
- return `<section class="section customer-directory" id="customer-directory"><div class="wrap">${sectionHead({eyebrow:'Customer directory',title:'Trusted across industries.',intro:count+' named customers in 11 industry groups, as listed on the original Ahuja Group customer page.'})}<div class="customer-tools"><label>Find a customer <input type="search" id="customer-search" placeholder="Search name or industry"></label><p id="customer-count" role="status">${count} customers</p></div><div class="customer-groups">${Object.entries(customerGroups).map(([industry,names])=>`<section class="customer-group" data-customer-group><h3>${escape(industry)} <span>${names.length}</span></h3><ul>${names.map(n=>{const c=known.get(n.toLowerCase());return `<li data-customer-name="${escape((n+' '+industry).toLowerCase())}">${c?photo(c.logo,n):''}<span>${escape(n)}</span></li>`}).join('')}</ul></section>`).join('')}</div><p class="source-note">Source: <a href="https://ahujagroup.in/our-customers/">Original customer directory</a>. Logos are shown where existing artwork is available.</p></div></section>`;
+const customerArtwork = new Map();
+function customerLogo(name,industry){
+ const local=clients.find(c=>c.name.toLowerCase()===name.toLowerCase());
+ const imported=customerArtwork.get(name);
+ const src=imported || (local?imagePath(local.logo):'');
+ return `<li data-customer-name="${escape((name+' '+industry).toLowerCase())}"><div class="customer-logo-slot">${src?`<img class="customer-logo-image" src="${escape(src)}" alt="${escape(name)}" loading="lazy" decoding="async"><span class="customer-logo-fallback" aria-hidden="true">${escape(name)}</span>`:`<span class="customer-logo-fallback">${escape(name)}</span>`}</div></li>`;
 }
+function customerDirectory(full=false){
+ return `<section class="section customer-directory" id="customer-directory"><div class="wrap">${sectionHead({eyebrow:'Our customers',title:full?'Trusted by industry leaders across India and beyond.':'Our customers.',intro:'Discover the companies that trust Ahuja Group across diverse industries, reflecting our commitment to reliable industrial solutions and long-term partnerships.',action:full?'':button('Know more','/customers/','outline')})}${full?'<div class="customer-tools"><label>Find a customer<input type="search" id="customer-search" placeholder="Search name or industry"></label><p id="customer-status" role="status"></p></div>':''}<div class="customer-groups customer-logo-groups">${Object.entries(customerGroups).map(([industry,names])=>`<section class="customer-group" data-customer-group><h3>${escape(industry==='Infrastructure'?'Infra':industry==='Pharmaceuticals'?'Pharma':industry)}</h3><ul>${names.map(n=>customerLogo(n,industry)).join('')}</ul></section>`).join('')}</div>${full?`<p class="source-note"><a href="https://ahujagroup.in/our-customers/">View original customer showcase and testimonials</a></p>`:''}</div></section>`;
+}
+
 function companyResources(){
  const leadership=[['V.K. Ahuja','Founder'],['Lalit Ahuja','Managing Director'],['Komal Ahuja','Business Unit Head'],['Pranav Ahuja','Business Unit Head']];
  const links=[['Our story','https://ahujagroup.in/our-story/','Read the founding story, milestones, mission and values.'],['Our facilities','https://ahujagroup.in/our-facilities/','Explore our Jaipur offices, warehousing and service infrastructure.'],['Awards & dealership certificates','https://ahujagroup.in/awards-and-dealership-certificate/','View original recognition and partner documentation.'],['Exhibitions & events','https://ahujagroup.in/exhibitions/','Explore the group’s industry exhibitions and trade events.'],['Industry memberships','https://ahujagroup.in/our-organizations/','Discover professional and industry associations.'],['Customer testimonials','https://ahujagroup.in/our-customers/','Visit the original customer feedback section.']];
@@ -237,11 +244,11 @@ function stackerShowcase(){
 function buildHome() {
  return `${stackerShowcase()}
  <section class="brand-section" aria-label="Our brands"><div class="wrap"><p class="eyebrow">Our brands and technology partners</p>${brandIndex()}</div></section>
- <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>4,000+</strong><span>Customers · company-reported</span></div><div class="proof-item"><strong>120+</strong><span>Piping projects · company-reported</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>States · piping project coverage</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management · certificate scope on request</span></div></div></section>
+ <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item"><strong>120+</strong><span>Piping projects · company-reported</span></div><div class="proof-item"><strong>${company.metrics.projectStates}</strong><span>States · piping project coverage</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management · certificate scope on request</span></div></div></section>
  <section class="section" id="featured-project"><div class="wrap">${featureProject(featuredProjects[0])}<div class="section-actions">${button('View all projects','/projects/','outline')}</div></div></section>
  <section class="section section--tinted" id="capabilities"><div class="wrap">${sectionHead({eyebrow:'Industrial solutions',title:'Find the right system.',intro:'Explore equipment and systems by application, with brands and technical selection guides.'})}${capabilityIndex()}</div></section>
  <section class="section"><div class="wrap">${sectionHead({eyebrow:'Industry applications',title:'Find comparable work.'})}${industryIndex()}</div></section>
- ${processSection()}${trustSection()}${clientSection(clients)}${contactBand()}`;
+ ${processSection()}${trustSection()}${customerDirectory()}${contactBand()}`;
 }
 
 function storyIntroduction() {
@@ -263,7 +270,7 @@ ${pageHero({ title: 'Industry has been our work since 1970.', eyebrow: 'Company'
 <section class="section section--tinted"><div class="wrap">${sectionHead({title:'Milestones and quality.',eyebrow:'Since 1970'})}<ol class="delivery-grid"><li><strong>1970</strong><p>Jaipur workshop founded</p></li><li><strong>1973</strong><p>TUFIT manufacturing begins</p></li><li><strong>2000–2002</strong><p>FESTO and StackEasy added</p></li><li><strong>2014</strong><p>Business units consolidated</p></li></ol><p>${escape(company.certification)} · Request certificate scope, issuer and validity, or vendor onboarding information.</p>${button('Request procurement documents',enquiry('equipment','Procurement documents'),'outline')}</div></section>
  ${infoSection('Industry associations.', organizations)}
 ${infoSection('Our facilities.', facilities, 'Jaipur, India')}
-${companyResources()}${clientSection(clients)}
+${companyResources()}${customerDirectory()}
 ${contactBand()}`;
 }
 
@@ -426,6 +433,7 @@ await cp('src/site.js', 'dist/assets/site.js');
 await cp('src/stacker.mjs', 'dist/assets/stacker.mjs');
 await cp('src/stacker-motion.mjs', 'dist/assets/stacker-motion.mjs');
 await cp('src/theme-init.js', 'dist/assets/theme-init.js');
+for(const [name,path] of await importCustomerLogos(customerGroups)) customerArtwork.set(name,path);
 await writePage('/', { title: name, body: buildHome(), page: 'home' });
 await writePage('/privacy/', {title:'Privacy & cookie preferences',active:'',body:pageHero({title:'Privacy & cookie preferences',eyebrow:'Website preferences',trail:[['Privacy']]})+`<section class="section"><div class="wrap privacy-copy"><h2>Essential browser storage</h2><p>We store your cookie choice and light or dark display preference in your browser. No analytics or advertising cookies are currently installed. You can change your choice at any time using Cookie preferences in the footer.</p><h2>Enquiries</h2><p>Information submitted through the enquiry form is intended to be used to respond to your request. Please do not include confidential drawings or sensitive information. For questions, contact <a href="mailto:${escape(email)}">${escape(email)}</a>.</p><h2>External resources</h2><p>Some partner logos are loaded from the original Ahuja Group website. External links and services have their own privacy practices.</p></div></section>`});
 await writePage('/company/', { title: 'Our company', active: '/company/', body: buildCompany() });
@@ -437,7 +445,7 @@ await writePage('/contact/', { title: 'Contact', active: '/contact/', body: buil
 if (clients.length) {
   await writePage('/customers/', {
     title: 'Our customers', active: '/customers/',
-    body: pageHero({ title: 'Our customers.', eyebrow: 'Ahuja Group', intro:'Explore customer relationships across automotive, pharmaceuticals, food, textiles and other industries.', trail: [['Company', '/company/'], ['Our customers']] }) + clientSection(clients, true) + customerDirectory() + contactBand(),
+    body: pageHero({ title: 'Our customers.', eyebrow: 'Ahuja Group', intro:'Explore customer relationships across automotive, pharmaceuticals, food, textiles and other industries.', trail: [['Company', '/company/'], ['Our customers']] }) + customerDirectory(true) + contactBand(),
   });
 }
 for (const [kind, entries] of [['solutions', solutions], ['projects', projects]]) {
