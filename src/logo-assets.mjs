@@ -9,7 +9,9 @@ export async function transparentLogo(src,key){
  try{
  if(!src)return null;
  const input=src.startsWith('/assets/')?await readFile('dist'+src):await remote(src);
- const {data,info}=await sharp(input,{limitInputPixels:16_000_000}).resize({width:720,height:420,fit:'inside',withoutEnlargement:true}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ const preserveBrand=key==='partner-tufit';
+ const pipeline=sharp(input,{limitInputPixels:16_000_000});
+ const {data,info}=await (preserveBrand?pipeline:pipeline.resize({width:720,height:420,fit:'inside',withoutEnlargement:true})).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  const {width:w,height:h}=info;const n=w*h;const original=Buffer.from(data);const corners=[0,w-1,(h-1)*w,n-1];const alreadyTransparent=corners.filter(i=>data[i*4+3]<30).length>=2;const seen=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
  // Remove only connected pale neutral exterior, preserving enclosed white brand details.
  const eligible=i=>{let p=i*4;const min=Math.min(data[p],data[p+1],data[p+2]),max=Math.max(data[p],data[p+1],data[p+2]);return data[p+3]<10||(!alreadyTransparent&&min>=235&&max-min<=18)};
@@ -22,7 +24,9 @@ export async function transparentLogo(src,key){
  const bounds={left:x0,top:y0,width:x1-x0+1,height:y1-y0+1};
  await mkdir(dir,{recursive:true});
  const light='/assets/logos/'+key+'.webp',dark='/assets/logos/'+key+'-dark.webp';
- await sharp(data,{raw:{width:w,height:h,channels:4}}).extract(bounds).webp({lossless:true}).toFile('dist'+light);
+ await sharp(data,{raw:{width:w,height:h,channels:4}}).extract(bounds).resize({width:1100,height:650,fit:'inside',withoutEnlargement:true}).webp({lossless:true}).toFile('dist'+light);
+ // TUFIT's white shield provides its own contrast; retain the original navy and red on both themes.
+ if(preserveBrand){await sharp(data,{raw:{width:w,height:h,channels:4}}).extract(bounds).resize({width:1100,height:650,fit:'inside',withoutEnlargement:true}).webp({lossless:true}).toFile('dist'+dark);return {light,dark};}
  const adjusted=Buffer.from(data);
  for(let i=0;i<n;i++){let p=i*4;if(adjusted[p+3]===0)continue;const lum=.2126*adjusted[p]+.7152*adjusted[p+1]+.0722*adjusted[p+2];if(lum<145){const lift=(145-lum)/145*.72;for(let k=0;k<3;k++)adjusted[p+k]=Math.round(adjusted[p+k]+(255-adjusted[p+k])*lift)}}
  await sharp(adjusted,{raw:{width:w,height:h,channels:4}}).extract(bounds).webp({lossless:true}).toFile('dist'+dark);

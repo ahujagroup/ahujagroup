@@ -497,6 +497,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   ${productMetadata?`<script type="application/ld+json">${JSON.stringify(productMetadata).replace(/</g,'\\u003c')}</script>`:''}
   <script defer src="/assets/site.js"></script>
   <script type="module" src="/assets/scroll-effects.mjs"></script>
+  <script type="module" src="/assets/cursor-effects.mjs"></script>
   ${page === 'home' ? '<script type="module" src="/assets/stacker-motion.mjs"></script>' : ''}
 
   <noscript><style>.nav-toggle{display:none!important}@media(max-width:860px){.site-nav{display:flex!important;position:static!important;flex-wrap:wrap}.header-inner{flex-wrap:wrap}}</style></noscript>
@@ -505,6 +506,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <a class="skip-link" href="#main-content">Skip to content</a>
   ${header(active)}
   <main id="main-content" tabindex="-1">${body}</main>
+  <div id="cursor-glow" aria-hidden="true"></div>
   ${footer()}
 <aside id="cookie-banner" class="cookie-banner" hidden aria-label="Cookie preferences"><div><h2>Cookie preferences</h2><p>We use essential browser storage to remember your preferences. Optional cookies are off unless you accept them. No advertising or analytics cookies are currently installed. <a href="/privacy/">Learn more</a>.</p></div><div class="cookie-actions"><button type="button" class="button button--outline" data-cookie="essential">Reject optional</button><button type="button" class="button button--solid" data-cookie="all">Accept all</button></div></aside>
 <dialog id="image-dialog" aria-label="Expanded engineering image"><button type="button" class="button" id="close-image">Close image</button><figure><img alt=""><figcaption></figcaption></figure></dialog>
@@ -528,6 +530,7 @@ await cp('src/assets', 'dist/assets', { recursive: true });
 await cp('src/site.css', 'dist/assets/site.css');
 await cp('src/site.js', 'dist/assets/site.js');
 await cp('src/scroll-effects.mjs', 'dist/assets/scroll-effects.mjs');
+await cp('src/cursor-effects.mjs', 'dist/assets/cursor-effects.mjs');
 await cp('src/stacker.mjs', 'dist/assets/stacker.mjs');
 await cp('src/stacker-motion.mjs', 'dist/assets/stacker-motion.mjs');
 await cp('src/theme-init.js', 'dist/assets/theme-init.js');
