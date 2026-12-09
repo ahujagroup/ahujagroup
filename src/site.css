@@ -967,3 +967,16 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 .count-metric [data-count-to]{font:inherit;letter-spacing:inherit;color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
 .highlight-item .count-metric [data-count-to],.proof-item .count-metric [data-count-to]{display:inline}
 @media(prefers-reduced-motion:reduce){.scroll-reveal-enter{animation:none!important;opacity:1!important;translate:none!important}}
+
+/* Preserve counter width and keep the fallback tied to the active theme. */
+.highlight-item .count-metric,.proof-item .count-metric{display:inline-grid;position:relative;grid-template-columns:auto;justify-items:center;max-width:100%}
+.count-metric .metric-width,.count-metric [data-count-to]{grid-area:1/1;font:inherit;color:inherit;letter-spacing:inherit;white-space:nowrap;max-width:none}
+.count-metric .metric-width{visibility:hidden;pointer-events:none}
+.count-metric [data-count-to]{align-self:center}
+.partner-mark.logo-ready .partner-fallback{display:none!important}
+.partner-mark.logo-failed .partner-image,.customer-logo-slot.logo-failed .customer-logo-image{display:none!important}
+.partner-mark.logo-failed .partner-fallback{display:block!important}
+.customer-logo-slot.logo-failed .customer-name-text:not([hidden]){display:block!important;color:var(--ink)}
+.enquiry-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}
+.enquiry-actions button{max-width:100%}
+@media(max-width:480px){.enquiry-actions button{width:100%}}

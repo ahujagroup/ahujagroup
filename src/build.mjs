@@ -39,7 +39,7 @@ const tel = (number) => `tel:${number.replace(/[^\d+]/g, '')}`;
 const telephone = tel(phone);
 const inquiry = `mailto:${email}?subject=${encodeURIComponent('Project enquiry | Ahuja Group')}`;
 const enquiry = (type = 'project', context = '') => '/contact/?' + new URLSearchParams({ type, ...(context ? { context } : {}) }) + '#enquire';
-const sector = p => p.industry.includes('Railway') ? 'Rail' : p.industry.includes('port') ? 'Ports' : p.industry.includes('Pharmaceutical') ? 'Pharmaceuticals' : 'Manufacturing';
+const sector = p => /railway|\brail\b/i.test(p.industry) ? 'Rail' : /\bports?\b/i.test(p.industry) ? 'Ports' : /pharma/i.test(p.industry) ? 'Pharmaceuticals' : 'Manufacturing';
 const systemFor = p => solutions.find(s => s.slug === (p.category === 'Compressed Air' ? 'compressed-air-piping' : 'industrial-water-piping'));
 const featuredProjects = ['kalyan-diesel-loco-shed', 'mankind-pharma', 'safari-manufacturing']
   .map((id) => projects.find((item) => item.slug === id)).filter(Boolean);
@@ -256,7 +256,7 @@ function highlightIcon(type){
  const shapes={legacy:'<circle cx="12" cy="12" r="7"/><path d="m9 12 2 2 4-5M12 2v3M12 19v3M2 12h3M19 12h3"/>',customers:'<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M4 11a3 3 0 1 1 2-5M20 11a3 3 0 1 0-2-5M1 19v-2a5 5 0 0 1 4-5M23 19v-2a5 5 0 0 0-4-5"/>',engineers:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M5 7h14M5 17h14"/>',inventory:'<path d="M3 13h5v8H3zM10 8h5v13h-5zM17 3h5v18h-5zM3 9l6-6m-4 0h4v4"/>'};
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shapes[type]+'</svg>';
 }
-function countMetric(value){const text=String(value);const m=text.match(/^(\d+)(\+?)$/);return m?`<strong class="count-metric"><span class="visually-hidden">${escape(text)}</span><span data-count-to="${m[1]}" data-count-suffix="${m[2]}" aria-hidden="true">${escape(text)}</span></strong>`:`<strong>${escape(text)}</strong>`;}
+function countMetric(value){const text=String(value);const m=text.match(/^(\d+)(\+?)$/);return m?`<strong class="count-metric"><span class="visually-hidden">${escape(text)}</span><span class="metric-width" aria-hidden="true">${escape(text)}</span><span data-count-to="${m[1]}" data-count-suffix="${m[2]}" aria-hidden="true">${escape(text)}</span></strong>`:`<strong>${escape(text)}</strong>`;}
 function companyHighlightsSection(){
  return `<section class="company-highlights section" aria-label="Ahuja Group in numbers"><div class="wrap"><div class="highlight-grid">${companyHighlights.map(([num,title,desc,type])=>`<article class="highlight-item">${highlightIcon(type)}${countMetric(num)}<h3>${escape(title)}</h3><p>${escape(desc)}</p></article>`).join('')}</div><div class="highlight-action">${button('Know More','/company/')}</div></div></section>`;
 }
@@ -390,7 +390,7 @@ function enquiryForm() {
  <div class="visually-hidden" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
  <p>We use these details to respond to your request. Do not include confidential drawings or sensitive personal information. If the online service is unavailable, contact the team directly below.</p>
  <label class="consent"><input type="checkbox" name="consent" value="yes" required> I agree to be contacted regarding this enquiry.</label>
- <button class="button button--solid" type="submit">Submit enquiry</button><p id="form-status" role="status" aria-live="polite"></p><noscript><p>JavaScript is required for this enquiry form. Alternatively, call or email the team below.</p></noscript></form>`;
+ <div class="enquiry-actions"><button class="button button--solid" type="submit">Submit enquiry</button><button class="button button--outline" type="button" id="email-enquiry" data-recipient="${escape(email)}">Prepare email enquiry</button></div><p id="form-status" role="status" aria-live="polite"></p><noscript><p>JavaScript is required for this enquiry form. Alternatively, call or email the team below.</p></noscript></form>`;
 }
 function buildServices() {
  return `${pageHero({title:'Services & support.',eyebrow:'Equipment lifecycle',intro:'Installation, commissioning, preventive maintenance and breakdown support.',trail:[['Services & Support']],action:button('Request service',enquiry('service'))})}
@@ -540,7 +540,7 @@ for(const entry of partnerBrands){const src=entry[2]||await quickAirLogo();if(sr
 for(let i=0;i<logoJobs.length;i+=6)await Promise.all(logoJobs.slice(i,i+6).map(async([src,key])=>{const variants=await transparentLogo(src,key);if(variants)logoVariants.set(src,variants)}));
 console.log('Transparent theme-aware logos generated:',logoVariants.size,'of',logoJobs.length,'; partner logos:',partnerBrands.filter(e=>logoVariants.has(partnerArtwork.get(e[0])||e[2])).length,'of',partnerBrands.length);
 await writePage('/', { title: name, body: buildHome(), page: 'home' });
-await writePage('/privacy/', {title:'Privacy & cookie preferences',description:'Learn how Ahuja Group handles website preferences, enquiries and external resources.',active:'',body:pageHero({title:'Privacy & cookie preferences',eyebrow:'Website preferences',trail:[['Privacy']]})+`<section class="section"><div class="wrap privacy-copy"><h2>Essential browser storage</h2><p>We store your cookie choice and light or dark display preference in your browser. No analytics or advertising cookies are currently installed. You can change your choice at any time using Cookie preferences in the footer.</p><h2>Enquiries</h2><p>Information submitted through the enquiry form is intended to be used to respond to your request. Please do not include confidential drawings or sensitive information. For questions, contact <a href="mailto:${escape(email)}">${escape(email)}</a>.</p><h2>External resources</h2><p>Some partner logos are loaded from the original Ahuja Group website. External links and services have their own privacy practices.</p></div></section>`});
+await writePage('/privacy/', {title:'Privacy & cookie preferences',description:'Learn how Ahuja Group handles website preferences, enquiries and external resources.',active:'',body:pageHero({title:'Privacy & cookie preferences',eyebrow:'Website preferences',trail:[['Privacy']]})+`<section class="section"><div class="wrap privacy-copy"><h2>Essential browser storage</h2><p>We store your cookie choice and light or dark display preference in your browser. No analytics or advertising cookies are currently installed. You can change your choice at any time using Cookie preferences in the footer.</p><h2>Enquiries</h2><p>Information submitted through the enquiry form is intended to be used to respond to your request. Please do not include confidential drawings or sensitive information. For questions, contact <a href="mailto:${escape(email)}">${escape(email)}</a>.</p><h2>External resources</h2><p>Partner artwork is reproduced from the relevant brand and company resources; the website uses locally generated logo assets where available. External links and services have their own privacy practices.</p></div></section>`});
 await writePage('/company/', { title: 'Our company', description: 'Learn about Ahuja Group, its industrial engineering history since 1970 and manufacturing and service operations in Jaipur.', active: '/company/', body: buildCompany() });
 await writePage('/solutions/', { title: 'Industrial solutions', description: 'Explore compressed air and industrial water piping, air compressors, FESTO automation, StackEasy material handling and aerial work platforms.', active: '/solutions/', body: buildDirectory('solutions') });
 await writePage('/projects/', { title: 'Project portfolio', description: 'Explore Ahuja Group industrial piping project profiles across manufacturing, railways, ports and process industries in India.', active: '/projects/', body: buildDirectory('projects') });
@@ -611,7 +611,9 @@ await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<ur
 
 // Fail builds if indexable pages lose core search metadata or sitemap links.
 const indexedTitles=new Set(), indexedDescriptions=new Set();
-const outputPaths=new Set(routes);let checkedLinks=0,checkedImages=0;const linkIssues=new Set();
+const outputPaths=new Set(routes);let checkedLinks=0,checkedImages=0,checkedAnchors=0;const linkIssues=new Set();
+const pageIds=new Map();for(const path of routes){const html=await readFile(join('dist',path.slice(1),'index.html'),'utf8');const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);if(new Set(ids).size!==ids.length)throw new Error("Duplicate HTML ID: "+path);pageIds.set(path,new Set(ids));}
+for(const path of routes){const html=await readFile(join('dist',path.slice(1),'index.html'),'utf8');for(const m of html.matchAll(/<a\b[^>]*\shref="([^"]*#[^"]+)"/g)){const href=m[1].replace(/&amp;/g,"&");let u;try{u=new URL(href,origin+path)}catch{continue}if(u.origin!==origin||!pageIds.has(u.pathname))continue;checkedAnchors++;let id;try{id=decodeURIComponent(u.hash.slice(1))}catch{id=u.hash.slice(1)}if(!pageIds.get(u.pathname).has(id))linkIssues.add(path+" -> "+href);}}
 for(const [path] of seoPages){
  const html=await readFile(join('dist',path.slice(1),'index.html'),'utf8');
  const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
@@ -629,6 +631,7 @@ for(const [path] of seoPages){
 const xml=await readFile('dist/sitemap.xml','utf8');
 for(const [path] of seoPages)if(!xml.includes('<loc>'+escape(origin+path)+'</loc>'))throw new Error('Missing sitemap URL: '+path);
 if(linkIssues.size)throw new Error('Broken local links: '+[...linkIssues].join('; '));
+console.log('Anchor checks: '+checkedAnchors+' section links across '+routes.length+' pages.');
 console.log('Page checks: '+checkedLinks+' local references and '+checkedImages+' image alt attributes across '+seoPages.size+' pages.');
 console.log('SEO validation passed: '+seoPages.size+' canonical pages; '+indexedTitles.size+' unique titles; '+indexedDescriptions.size+' distinct descriptions; valid JSON-LD.');
 for (const asset of assets) await access(join('dist/assets', asset));
