@@ -16,6 +16,7 @@ import { stackerSVG } from './stacker.mjs';
 import { access, cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
+import sharp from 'sharp';
 const assetVersion=createHash('sha256').update(await readFile('src/site.css')).update(await readFile('src/site.js')).update(await readFile('src/cursor-effects.mjs')).update(await readFile('src/assets/cursor-fitting.webp')).update(await readFile('src/logo-assets.mjs')).update(await readFile('src/scroll-effects.mjs')).digest('hex').slice(0,12);
 import {
   company, solutions, projects, facilities, organizations, clients, images, services, contacts, customerGroups,
@@ -568,7 +569,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <meta property="og:description" content="${escape(description || launchDescription)}">
   <meta property="og:url" content="${canonical}">
   ${thumbnail ? `<meta property="og:image" content="${origin}${escape(thumbnail)}">` : ''}
-  <link rel="icon" href="${escape(imagePath(images.favicon))}" type="image/png" sizes="32x32">
+  <link rel="icon" href="${escape(imagePath(images.favicon))}" type="image/png" sizes="96x96">
   <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/theme-init.js?v=${assetVersion}"></script>
   <link rel="stylesheet" href="/assets/site.css?v=${assetVersion}">
@@ -610,6 +611,15 @@ async function writePage(path, options) {
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/assets', { recursive: true });
 await cp('src/assets', 'dist/assets', { recursive: true });
+// Keep the existing public favicon URL; render the official high-resolution brand artwork.
+const faviconOutput = join('dist/assets', imageFile(images.favicon));
+await sharp(join('src/assets', imageFile(images.logo)))
+  .trim()
+  .resize(96, 96, { fit: 'contain', background: '#ffffff' })
+  .flatten({ background: '#ffffff' })
+  .png().toFile(faviconOutput);
+const faviconMetadata = await sharp(faviconOutput).metadata();
+if (faviconMetadata.width !== 96 || faviconMetadata.height !== 96) throw new Error('Invalid favicon dimensions');
 const dingliArtwork=await importDingliArtwork(dingliGroups,dingliModels);
 const stackArtwork=await installStackArtwork(stackProducts);
 for(const [k,v] of await installSheetArtwork())stackArtwork.set(k,v);
