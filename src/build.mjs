@@ -405,6 +405,203 @@ const brandProfiles=[
     ]
   }
 ];
+const tufitFamilies=[
+  [
+    "twin-ferrule-instrumentation",
+    "Twin Ferrule Instrumentation Fittings",
+    "Instrumentation compression connections",
+    "https://www.tufit.com/product-range",
+    "For instrument tubing, process measurement and sampling connections, check the tube outside diameter, wall, hardness and material against the selected fitting. Specify both end connections, the required body configuration and operating medium.",
+    "Twin-ferrule connections use separate gripping and sealing elements. Use the manufacturer’s specified tube and assembly requirements rather than mixing ferrules and nuts between brands.",
+    [
+      "Tube size and wall thickness",
+      "Tube material and condition",
+      "Instrument port thread and configuration"
+    ]
+  ],
+  [
+    "single-ferrule-24-degree",
+    "24° Single Ferrule & Weld Fittings",
+    "ISO 8434-1 / DIN 2353",
+    "https://www.tufit.com/24degree",
+    "Flareless compression and weld connections for hydraulic tube routing. Select the required series, tube outside diameter, mating connection and geometry; weld variants require separate verification of the joining process.",
+    "A 24° cone connection is not interchangeable with a 37° flare merely because the thread engages. Check series, sealing geometry and the exact part number.",
+    [
+      "Tube outside diameter and series",
+      "Stud end and sealing form",
+      "Straight, elbow, tee or weld configuration"
+    ]
+  ],
+  [
+    "hose-end-fittings",
+    "Hydraulic Hose End Fittings",
+    "Hose termination components",
+    "https://www.tufit.com/product-range",
+    "Identify the hose construction and bore before selecting a hose stem, ferrule and terminal connection. Provide hose manufacturer and series, end orientation and service conditions.",
+    "Hose end fittings must form a compatible tested assembly with the selected hose. A nominal dash size alone does not establish crimp compatibility.",
+    [
+      "Hose bore and construction",
+      "End connection type and angle",
+      "Approved crimp or assembly specification"
+    ]
+  ],
+  [
+    "60-degree-cone",
+    "60° Cone Connectors",
+    "ISO 8434-6",
+    "https://www.tufit.com/60-degree-cone-connectors",
+    "For 60° cone connections, identify the sealing seat, swivel or fixed end and port thread. Discuss straight, elbow, branch and run tee options with the selection team.",
+    "Check whether the joint seals on a cone, O-ring or a separate port seal. A matching BSP thread alone does not prove that the sealing faces are compatible.",
+    [
+      "Cone and thread dimensions",
+      "Swivel versus fixed adaptor",
+      "Sealing form and configuration"
+    ]
+  ],
+  [
+    "jic-37-degree",
+    "37° JIC Flare Connectors",
+    "ISO 8434-2 / SAE J514",
+    "https://www.tufit.com/jic37degreeflare",
+    "For JIC flare fittings, specify tube dimensions, flare geometry, end threads and whether the layout requires a union, reducer, bulkhead or stud connection.",
+    "The flare seat is central to JIC sealing. Confirm it is a 37° system rather than a similar-looking 45° connection; verify metric or inch tube components.",
+    [
+      "Flare angle and tube size",
+      "Mating end thread",
+      "Union, reducer or bulkhead requirement"
+    ]
+  ],
+  [
+    "port-plugs",
+    "Hydraulic Port Plugs",
+    "Port closure and sealing",
+    "https://www.tufit.com/port-plugs",
+    "Identify the actual port specification and sealing surface before selecting a closure plug. Check the installation envelope, material and expected system conditions.",
+    "Parallel-thread plugs typically require a specified sealing feature; taper-thread closures follow their own thread and sealing requirements. Do not select solely by thread diameter.",
+    [
+      "Port standard and thread",
+      "Seal geometry and material",
+      "Access and installation envelope"
+    ]
+  ],
+  [
+    "orfs-connectors",
+    "O-Ring Face Seal (ORFS) Connectors",
+    "ISO 8434-3",
+    "https://www.tufit.com/o-ring-seal-connectors",
+    "Select ORFS connections using the required tube or hose end, face seal size, mating port and layout. Confirm the seal compound is appropriate to the fluid and temperature.",
+    "ORFS uses a face-sealing O-ring. Inspect the mating face and specify the correct seal rather than assuming an ordinary threaded fitting is compatible.",
+    [
+      "Face seal dimensions",
+      "O-ring compound requirements",
+      "Tube, hose or port end configuration"
+    ]
+  ],
+  [
+    "tube-pipe-clamps",
+    "Tube & Pipe Clamps",
+    "DIN 3015",
+    "https://www.tufit.com/tube-clamps",
+    "Choose clamps based on tube outside diameter, vibration, routing, mounting space and environmental exposure. Consider the required clamp arrangement and hardware.",
+    "Light, heavy, twin and rail-mounted arrangements address different installation needs. Confirm mounting hardware, support requirements and clamp material for the site.",
+    [
+      "Tube or pipe outside diameter",
+      "Light, heavy, twin or rail-mounted arrangement",
+      "Mounting and environmental requirements"
+    ]
+  ],
+  [
+    "precision-pipe-adaptors",
+    "Precision Pipe Fittings & Port Adaptors",
+    "ANSI B16.11 product family",
+    "https://www.tufit.com/precision-pipe-fittings",
+    "Identify each end separately, including male or female thread, parallel or taper form, sealing method and required flow direction. Provide drawings for unusual geometries.",
+    "An adaptor may join different thread systems, but the thread form and pressure capability of both connections must be checked. Avoid forcing incompatible threads.",
+    [
+      "Connection A and connection B",
+      "Straight, elbow, tee or union geometry",
+      "Port sealing and clearance"
+    ]
+  ],
+  [
+    "sae-hydraulic-flanges",
+    "SAE Hydraulic Flanges",
+    "Flanged hydraulic connections",
+    "https://www.tufit.com/downloads",
+    "Provide the mating flange interface, bolt pattern, nominal size, sealing arrangement and required port configuration for selection.",
+    "Do not infer flange compatibility from nominal size alone. Check flange dimensions, mating hardware, seal and the pressure class of the exact assembly.",
+    [
+      "Mating flange drawing and size",
+      "Bolt pattern and seal arrangement",
+      "System pressure and installation clearance"
+    ]
+  ],
+  [
+    "hydraulic-valves",
+    "Hydraulic Valves",
+    "Fluid control and isolation",
+    "https://www.tufit.com/hydraulic-valves",
+    "Describe the circuit function, required flow, medium, connection ends and pressure conditions. Share the existing valve identification or schematic for replacement enquiries.",
+    "Select by intended circuit function and rated conditions, not body size alone. Confirm flow direction, operating requirements and connection compatibility.",
+    [
+      "Circuit function and schematic",
+      "Flow and operating pressure",
+      "Port configuration and actuation"
+    ]
+  ],
+  [
+    "seals-washers",
+    "Seals & Washers",
+    "Hydraulic sealing components",
+    "https://www.tufit.com/product-range",
+    "Identify the mating fitting or port, dimensions, seal material and media exposure. Replacement seals should be selected against the specified joint design.",
+    "Elastomer and metallic sealing components are not universal substitutes. Check fluid compatibility, temperature, compression and the condition of sealing surfaces.",
+    [
+      "Seal dimensions and joint design",
+      "Fluid and temperature",
+      "Material or original seal designation"
+    ]
+  ],
+  [
+    "hose-assemblies",
+    "Hydraulic Hose Assemblies",
+    "Flexible fluid conveyance",
+    "https://www.tufit.com/product-range",
+    "Provide hose length, bore, end connections, orientation, movement and routing. Identify operating and transient pressure, temperature and the conveyed fluid.",
+    "The complete hose assembly is limited by its compatible components and installation conditions. Check bending, abrasion, routing and impulse requirements against manufacturer guidance.",
+    [
+      "Overall assembly length and end orientation",
+      "Hose construction and service conditions",
+      "Routing, movement and abrasion exposure"
+    ]
+  ],
+  [
+    "seamless-tubes",
+    "Seamless Hydraulic & Instrumentation Tubes",
+    "DIN 2391 / ASTM A106 Grade B / instrumentation ranges",
+    "https://www.tufit.com/product-range",
+    "Specify tube outside diameter, wall thickness, material grade, dimensional tolerances, required length and application. Confirm the applicable material standard and certification needs.",
+    "Hydraulic tube fittings require compatible tubing dimensions and material properties. Do not substitute a pipe specification for an instrumentation tube without engineering review.",
+    [
+      "Outside diameter and wall thickness",
+      "Material grade and certification",
+      "Length, finish and end preparation"
+    ]
+  ],
+  [
+    "custom-fluid-conveyance",
+    "Custom Fluid Conveyance Components",
+    "Drawing-based enquiries",
+    "https://www.tufit.com/product-range",
+    "For non-standard fittings and connections, submit an engineering drawing, interface details, required material, quantities and applicable acceptance criteria.",
+    "Custom manufacturing feasibility, tooling and validation requirements are confirmed by technical review before any quotation or production commitment.",
+    [
+      "Drawing and revision",
+      "Material and tolerances",
+      "Application, quantities and validation requirements"
+    ]
+  ]
+];
 const routes = [];
 const seoPages = new Map();
 const assets = new Set();
@@ -732,6 +929,14 @@ function serviceSection() {
 
 function tufitLink(){
  return `<div class="section-actions">${button('TUFIT hydraulic fittings and hose assemblies','/solutions/tufit-hydraulic-fittings/','outline')}</div>`;
+}
+const tufitRoot='/solutions/tufit-hydraulic-fittings/';
+const tufitFamilyPath=f=>tufitRoot+f[0]+'/';
+function tufitFamilyDirectory(){return `<section class="section section--tinted"><div class="wrap">${sectionHead({title:'TUFIT product families and technical selection',intro:'Browse the manufacturer’s distinct product families. Model-specific dimensions and ratings must be confirmed against current technical documentation.'})}<div class="resource-grid">${tufitFamilies.map(f=>`<a href="${tufitFamilyPath(f)}"><h3>${escape(f[1])}</h3><p>${escape(f[2])}</p></a>`).join('')}</div></div></section>`;}
+function buildTufitFamily(f){
+ const [slug,title,standard,source,intro,technical,checklist]=f;
+ return pageHero({title:'TUFIT '+title,eyebrow:standard+' · Ahuja Corporation, Jaipur',intro,trail:[['Solutions','/solutions/'],['TUFIT',tufitRoot],[title]],logoEntries:brandsFor({slug:'tufit-hydraulic-fittings'}),action:button('Request a technical quotation',enquiry('equipment','TUFIT '+title))})+
+ `<section class="section"><div class="wrap"><div class="detail-copy"><h2>Selection and compatibility</h2><p>${escape(technical)}</p><h2>Information to include in your enquiry</h2><ul class="detail-list">${checklist.map(x=>`<li>${escape(x)}</li>`).join('')}<li>Required quantity and delivery location</li></ul><p>Specify the exact part number or drawing where available. Confirm dimensions, ratings and material for the selected configuration with TUFIT before ordering.</p><div class="section-actions">${button('Manufacturer product reference',source,'outline')}${button('Current TUFIT catalogues','https://www.tufit.com/downloads','outline')}${button('Explore all TUFIT families',tufitRoot,'outline')}</div></div></div></section>`+contactBand();
 }
 function buildTufit(){
  const families=[['Hydraulic tube fittings','Single and double ferrule fittings, adaptors and port connections for fluid conveyance.','https://www.tufit.com/product-range'],['Hose assemblies','Flexible connections for hydraulic and pneumatic systems.','https://www.tufit.com/product-range'],['Tube clamps','Support and routing of tubes and pipes.','https://www.tufit.com/tube-clamps'],['Seamless tubes','Tubing for hydraulic and instrumentation applications.','https://www.tufit.com/product-range'],['Precision pipe fittings','Pipe fittings and port adaptors for system connections.','https://www.tufit.com/precision-pipe-fittings'],['Hydraulic valves','Valves for fluid control and isolation.','https://www.tufit.com/hydraulic-valves']];
@@ -1135,7 +1340,7 @@ for(const m of dingliModels){const g=dingliGroupFor(m),img=dingliImage(g,m);awai
 for(const g of trainingGuides)await writePage(trainingPath(g),{title:g.title,description:g.description+' Ahuja Group, Jaipur, India.',active:'/solutions/',body:trainingGuidePage(g)});
 for(const p of trainingProducts)await writePage(trainingPath(p),{title:'HANGCHA '+p.title+' | '+p.capacity,description:'HANGCHA '+p.title+' · '+p.capacity+' · '+p.config+' · Ahuja Group, Jaipur, India.',active:'/solutions/',body:trainingProductPage(p),...(trainingPhoto(p)?{image:trainingPhoto(p)}:{})});
 for(const p of classOne)await writePage(classPath(p),{title:'HANGCHA '+p.title+' | '+p.range,description:'HANGCHA '+p.title+' '+p.range+'. '+p.power+'. '+p.use+'. Model data and equipment enquiries in Jaipur, Rajasthan, India.',active:'/solutions/',body:buildClassOne(p),...(classOneArtwork.has(p.id)?{image:classOneArtwork.get(p.id)}:{})});
-await writePage('/search/', {title:'Search systems and projects',active:'/search/',description:'Search Ahuja Group solutions, industrial projects and support.',body:pageHero({title:'Find a system or project.',eyebrow:'Technical search',trail:[['Search']]})+`<section class="section"><div class="wrap"><form id="site-search" role="search"><label>Search by system, application, brand or client<input type="search" name="q" placeholder="e.g. air line, FESTO, railway"></label><button class="button" type="submit">Search</button></form><p id="search-count" role="status"></p><div class="search-results">${brandProfiles.map(p=>`<article data-search="${escape([p.name,p.role,p.products,p.applications,'ahuja group jaipur rajasthan'].join(' ').toLowerCase())}"><a href="/brands/#brand-${p.key}"><h2>${escape(p.name+' — '+p.role)}</h2></a><p>${escape(p.products)}</p></article>`).join('')}<article data-search="industrial equipment selection quotation guide technical checklist"><a href="/resources/industrial-equipment-selection/"><h2>Industrial equipment selection guide</h2></a><p>Technical enquiry checklist for all business verticals.</p></article><article data-search="ahuja group hangcha authorised authorized dealer partner supplier forklifts jaipur rajasthan official partnership announcement"><a href="${hangchaNewsPath}"><h2>${escape(hangchaNewsTitle)}</h2></a><p>${escape(hangchaNewsDescription)}</p></article><article data-search="ahuja group hangcha authorised authorized dealer faq questions forklifts jaipur rajasthan"><a href="/faq/"><h2>HANGCHA and industrial equipment FAQs</h2></a><p>Dealership, model selection and commercial enquiries.</p></article>${[...solutions.map(s=>({item:s,kind:'solutions'})),...projects.map(p=>({item:p,kind:'projects'}))].map(({item,kind})=>`<article data-search="${escape([item.title,item.description,item.brand,item.industry,item.location,item.material,item.category,item.slug==='compressed-air-piping'?'air line airline air distribution':item.category==='Compressed Air'?'air line airline':''].filter(Boolean).join(' ').toLowerCase())}"><a href="${homePath(kind,item)}"><h2>${escape(item.title)}</h2></a><p>${escape(item.description)}</p></article>`).join('')}${productFamilies.map(p=>`<article data-search="${escape([p.title,p.description,p.brand,...p.details].join(' ').toLowerCase())}"><a href="/solutions/${p.slug}/"><h2>${escape(p.title)}</h2></a><p>${escape(p.description)}</p></article>`).join('')}${stackGroups.map(g=>`<article data-search="${escape(('stackeasy '+g.join(' ')).toLowerCase())}"><a href="${stackGroupPath(g)}"><h2>${escape('StackEasy '+g[1])}</h2></a><p>${escape(g[2])}</p></article>`).join('')}${stackProducts.map(p=>`<article data-search="${escape(['stackeasy',p.code,stackCode(p),p.title,p.capacity,p.group,...p.specs.flat(),...stackDisplaySpecs(p).flat(),...p.features].join(' ').toLowerCase())}"><a href="${stackProductPath(p)}"><h2>${escape('StackEasy '+p.title+' – '+p.code)}</h2></a><p>${escape(p.capacity+' · '+p.code)}</p></article>`).join('')}${dingliGroups.map(g=>`<article data-search="${escape([g.brand,g.title,g.height,g.load,g.power,...g.features].join(' ').toLowerCase())}"><a href="${dingliGroupPath(g)}"><h2>${escape(g.brand+' '+g.title)}</h2></a><p>${escape(g.height+' · '+g.power)}</p></article>`).join('')}${dingliModels.map(m=>`<article data-search="${escape([dingliGroupFor(m).brand,m.code,m.height,m.load,m.power,m.kind,dingliGroupFor(m).title].join(' ').toLowerCase())}"><a href="${dingliModelPath(m)}"><h2>${escape(dingliGroupFor(m).brand+' '+m.code)}</h2></a><p>${escape(m.height+' · '+m.kind+' · '+m.power)}</p></article>`).join('')}${trainingGuides.map(g=>`<article data-search="${escape([g.title,g.description,g.keywords].join(' ').toLowerCase())}"><a href="${trainingPath(g)}"><h2>${escape(g.title)}</h2></a><p>${escape(g.description)}</p></article>`).join('')}${trainingProducts.map(p=>`<article data-search="${escape([p.title,p.group,p.capacity,p.lift,p.config,p.category].join(' ').toLowerCase())}"><a href="${trainingPath(p)}"><h2>${escape('HANGCHA '+p.title)}</h2></a><p>${escape(p.capacity+' · '+p.config)}</p></article>`).join('')}${classOne.map(p=>`<article data-search="${escape([p.title,p.range,p.power,p.use,...p.rows.flat()].join(' ').toLowerCase())}"><a href="${classPath(p)}"><h2>${escape('HANGCHA '+p.title)}</h2></a><p>${escape(p.range+' · '+p.power)}</p></article>`).join('')}${hangchaCatalogue.map(p=>`<article data-search="${escape(('hangcha '+p.category+' '+p.title+' '+p.features+' '+p.power+' forklift warehouse material handling').toLowerCase())}"><a href="/solutions/hangcha-forklifts/#hangcha-${p.id}"><h2>${escape('HANGCHA '+p.category)}</h2></a><p>${escape(p.title)}</p></article>`).join('')}<article data-search="crackamite demolition products"><a href="/solutions/crackamite/"><h2>CRACKAMITE</h2></a><p>Non-explosive demolition products.</p></article><article data-search="tufit hydraulic tube fittings hose assemblies seamless tubes clamps adaptors ferrule"><a href="/solutions/tufit-hydraulic-fittings/"><h2>TUFIT Hydraulic Fittings</h2></a><p>Hydraulic and instrumentation fluid conveyance products.</p></article><article data-search="services support maintenance breakdown amc commissioning repair"><a href="/services/"><h2>Services & Support</h2></a><p>Installation, commissioning and maintenance.</p></article></div></div></section>`});
+await writePage('/search/', {title:'Search systems and projects',active:'/search/',description:'Search Ahuja Group solutions, industrial projects and support.',body:pageHero({title:'Find a system or project.',eyebrow:'Technical search',trail:[['Search']]})+`<section class="section"><div class="wrap"><form id="site-search" role="search"><label>Search by system, application, brand or client<input type="search" name="q" placeholder="e.g. air line, FESTO, railway"></label><button class="button" type="submit">Search</button></form><p id="search-count" role="status"></p><div class="search-results">${tufitFamilies.map(f=>`<article data-search="${escape(['tufit',f[1],f[2],f[4],...f[6]].join(' ').toLowerCase())}"><a href="${tufitFamilyPath(f)}"><h2>${escape('TUFIT '+f[1])}</h2></a><p>${escape(f[2])}</p></article>`).join('')}${brandProfiles.map(p=>`<article data-search="${escape([p.name,p.role,p.products,p.applications,'ahuja group jaipur rajasthan'].join(' ').toLowerCase())}"><a href="/brands/#brand-${p.key}"><h2>${escape(p.name+' — '+p.role)}</h2></a><p>${escape(p.products)}</p></article>`).join('')}<article data-search="industrial equipment selection quotation guide technical checklist"><a href="/resources/industrial-equipment-selection/"><h2>Industrial equipment selection guide</h2></a><p>Technical enquiry checklist for all business verticals.</p></article><article data-search="ahuja group hangcha authorised authorized dealer partner supplier forklifts jaipur rajasthan official partnership announcement"><a href="${hangchaNewsPath}"><h2>${escape(hangchaNewsTitle)}</h2></a><p>${escape(hangchaNewsDescription)}</p></article><article data-search="ahuja group hangcha authorised authorized dealer faq questions forklifts jaipur rajasthan"><a href="/faq/"><h2>HANGCHA and industrial equipment FAQs</h2></a><p>Dealership, model selection and commercial enquiries.</p></article>${[...solutions.map(s=>({item:s,kind:'solutions'})),...projects.map(p=>({item:p,kind:'projects'}))].map(({item,kind})=>`<article data-search="${escape([item.title,item.description,item.brand,item.industry,item.location,item.material,item.category,item.slug==='compressed-air-piping'?'air line airline air distribution':item.category==='Compressed Air'?'air line airline':''].filter(Boolean).join(' ').toLowerCase())}"><a href="${homePath(kind,item)}"><h2>${escape(item.title)}</h2></a><p>${escape(item.description)}</p></article>`).join('')}${productFamilies.map(p=>`<article data-search="${escape([p.title,p.description,p.brand,...p.details].join(' ').toLowerCase())}"><a href="/solutions/${p.slug}/"><h2>${escape(p.title)}</h2></a><p>${escape(p.description)}</p></article>`).join('')}${stackGroups.map(g=>`<article data-search="${escape(('stackeasy '+g.join(' ')).toLowerCase())}"><a href="${stackGroupPath(g)}"><h2>${escape('StackEasy '+g[1])}</h2></a><p>${escape(g[2])}</p></article>`).join('')}${stackProducts.map(p=>`<article data-search="${escape(['stackeasy',p.code,stackCode(p),p.title,p.capacity,p.group,...p.specs.flat(),...stackDisplaySpecs(p).flat(),...p.features].join(' ').toLowerCase())}"><a href="${stackProductPath(p)}"><h2>${escape('StackEasy '+p.title+' – '+p.code)}</h2></a><p>${escape(p.capacity+' · '+p.code)}</p></article>`).join('')}${dingliGroups.map(g=>`<article data-search="${escape([g.brand,g.title,g.height,g.load,g.power,...g.features].join(' ').toLowerCase())}"><a href="${dingliGroupPath(g)}"><h2>${escape(g.brand+' '+g.title)}</h2></a><p>${escape(g.height+' · '+g.power)}</p></article>`).join('')}${dingliModels.map(m=>`<article data-search="${escape([dingliGroupFor(m).brand,m.code,m.height,m.load,m.power,m.kind,dingliGroupFor(m).title].join(' ').toLowerCase())}"><a href="${dingliModelPath(m)}"><h2>${escape(dingliGroupFor(m).brand+' '+m.code)}</h2></a><p>${escape(m.height+' · '+m.kind+' · '+m.power)}</p></article>`).join('')}${trainingGuides.map(g=>`<article data-search="${escape([g.title,g.description,g.keywords].join(' ').toLowerCase())}"><a href="${trainingPath(g)}"><h2>${escape(g.title)}</h2></a><p>${escape(g.description)}</p></article>`).join('')}${trainingProducts.map(p=>`<article data-search="${escape([p.title,p.group,p.capacity,p.lift,p.config,p.category].join(' ').toLowerCase())}"><a href="${trainingPath(p)}"><h2>${escape('HANGCHA '+p.title)}</h2></a><p>${escape(p.capacity+' · '+p.config)}</p></article>`).join('')}${classOne.map(p=>`<article data-search="${escape([p.title,p.range,p.power,p.use,...p.rows.flat()].join(' ').toLowerCase())}"><a href="${classPath(p)}"><h2>${escape('HANGCHA '+p.title)}</h2></a><p>${escape(p.range+' · '+p.power)}</p></article>`).join('')}${hangchaCatalogue.map(p=>`<article data-search="${escape(('hangcha '+p.category+' '+p.title+' '+p.features+' '+p.power+' forklift warehouse material handling').toLowerCase())}"><a href="/solutions/hangcha-forklifts/#hangcha-${p.id}"><h2>${escape('HANGCHA '+p.category)}</h2></a><p>${escape(p.title)}</p></article>`).join('')}<article data-search="crackamite demolition products"><a href="/solutions/crackamite/"><h2>CRACKAMITE</h2></a><p>Non-explosive demolition products.</p></article><article data-search="tufit hydraulic tube fittings hose assemblies seamless tubes clamps adaptors ferrule"><a href="/solutions/tufit-hydraulic-fittings/"><h2>TUFIT Hydraulic Fittings</h2></a><p>Hydraulic and instrumentation fluid conveyance products.</p></article><article data-search="services support maintenance breakdown amc commissioning repair"><a href="/services/"><h2>Services & Support</h2></a><p>Installation, commissioning and maintenance.</p></article></div></div></section>`});
 await writePage('/contact/', { title: 'Contact', description: 'Contact Ahuja Group in Jaipur for industrial equipment selection, piping projects, installation, maintenance and technical enquiries.', active: '/contact/', body: buildContact() });
 if (clients.length) {
   await writePage('/customers/', {
@@ -1151,7 +1356,8 @@ for (const [kind, entries] of [['solutions', solutions], ['projects', projects]]
     });
   }
 }
-await writePage('/solutions/tufit-hydraulic-fittings/',{title:'TUFIT Hydraulic Fittings, Hose Assemblies & Tube Clamps',description:'TUFIT hydraulic and instrumentation fittings, hose assemblies, seamless tubes and tube clamps manufactured in Jaipur, India. Explore product families and catalogues.',active:'/solutions/',body:buildTufit()});
+await writePage('/solutions/tufit-hydraulic-fittings/',{title:'TUFIT Hydraulic Fittings, Hose Assemblies & Tube Clamps',description:'TUFIT hydraulic and instrumentation fittings, hose assemblies, seamless tubes and tube clamps manufactured in Jaipur, India. Explore product families and catalogues.',active:'/solutions/',body:buildTufit()+tufitFamilyDirectory()});
+for(const f of tufitFamilies)await writePage(tufitFamilyPath(f),{title:'TUFIT '+f[1]+' Manufacturer & Selection',description:'TUFIT '+f[1]+' from Ahuja Corporation, Jaipur. '+f[2]+'. '+f[6][0]+' and technical quotation enquiries.',active:'/solutions/',body:buildTufitFamily(f)});
 await writePage('/solutions/crackamite/',{title:'CRACKAMITE | Non-explosive Demolition Products',description:'CRACKAMITE non-explosive demolition products from Ahuja Corporation. Contact the team for product selection and safety documentation.',active:'/solutions/',body:pageHero({title:'CRACKAMITE',eyebrow:'Non-explosive demolition products',intro:'CRACKAMITE is an expansive, non-explosive demolition product for controlled rock and concrete removal. Contact Ahuja Group for product selection and current safety documentation.',trail:[['Solutions','/solutions/'],['CRACKAMITE']],action:button('Product enquiry',enquiry('equipment','CRACKAMITE'))})+`<section class="section"><div class="wrap"><h2>Product information</h2><p>For professional industrial and construction applications. Consult the manufacturer and current safety data sheet before use.</p>${button('Contact our team','/contact/')}${button('Manufacturer website','https://www.crackamite.com/','outline')}</div></section>`+contactBand()});
 const faqGroups = [
   [
@@ -1395,6 +1601,7 @@ for(const category of categories){
  console.log('Section sitemap '+category+': '+entries.length+' URLs.');
 }
 if(assigned.size!==sitemapEntries.length)throw Error('Incomplete section sitemap coverage');
+await writeFile('dist/sitemap-index.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${categories.map(c=>`\n  <sitemap><loc>${escape(origin+'/sitemap-'+c+'.xml')}</loc></sitemap>`).join('')}\n</sitemapindex>\n`);
 
 
 // Fail builds if indexable pages lose core search metadata or sitemap links.
