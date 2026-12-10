@@ -48,7 +48,7 @@ function parseCards(html,base,forceCategory=''){
   if(!group)throw Error('Unclassified HANGCHA listing: '+title);
   const capacity=valueBefore(t,/Load\s+Capac?ity|Load\s+Capcity/i);
   const lift=valueBefore(t,/Lift\s+Height/i);
-  const source=links(block,base).find(isProduct)||'';
+  const source=[...block.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].filter(m=>/learn\s*more/i.test(clean(m[2]))).map(m=>toUrl(m[1],base)).find(isProduct)||links(h[2],base).find(isProduct)||'';
   // Image is used only if it is in the same product detail link, not a neighbouring card.
   const exactImage=[...block.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].filter(m=>toUrl(m[1],base)===source&&source).flatMap(m=>assetUrls(m[2],base)).find(isPicture)||'';
   rows.push({title,capacity,lift,category:group,source,cardImage:exactImage});
