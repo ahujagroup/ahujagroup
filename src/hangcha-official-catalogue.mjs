@@ -94,6 +94,11 @@ export async function importOfficialCatalogue(){
   if(!p.listings.some(r=>r.category===row.category&&r.title===row.title&&r.capacity===row.capacity&&r.lift===row.lift))p.listings.push({category:row.category,title:row.title,capacity:row.capacity,lift:row.lift});
  }
  const products=[...by.values()];
+ // Compare the distinct source detail links against the parsed model records. Never silently skip a linked manufacturer product.
+ const expectedDetailPaths=new Set([...links(raw,origin+'/product'),...links(amrRaw,origin+'/product/list/AMRs')].filter(isProduct).map(u=>new URL(u).pathname.toLowerCase().replace(/\/$/,'')));
+ const actualDetailPaths=new Set(products.filter(p=>p.source).map(p=>new URL(p.source).pathname.toLowerCase().replace(/\/$/,'')));
+ const unmatchedDetailLinks=[...expectedDetailPaths].filter(p=>!actualDetailPaths.has(p));
+ if(unmatchedDetailLinks.length)throw Error('Manufacturer product detail links missing from catalogue: '+unmatchedDetailLinks.join('; '));
  const counts=Object.fromEntries(hcOfficialCategories.map(([id])=>[id,rows.filter(p=>p.category===id).length]));
  for(const [id] of hcOfficialCategories)if(id!=='agvs'&&!counts[id])throw Error('Missing official category: '+id);
  await mkdir('dist/assets/hangcha/global',{recursive:true});
@@ -105,7 +110,7 @@ export async function importOfficialCatalogue(){
  });
  const agvPictures=[...new Set(assetUrls(agvRaw.slice(Math.max(0,agvRaw.search(/PRODUCTS LINE/i)),agvRaw.search(/PRODUCTS LINE/i)+60000),origin+'/product/agvs/2').filter(isPicture))];
  // The AGV product-line illustrations are not labelled in the source HTML. Do not invent model identities from images.
- const coverage={source:origin+'/product',amrSource:origin+'/product/list/AMRs',agvSource:origin+'/product/agvs/2',sourceCards:rows.length,uniqueProducts:products.length,counts,detailPagesChecked:products.filter(p=>p.detailChecked).length,images:products.filter(p=>p.localImage).length,brochureLinks:products.filter(p=>p.brochures?.length).length,agvIllustrationCandidates:agvPictures.length,unlinkedCards:products.filter(p=>!p.source).map(p=>p.title),missingSpecs:products.filter(p=>!p.capacity||!p.lift).map(p=>p.title)};
+ const coverage={source:origin+'/product',amrSource:origin+'/product/list/AMRs',agvSource:origin+'/product/agvs/2',sourceCards:rows.length,uniqueProducts:products.length,sourceDetailLinks:expectedDetailPaths.size,matchedDetailLinks:actualDetailPaths.size,unmatchedDetailLinks,counts,detailPagesChecked:products.filter(p=>p.detailChecked).length,images:products.filter(p=>p.localImage).length,brochureLinks:products.filter(p=>p.brochures?.length).length,agvIllustrationCandidates:agvPictures.length,unlinkedCards:products.filter(p=>!p.source).map(p=>p.title),missingSpecs:products.filter(p=>!p.capacity||!p.lift).map(p=>p.title)};
  await writeFile('dist/hangcha-catalogue-coverage.json',JSON.stringify(coverage,null,2));
  console.log('Official HANGCHA coverage:',JSON.stringify(coverage));
  return {products,coverage};
