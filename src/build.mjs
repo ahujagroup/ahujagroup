@@ -516,6 +516,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
     description: company.description,
     address: {'@type':'PostalAddress',streetAddress:'B-85, Bais Godam Industrial Area',addressLocality:'Jaipur',addressRegion:'Rajasthan',postalCode:'302006',addressCountry:'IN'},
     contactPoint: {'@type':'ContactPoint',telephone:phone,email,contactType:'sales',areaServed:'IN'},
+    location: facilities.map((office,i)=>({'@type':'Place',name:office.title,address:{'@type':'PostalAddress',streetAddress:i===0?'A-185, Prahladpura Industrial Area':'B-85, Bais Godam Industrial Area',addressLocality:'Jaipur',addressRegion:'Rajasthan',postalCode:i===0?'302022':'302006',addressCountry:'IN'}})),
     sameAs:['https://ahujagroup.in/'],
     url: origin,
     foundingDate: String(company.founded || 1970),
@@ -604,7 +605,76 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
 `;
 }
 
+const localSearchPages = {
+  "/solutions/hangcha-forklifts/": [
+    "HANGCHA Forklift Supplier in Jaipur, Rajasthan",
+    "Contact Ahuja Group in Jaipur for HANGCHA electric, lithium-ion, diesel and LPG forklifts, reach trucks, pallet trucks and equipment quotations.",
+    "HANGCHA forklift enquiries in Jaipur, Rajasthan",
+    "Ahuja Corporation Pvt. Ltd. (Ahuja Group) partners with HANGCHA for forklift selection and quotations in Jaipur and across Rajasthan. Discuss your warehouse, factory or logistics requirements with our Jaipur team, including load capacity, lift height, aisle width and power source. Confirm model availability and commercial terms for each enquiry."
+  ],
+  "/solutions/tufit-hydraulic-fittings/": [
+    "TUFIT Hydraulic Fittings Manufacturer in Jaipur",
+    "TUFIT manufactures hydraulic and instrumentation fittings, hose assemblies, tube clamps and seamless tubes in Jaipur, Rajasthan. Request a quotation.",
+    "TUFIT hydraulic fittings and fluid conveyance in Jaipur",
+    "Contact our Jaipur team for hydraulic and instrumentation tube fittings, adaptors, hose assemblies, clamps and seamless tubes. Share your part number, connection standard, material, tube size and quantity for product selection and a quotation."
+  ],
+  "/solutions/pneumatic-automation/": [
+    "FESTO Pneumatics & Automation Supplier in Jaipur",
+    "Enquire with Ahuja Group in Jaipur, Rajasthan for FESTO pneumatic cylinders, valves, air preparation, electric automation and motion control products.",
+    "FESTO pneumatic automation enquiries in Jaipur",
+    "Our Jaipur team assists industrial customers with enquiries for FESTO actuators, valves, air preparation, vacuum technology and electric automation. Share the required part number or machine application for equipment selection and a quotation."
+  ],
+  "/solutions/aerial-work-platforms/": [
+    "DINGLI Scissor Lifts & Boom Lifts in Jaipur",
+    "Explore DINGLI scissor lifts, boom lifts and aerial work platforms with Ahuja Group in Jaipur, Rajasthan. Request equipment selection and quotations.",
+    "DINGLI aerial work platform enquiries in Jaipur",
+    "For industrial maintenance, installation and access projects in Rajasthan, contact Ahuja Group for DINGLI equipment enquiries. Specify working height, outreach, platform capacity and site conditions so the team can discuss suitable models and commercial options."
+  ],
+  "/solutions/material-handling/": [
+    "StackEasy Material Handling Equipment in Jaipur",
+    "Explore StackEasy pallet trucks, hydraulic stackers, lift tables, trolleys and handling equipment with Ahuja Group in Jaipur, Rajasthan.",
+    "StackEasy material handling equipment in Jaipur",
+    "Ahuja Group's Jaipur team handles enquiries for StackEasy pallet trucks, manual and hydraulic stackers, lifting tables, trolleys and related equipment. Share load weight, lifting height and floor conditions to discuss equipment for your factory or warehouse."
+  ],
+  "/solutions/compressed-air-piping/": [
+    "Industrial EPC & Compressed Air Piping in Jaipur",
+    "Ahuja Group provides turnkey compressed air piping design, supply, installation and commissioning for industrial facilities in Jaipur and Rajasthan.",
+    "Industrial EPC and compressed air piping in Jaipur",
+    "Discuss factory compressed air distribution projects with Ahuja Group's Jaipur engineering team. We provide site assessment, system sizing, layout, supply, installation and commissioning for industrial piping projects. Browse our project portfolio for examples."
+  ],
+  "/solutions/industrial-water-piping/": [
+    "Industrial Water & Process Piping in Jaipur",
+    "Ahuja Group offers turnkey industrial water piping design, supply and installation for chilled, hot and process water systems in Jaipur, Rajasthan.",
+    "Industrial water piping projects in Jaipur",
+    "Contact our Jaipur engineering team for industrial chilled water, hot water and process water piping enquiries. Share flow requirements, operating conditions, layout and project location to discuss PPR piping selection and installation."
+  ],
+  "/solutions/air-compressors/": [
+    "Anest Iwata Air Compressors & Vacuum Pumps Jaipur",
+    "Explore Anest Iwata industrial air compressors, vacuum pumps, dryers and service enquiries through Ahuja Group in Jaipur, Rajasthan.",
+    "Air compressor and vacuum pump enquiries in Jaipur",
+    "Our Jaipur team handles industrial compressor and vacuum equipment enquiries, including dryers, filters, spares and maintenance. Share your flow, pressure and application requirements to discuss suitable equipment and service options."
+  ],
+  "/solutions/crackamite/": [
+    "CRACKAMITE Non-Explosive Demolition Products Jaipur",
+    "Contact Ahuja Group in Jaipur for CRACKAMITE product enquiries and current safety documentation for professional industrial and construction projects.",
+    "CRACKAMITE product enquiries in Jaipur",
+    "Contact Ahuja Group's Jaipur team for CRACKAMITE product selection enquiries and manufacturer safety documentation. Confirm suitability with the manufacturer and follow applicable safety requirements."
+  ],
+  "/solutions/": [
+    "Industrial Equipment & EPC Solutions in Jaipur",
+    "Explore Ahuja Group industrial piping, TUFIT fittings, FESTO automation, HANGCHA forklifts, StackEasy equipment and DINGLI platforms in Jaipur.",
+    "Industrial equipment and engineering enquiries in Jaipur",
+    "Ahuja Group serves factories, warehouses and industrial projects from its Jaipur offices. Explore the business verticals above for equipment selection, technical information and quotations, or contact our team to discuss a project."
+  ]
+};
+
+function localSearchSection(info){
+  return `<section class="section section--tinted" aria-label="Local equipment and project enquiries"><div class="wrap"><div class="detail-copy"><h2>${escape(info[2])}</h2><p>${escape(info[3])}</p><p><strong>Ahuja Group Head Office:</strong> ${escape(facilities[0].address)}. <strong>City Office:</strong> ${escape(facilities[1].address)}.</p><p><a href="${escape(telephone)}">${escape(phone)}</a> · <a href="mailto:${escape(email)}">${escape(email)}</a> · <a href="/company/facilities/">Our facilities</a></p><div class="section-actions">${button('Contact our Jaipur team','/contact/','outline')}</div></div></div></section>`;
+}
+
 async function writePage(path, options) {
+  const localInfo=localSearchPages[path];
+  if(localInfo)options={...options,title:localInfo[0],description:localInfo[1],body:options.body+localSearchSection(localInfo)};
   if (routes.includes(path)) throw new Error(`Duplicate route ${path}`);
   routes.push(path);
   if (options.page !== 'error' && path !== '/search/') seoPages.set(path,{ title: options.title, image: options.image || (path === '/' ? images.heroAlternate : null) });
