@@ -26,7 +26,7 @@ const origin = 'https://www.ahujagroup.site';
 const developerCredit = { '@type': 'Person', '@id': origin + '/#website-developer', name: 'Vijay Kumar' };
 const creditText = 'Website Developer, Designer and Maintainer: Vijay Kumar.';
 const name = company.name || 'Ahuja Group';
-const launchDescription = 'Ahuja Group, Jaipur, provides industrial compressed air piping, hydraulic fittings, hose assemblies, FESTO automation, air compressors, StackEasy equipment, Dingli aerial platforms and HANGCHA forklifts.';
+const launchDescription = 'Ahuja Group, Jaipur: industrial piping, TUFIT hydraulic fittings, FESTO automation, air compressors, StackEasy, DINGLI platforms and HANGCHA forklifts.';
 const navigation = [
   ['Solutions', '/solutions/'],
   ['Projects', '/projects/'],
