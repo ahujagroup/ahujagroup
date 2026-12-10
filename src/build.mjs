@@ -290,7 +290,7 @@ function associationsSection(full=false){
  const names=[...new Set([...associationArtworkPatterns.map(([name])=>name),...associationNames])];
  return `<section class="section corporate-associations"><div class="wrap">${sectionHead({title:'Industry organizations',intro:'Participation in industry associations, professional bodies and business networks.',action:full?'':button('View organizations','/company/associations/','outline')})}<ul class="association-showcase">${names.map(name=>{const src=associationArtwork.get(name);return `<li>${src?themeLogo(src,name,'association-mark'):''}<span>${escape(name)}</span></li>`}).join('')}</ul></div></section>`;
 }
-function hangchaDealerSection(){return `<section class="section" aria-label="Authorised HANGCHA dealership"><div class="wrap"><div class="detail-copy"><p class="eyebrow">HANGCHA · Ahuja Group · Jaipur</p><h2>Authorised HANGCHA dealer, partner and supplier in Jaipur, Rajasthan</h2><p>Ahuja Corporation Pvt. Ltd. (Ahuja Group) is an authorised dealer, partner and supplier of HANGCHA forklifts and material handling equipment, alongside its existing industrial equipment brands, including DINGLI and StackEasy. Customers in Jaipur and Rajasthan can contact our team for electric, lithium-ion, diesel and LPG forklifts, reach trucks, pallet trucks and equipment quotations.</p><div class="section-actions">${button('HANGCHA forklift range and dealership','/solutions/hangcha-forklifts/')}${button('Contact our Jaipur team',hcEnquiry(),'outline')}</div></div></div></section>`;}
+function hangchaDealerSection(){return `<section class="section" aria-label="Authorised HANGCHA dealership"><div class="wrap"><div class="detail-copy"><p class="eyebrow">HANGCHA · Ahuja Group · Jaipur</p><h2>Authorised HANGCHA dealer, partner and supplier in Jaipur, Rajasthan</h2><p>Ahuja Corporation Pvt. Ltd. (Ahuja Group) is an authorised dealer, partner and supplier of HANGCHA forklifts and material handling equipment, alongside its existing industrial equipment brands, including DINGLI and StackEasy. Customers in Jaipur and Rajasthan can contact our team for electric, lithium-ion, diesel and LPG forklifts, reach trucks, pallet trucks and equipment quotations.</p><div class="section-actions">${button('HANGCHA forklift range and dealership','/solutions/hangcha-forklifts/')}${button('Contact our Jaipur team',hcEnquiry(),'outline')}${button('HANGCHA dealership FAQs','/faq/#faq-hangcha','outline')}</div></div></div></section>`;}
 function buildHome() {
  return `${stackerShowcase()}
  <section class="brand-section" aria-label="Our brands"><div class="wrap"><p class="eyebrow">Our brands and technology partners</p>${brandIndex()}</div></section>
@@ -423,7 +423,7 @@ else if(g.kind==='codes')body=`<section class="section"><div class="wrap"><h2>Re
 else if(g.kind==='technical')body=`<section class="section"><div class="wrap"><h2>Technical terminology</h2><p>Use the rated capacity plate and current manufacturer load chart for the specific truck, mast and attachments. The following terms describe what to check, not operating instructions.</p>${listTable(['Technical parameter','Definition and selection note'],technicalRows)}<h2>A2 Series 2 tonne IC forklift: manufacturer training example</h2>${listTable(['Parameter','Unit','Reference value'],a2Rows)}<p>Source pages 27–39. The source example refers to GB/T10827.1-2014, JB/T 2391-2017 and JB/T 3300-2010. These references do not establish current India certification. The source lift-speed unit and service-weight/axle-load values conflict; confirm current specifications before quotation or operation.</p>${button('A2 Series product page',hcRoot+'ic-a2/','outline')}</div></section>`+technicalArtwork();
 else body=`<section class="section"><div class="wrap"><h2>Request the right product information</h2><div class="resource-grid">${[['Product videos and samples','Request product demonstrations, brochures and samples where available.'],['Manuals and technical data','Request current model-specific manuals, product specifications and parts information.'],['Certification and training','Request applicable certification documents and operator or technical training information.'],['Promotional and market information','Request literature, exhibition information and product updates.'],['Discontinued models','Provide model and serial number, photograph of the data plate and required part or replacement specification. Our team can request manufacturer confirmation.']].map(([t,d])=>`<article class="info-card"><h3>${escape(t)}</h3><p>${escape(d)}</p></article>`).join('')}</div><h2>Product and documentation request process</h2><p>Provide full model code, serial number, data-plate photograph, required configuration, intended application and destination market. Our team can request the current product revision, alternative model and applicable technical documentation, subject to manufacturer confirmation.</p><h2>Manufacturer product resources</h2><div class="section-actions">${button('HANGCHA product finder','https://www.hcforklift.com/product','outline')}${button('Official brochures',hcRoot+'#hangcha-catalogues','outline')}${button('Request technical information',hcEnquiry())}</div></div></section>`;
 return pageHero({title:g.title,eyebrow:'HANGCHA · Technical resources',intro:g.description,trail:[['Solutions','/solutions/'],['HANGCHA',hcRoot],[g.title]],logoEntries:brandsFor({brand:'HANGCHA'}),action:button('Discuss your requirements',hcEnquiry())})+body+`<section class="section"><div class="wrap"><div class="section-actions">${button('All HANGCHA products',hcRoot,'outline')}${button('Product and technical guides',hcRoot+'#forklift-resources','outline')}</div></div></section>`+contactBand();}
-function buildHangcha(item){return pageHero({title:'Authorised HANGCHA Forklift Dealer in Jaipur, Rajasthan',eyebrow:'Authorised HANGCHA partner · Ahuja Group',intro:'Ahuja Corporation Pvt. Ltd. (Ahuja Group) is an authorised HANGCHA dealer, partner and supplier based in Jaipur, Rajasthan. Contact our team for HANGCHA forklift selection, technical information and quotations for manufacturing, warehousing, logistics and industrial applications.',trail:[['Solutions','/solutions/'],['HANGCHA']],logoEntries:brandsFor(item),action:button('Request a quotation',hcEnquiry())})+`<section class="section hangcha-intro"><div class="wrap detail-grid"><figure class="hangcha-hero-photo">${photo(item.image,item.alt,{priority:true})}<figcaption>HANGCHA XE Series lithium-ion forklift</figcaption></figure><div class="detail-copy"><h2>Forklifts for your industrial application</h2><p>Choose equipment around load, load centre, lifting height, aisle width, duty cycle, surface conditions and charging or fuel arrangements.</p><p>Explore the manufacturer’s model examples. Supply portfolio, configuration, availability and commercial terms are confirmed for each enquiry.</p><h3>Where can I buy HANGCHA forklifts in Jaipur?</h3><p>Contact Ahuja Group, an authorised HANGCHA dealer, at our Prahladpura head office in Jaipur for equipment enquiries and quotations.</p><h3>Which HANGCHA forklifts can I enquire about?</h3><p>Our catalogue includes electric and lithium-ion forklifts, diesel and LPG forklifts, reach trucks, pallet trucks, stackers and other warehouse equipment. Our team can help you select a configuration for your application.</p><h3>How do I request a HANGCHA forklift quotation?</h3><p>Share your preferred model, required lifting capacity and height, power source, application and delivery location with our Jaipur team. We will discuss suitable options and commercial terms.</p><div class="section-actions">${button('Request a quotation',hcEnquiry())}${button('WhatsApp enquiry',company.whatsapp+'?text='+encodeURIComponent('Hello Ahuja Group, I would like to enquire about HANGCHA forklifts.'),'outline')}${button('Contact us','/contact/','outline')}</div></div></div></section><div class="wrap section-links"><a href="#class-one">Class I electric series</a><a href="#forklift-resources">All forklift classes &amp; technical guides</a><a href="#hangcha-range">Product range</a><a href="#hangcha-applications">Applications</a><a href="#hangcha-catalogues">Catalogues</a></div>${trainingIndex()}${classOneIndex()}<section class="section" id="hangcha-range"><div class="wrap">${sectionHead({title:'HANGCHA product range',intro:'Manufacturer-published model ranges; confirm residual capacity at the selected lift height, load centre and mast configuration.'})}<div class="hangcha-grid">${hangchaCatalogue.map(hangchaCard).join('')}</div></div></section><section class="section section--tinted" id="hangcha-applications"><div class="wrap">${sectionHead({title:'Industrial applications and selection'})}<div class="info-grid">${[['Manufacturing','Raw material movement and finished-goods handling.'],['Warehousing','Pallet transfer, high-rack storage and picking.'],['Logistics and retail','Dock loading, unloading and internal movement.'],['Outdoor and heavy industry','Select capacity, tyres and terrain configuration.'],['Automation','Assess repetitive material flows for AGV integration.'],['Operational safety','Confirm residual capacity, floor conditions, operator training and applicable safety requirements.']].map(([t,d])=>`<article class="info-card"><h3>${escape(t)}</h3><p>${escape(d)}</p></article>`).join('')}</div></div></section><section class="section" id="hangcha-catalogues"><div class="wrap">${sectionHead({title:'Official HANGCHA catalogues'})}<div class="resource-grid">${hangchaCatalogue.filter(p=>p.catalogue).map(p=>`<a href="${imagePath(p.catalogue)}" download><h3>${escape(p.title)}</h3><span>Download manufacturer PDF</span></a>`).join('')}<a href="https://www.hcforklift.com/product"><h3>Global product finder</h3><span>Manufacturer specifications</span></a><a href="https://www.hangchaetruck.com/en"><h3>HANGCHA E-Truck</h3><span>Manufacturer product information</span></a><a href="https://www.hangchaeurope.com/product"><h3>HANGCHA Europe</h3><span>Regional product information</span></a></div><p>Product imagery and brochures © HANGCHA. Specifications vary by market and configuration.</p></div></section><section class="section section--tinted"><div class="wrap">${sectionHead({title:'Related material handling solutions'})}<div class="resource-grid"><a href="/solutions/material-handling/"><h3>StackEasy</h3><p>Material handling and lifting equipment</p></a><a href="/solutions/aerial-work-platforms/"><h3>Dingli</h3><p>Industrial aerial access equipment</p></a></div></div></section>`+contactBand();}
+function buildHangcha(item){return pageHero({title:'Authorised HANGCHA Forklift Dealer in Jaipur, Rajasthan',eyebrow:'Authorised HANGCHA partner · Ahuja Group',intro:'Ahuja Corporation Pvt. Ltd. (Ahuja Group) is an authorised HANGCHA dealer, partner and supplier based in Jaipur, Rajasthan. Contact our team for HANGCHA forklift selection, technical information and quotations for manufacturing, warehousing, logistics and industrial applications.',trail:[['Solutions','/solutions/'],['HANGCHA']],logoEntries:brandsFor(item),action:button('Request a quotation',hcEnquiry())})+`<section class="section hangcha-intro"><div class="wrap detail-grid"><figure class="hangcha-hero-photo">${photo(item.image,item.alt,{priority:true})}<figcaption>HANGCHA XE Series lithium-ion forklift</figcaption></figure><div class="detail-copy"><h2>Forklifts for your industrial application</h2><p>Choose equipment around load, load centre, lifting height, aisle width, duty cycle, surface conditions and charging or fuel arrangements.</p><p>Explore the manufacturer’s model examples. Supply portfolio, configuration, availability and commercial terms are confirmed for each enquiry.</p><h3>Where can I buy HANGCHA forklifts in Jaipur?</h3><p>Contact Ahuja Group, an authorised HANGCHA dealer, at our Prahladpura head office in Jaipur for equipment enquiries and quotations.</p><h3>Which HANGCHA forklifts can I enquire about?</h3><p>Our catalogue includes electric and lithium-ion forklifts, diesel and LPG forklifts, reach trucks, pallet trucks, stackers and other warehouse equipment. Our team can help you select a configuration for your application.</p><h3>How do I request a HANGCHA forklift quotation?</h3><p>Share your preferred model, required lifting capacity and height, power source, application and delivery location with our Jaipur team. We will discuss suitable options and commercial terms.</p><div class="section-actions">${button('Request a quotation',hcEnquiry())}${button('WhatsApp enquiry',company.whatsapp+'?text='+encodeURIComponent('Hello Ahuja Group, I would like to enquire about HANGCHA forklifts.'),'outline')}${button('Contact us','/contact/','outline')}${button('HANGCHA FAQs','/faq/#faq-hangcha','outline')}</div></div></div></section><div class="wrap section-links"><a href="#class-one">Class I electric series</a><a href="#forklift-resources">All forklift classes &amp; technical guides</a><a href="#hangcha-range">Product range</a><a href="#hangcha-applications">Applications</a><a href="#hangcha-catalogues">Catalogues</a></div>${trainingIndex()}${classOneIndex()}<section class="section" id="hangcha-range"><div class="wrap">${sectionHead({title:'HANGCHA product range',intro:'Manufacturer-published model ranges; confirm residual capacity at the selected lift height, load centre and mast configuration.'})}<div class="hangcha-grid">${hangchaCatalogue.map(hangchaCard).join('')}</div></div></section><section class="section section--tinted" id="hangcha-applications"><div class="wrap">${sectionHead({title:'Industrial applications and selection'})}<div class="info-grid">${[['Manufacturing','Raw material movement and finished-goods handling.'],['Warehousing','Pallet transfer, high-rack storage and picking.'],['Logistics and retail','Dock loading, unloading and internal movement.'],['Outdoor and heavy industry','Select capacity, tyres and terrain configuration.'],['Automation','Assess repetitive material flows for AGV integration.'],['Operational safety','Confirm residual capacity, floor conditions, operator training and applicable safety requirements.']].map(([t,d])=>`<article class="info-card"><h3>${escape(t)}</h3><p>${escape(d)}</p></article>`).join('')}</div></div></section><section class="section" id="hangcha-catalogues"><div class="wrap">${sectionHead({title:'Official HANGCHA catalogues'})}<div class="resource-grid">${hangchaCatalogue.filter(p=>p.catalogue).map(p=>`<a href="${imagePath(p.catalogue)}" download><h3>${escape(p.title)}</h3><span>Download manufacturer PDF</span></a>`).join('')}<a href="https://www.hcforklift.com/product"><h3>Global product finder</h3><span>Manufacturer specifications</span></a><a href="https://www.hangchaetruck.com/en"><h3>HANGCHA E-Truck</h3><span>Manufacturer product information</span></a><a href="https://www.hangchaeurope.com/product"><h3>HANGCHA Europe</h3><span>Regional product information</span></a></div><p>Product imagery and brochures © HANGCHA. Specifications vary by market and configuration.</p></div></section><section class="section section--tinted"><div class="wrap">${sectionHead({title:'Related material handling solutions'})}<div class="resource-grid"><a href="/solutions/material-handling/"><h3>StackEasy</h3><p>Material handling and lifting equipment</p></a><a href="/solutions/aerial-work-platforms/"><h3>Dingli</h3><p>Industrial aerial access equipment</p></a></div></div></section>`+contactBand();}
 const dingliGroupPath=g=>dingliRoot+g.id+'/';
 const dingliModelPath=m=>dingliRoot+'models/'+m.id+'/';
 const dingliQuote=(name)=>'/contact/?'+new URLSearchParams({type:'equipment',interest:'DINGLI',context:name})+'#enquire';
@@ -754,7 +754,148 @@ for (const [kind, entries] of [['solutions', solutions], ['projects', projects]]
 }
 await writePage('/solutions/tufit-hydraulic-fittings/',{title:'TUFIT Hydraulic Fittings, Hose Assemblies & Tube Clamps',description:'TUFIT hydraulic and instrumentation fittings, hose assemblies, seamless tubes and tube clamps manufactured in Jaipur, India. Explore product families and catalogues.',active:'/solutions/',body:buildTufit()});
 await writePage('/solutions/crackamite/',{title:'CRACKAMITE | Non-explosive Demolition Products',description:'CRACKAMITE non-explosive demolition products from Ahuja Corporation. Contact the team for product selection and safety documentation.',active:'/solutions/',body:pageHero({title:'CRACKAMITE',eyebrow:'Non-explosive demolition products',intro:'CRACKAMITE is an expansive, non-explosive demolition product for controlled rock and concrete removal. Contact Ahuja Group for product selection and current safety documentation.',trail:[['Solutions','/solutions/'],['CRACKAMITE']],action:button('Product enquiry',enquiry('equipment','CRACKAMITE'))})+`<section class="section"><div class="wrap"><h2>Product information</h2><p>For professional industrial and construction applications. Consult the manufacturer and current safety data sheet before use.</p>${button('Contact our team','/contact/')}${button('Manufacturer website','https://www.crackamite.com/','outline')}</div></section>`+contactBand()});
-await writePage('/faq/',{title:'Industrial equipment and project FAQs',description:'Answers to common questions about Ahuja Group equipment selection, industrial piping projects, technical catalogues, enquiries and service support.',active:'',body:pageHero({title:'Frequently asked questions',eyebrow:'Industrial equipment and support',trail:[['FAQs']]})+`<section class="section"><div class="wrap"><div class="decision-list"><div><h2>Is Ahuja Group an authorised HANGCHA dealer in Jaipur?</h2><p>Yes. Ahuja Corporation Pvt. Ltd. (Ahuja Group) is an authorised HANGCHA dealer, partner and supplier based in Jaipur, Rajasthan. See our <a href="/solutions/hangcha-forklifts/">HANGCHA forklift range and dealership information</a> for equipment selection and quotations.</p></div><div><h2>Which industrial systems are available?</h2><p>Explore <a href="/solutions/">industrial solutions</a> for compressed air and water piping, compressors, automation, hydraulics, material handling and aerial access equipment.</p></div><div><h2>What information is required for equipment selection?</h2><p>Provide the application, required capacity or flow, operating pressure where applicable, dimensions, site location and quantity. Model-specific limits must be checked against current manufacturer information.</p></div><div><h2>Where can I find TUFIT catalogues?</h2><p>See the <a href="/solutions/tufit-hydraulic-fittings/">TUFIT product families</a> and <a href="https://www.tufit.com/downloads">manufacturer catalogues</a>.</p></div><div><h2>How do I request installation or maintenance support?</h2><p>Review <a href="/services/">services and support</a> or <a href="/contact/">contact the team</a> with the equipment and site details.</p></div></div></div></section>`});
+const faqGroups = [
+  [
+    "hangcha",
+    "HANGCHA forklifts — dealership, selection and quotations",
+    [
+      [
+        "Is Ahuja Group an authorised HANGCHA dealer in Jaipur?",
+        "Yes. Ahuja Corporation Pvt. Ltd. (Ahuja Group) is an authorised HANGCHA dealer, partner and supplier based in Jaipur, Rajasthan. Customers can contact our Jaipur team for forklift selection, technical information and quotations. <a href=\"/solutions/hangcha-forklifts/\">Explore HANGCHA forklifts and dealership information.</a>"
+      ],
+      [
+        "Where can I buy HANGCHA forklifts in Jaipur or Rajasthan?",
+        "Contact Ahuja Group at our Jaipur office for HANGCHA forklift enquiries. Discuss your application, preferred model and delivery location with our team. <a href=\"/contact/\">View our office locations and contact details.</a>"
+      ],
+      [
+        "Does Ahuja Group supply HANGCHA forklifts as well as DINGLI and StackEasy equipment?",
+        "Yes. HANGCHA is part of our material handling portfolio alongside DINGLI aerial work platforms and StackEasy material handling equipment. Each brand has its own product range: HANGCHA forklifts and warehouse equipment, DINGLI aerial access platforms, and StackEasy handling equipment."
+      ],
+      [
+        "What HANGCHA equipment can I enquire about?",
+        "Our <a href=\"/solutions/hangcha-forklifts/\">HANGCHA catalogue</a> covers electric, lithium-ion, diesel and LPG forklifts, reach trucks, pallet trucks, stackers, order pickers and other warehouse handling equipment. Model availability is confirmed for each enquiry."
+      ],
+      [
+        "How do I choose between electric, lithium-ion, diesel and LPG forklifts?",
+        "Consider duty cycle, indoor or outdoor use, ventilation, load, lifting height, charging or refuelling facilities and site safety requirements. Our team can help compare suitable configurations using current manufacturer specifications."
+      ],
+      [
+        "How can I select the right forklift capacity and lift height?",
+        "Provide the maximum load weight, load dimensions and centre, required lift height, aisle width, surface conditions and attachment requirements. Final capacity must be checked against the manufacturer’s load chart for the exact configuration."
+      ],
+      [
+        "Where can I find HANGCHA technical specifications and model details?",
+        "See the <a href=\"/solutions/hangcha-forklifts/technical-specifications/\">technical specifications</a>, <a href=\"/solutions/hangcha-forklifts/model-number-guide/\">model number guide</a> and <a href=\"/solutions/hangcha-forklifts/forklift-classification/\">forklift classification</a> on our website. Confirm current manufacturer data before ordering."
+      ],
+      [
+        "How much does a HANGCHA forklift cost?",
+        "Prices depend on model, capacity, mast, power source, attachments and delivery requirements. Contact Ahuja Group for a quotation for your specific configuration; catalogue information is not a fixed price offer."
+      ],
+      [
+        "Can I enquire about HANGCHA spare parts, warranty or service support?",
+        "Contact our team with the model, serial number, operating location and requirement. We will confirm the available support, applicable warranty terms and spare-part arrangements for the specific equipment."
+      ],
+      [
+        "How can I request a HANGCHA quotation from Ahuja Group?",
+        "Use our <a href=\"/contact/?type=equipment&amp;interest=HANGCHA#enquire\">equipment enquiry form</a> with your capacity, lift height, power preference, quantity and delivery location. Our team will discuss suitable options and commercial terms."
+      ]
+    ]
+  ],
+  [
+    "handling",
+    "Material handling and aerial access",
+    [
+      [
+        "Where can I enquire about DINGLI scissor lifts and boom lifts?",
+        "Explore <a href=\"/solutions/aerial-work-platforms/\">DINGLI aerial work platforms</a> and contact Ahuja Group in Jaipur. Share the working height, platform load, outreach, access constraints and ground conditions."
+      ],
+      [
+        "What StackEasy material handling equipment is available?",
+        "Our <a href=\"/solutions/material-handling/\">StackEasy catalogue</a> includes pallet trucks, stackers, scissor lift tables and other handling solutions. Confirm the model and availability for your application."
+      ],
+      [
+        "What is the difference between a forklift, stacker and aerial work platform?",
+        "Forklifts move and lift loads; stackers are commonly used for pallet stacking in warehouse applications; aerial work platforms are designed to position personnel for elevated work. Select equipment according to its intended use and manufacturer limits."
+      ]
+    ]
+  ],
+  [
+    "fluid",
+    "TUFIT hydraulic fittings and fluid conveyance",
+    [
+      [
+        "Where can I buy TUFIT hydraulic fittings in Jaipur?",
+        "Ahuja Corporation Pvt. Ltd. supplies <a href=\"/solutions/tufit-hydraulic-fittings/\">TUFIT hydraulic fittings and fluid conveyance solutions</a> from Jaipur. Send the fitting designation, material, tube size, thread, pressure and quantity for selection and quotation."
+      ],
+      [
+        "Where can I find TUFIT catalogues?",
+        "See our <a href=\"/solutions/tufit-hydraulic-fittings/\">TUFIT product families</a> and the <a href=\"https://www.tufit.com/downloads\">manufacturer catalogues</a>."
+      ],
+      [
+        "What information is needed for a hydraulic fitting quotation?",
+        "Provide the application, operating pressure and temperature, fluid, tube outside diameter, thread type, material and quantities. Compatibility and pressure ratings must be checked for the complete assembly."
+      ]
+    ]
+  ],
+  [
+    "automation",
+    "FESTO, compressors and industrial piping",
+    [
+      [
+        "Where can I enquire about FESTO pneumatic products in Jaipur?",
+        "Ahuja Group provides <a href=\"/solutions/pneumatic-automation/\">FESTO pneumatic automation enquiries</a>, including actuators, valves and air preparation. Share the part number or application details for selection."
+      ],
+      [
+        "Does Ahuja Group offer compressed air piping systems?",
+        "Explore <a href=\"/solutions/compressed-air-piping/\">compressed air piping systems</a>, including QuickAir and associated product families. Discuss required flow, pressure, pipe route, site conditions and project scope with our team."
+      ],
+      [
+        "Where can I enquire about industrial water and process piping?",
+        "See our <a href=\"/solutions/industrial-water-piping/\">industrial water and process piping solutions</a>. Provide fluid, flow, pressure, temperature, layout and installation requirements."
+      ],
+      [
+        "Where can I enquire about ANEST IWATA air compressors?",
+        "Visit our <a href=\"/solutions/air-compressors/\">air compressor solutions</a> page for equipment information and enquiries. Share the required flow, pressure, duty cycle and air quality requirements."
+      ],
+      [
+        "What is CRACKAMITE used for?",
+        "Explore <a href=\"/solutions/crackamite/\">CRACKAMITE non-explosive demolition solutions</a> for suitable applications. Follow the manufacturer’s safety instructions and consult qualified personnel for site-specific requirements."
+      ]
+    ]
+  ],
+  [
+    "company",
+    "Company, catalogues and enquiries",
+    [
+      [
+        "Where is Ahuja Group located?",
+        "Ahuja Corporation Pvt. Ltd. is based in Jaipur, Rajasthan. Our head office is in Prahladpura Industrial Area. See <a href=\"/contact/\">contact details and office locations</a> for the appropriate enquiry."
+      ],
+      [
+        "Which industrial systems are available?",
+        "Explore <a href=\"/solutions/\">industrial solutions</a> for compressed air and water piping, compressors, automation, hydraulics, material handling and aerial access equipment."
+      ],
+      [
+        "What information is required for equipment selection?",
+        "Provide the application, required capacity or flow, operating pressure where applicable, dimensions, site location and quantity. Model-specific limits must be checked against current manufacturer information."
+      ],
+      [
+        "How do I request installation or maintenance support?",
+        "Review <a href=\"/services/\">services and support</a> or <a href=\"/contact/\">contact the team</a> with the equipment and site details. Scope and availability are confirmed for each request."
+      ],
+      [
+        "Where can I download industrial equipment catalogues?",
+        "Visit the <a href=\"/downloads/\">catalogues and technical downloads</a> page to access manufacturer resources and product information."
+      ]
+    ]
+  ]
+];
+function buildFaq(){
+ return pageHero({title:'Frequently asked questions',eyebrow:'Ahuja Group · Jaipur, Rajasthan',intro:'Find answers about our authorised HANGCHA dealership, forklift selection, industrial equipment, technical catalogues and quotation enquiries.',trail:[['FAQs']],action:button('Contact our team','/contact/')})+
+ `<section class="section"><div class="wrap"><h2>Browse questions by topic</h2><div class="section-links">${faqGroups.map(([id,label])=>`<a href="#faq-${id}">${escape(label)}</a>`).join('')}</div></div></section>`+
+ faqGroups.map(([id,label,questions],i)=>`<section class="section${i%2?' section--tinted':''}" id="faq-${id}"><div class="wrap">${sectionHead({title:label})}<div class="decision-list">${questions.map(([q,a],n)=>`<div id="faq-${id}-${n+1}"><h3>${escape(q)}</h3><p>${a}</p></div>`).join('')}</div>${id==='hangcha'? `<div class="section-actions">${button('Explore HANGCHA forklifts',hcRoot)}${button('Request a HANGCHA quotation',hcEnquiry(),'outline')}</div>`:''}</div></section>`).join('')+contactBand();
+}
+await writePage('/faq/',{title:'HANGCHA Dealer & Industrial Equipment FAQs',description:'Ahuja Group Jaipur answers questions about authorised HANGCHA dealership, forklift selection, TUFIT fittings, FESTO, DINGLI and industrial equipment.',active:'',body:buildFaq()});
 for(const p of productFamilies)await writePage('/solutions/'+p.slug+'/',{title:p.title,description:p.description,active:'/solutions/',body:buildProductFamily(p),...(p.image?{image:p.image}:{})});
 const corporatePages=[
  ['history','Our Story – Company History and Milestones','Ahuja Group’s development from component manufacturing in Jaipur to industrial system supply and installation.',listTable(['Year','Milestone'],milestones)+`<h2>Our beginnings</h2><p>The Ahuja family's entrepreneurial history includes businesses in mining, pharmaceuticals and dry cleaning. After relocating to Jaipur in 1947, the family established new enterprises. Er. Virendra Kumar Ahuja studied engineering at BIT Mesra, taught briefly and gained industrial experience at Capstan Meters before founding Ahuja Industries in 1970.</p><h2>Vision and mission</h2><p>Develop dependable industrial systems and support customers through engineering, transparent communication, energy efficiency and service coverage. Our vision is to be a trusted industrial solutions partner for factories across India.</p><h2>National presence</h2><p>Serving more than 4,000 customers across over 12 states and 30 cities, with engineering, project management, sales and service teams.</p><h2>Core values</h2><p>Continuous improvement, accountability, integrity, long-term thinking, empowerment and determination.</p><h2>Corporate identity</h2><p>The Ahuja Group logo draws inspiration from Lord Ganesha. Introduced in 1997, the design combines traditional symbolism with vermilion, blue and grey. It reflects leadership, wisdom and responsible business.</p>`],
