@@ -1,0 +1,107 @@
+name: IndexNow - production updates
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/indexnow.yml'
+  deployment_status:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Restore last successfully submitted snapshot
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: .indexnow-state.json
+          key: indexnow-live-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-live-v1-
+      - name: Compare live sitemap pages and submit changed URLs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, json, pathlib, time, urllib.request, urllib.error, urllib.parse, xml.etree.ElementTree as ET
+
+          host = 'www.ahujagroup.site'
+          origin = 'https://' + host
+          key = '19ef4c4de0ae480b9c8c7e566857fa35'
+          key_url = origin + '/' + key + '.txt'
+          state = pathlib.Path('.indexnow-state.json')
+          old = json.loads(state.read_text()) if state.exists() else {}
+
+          def fetch(url, etag=None):
+              headers = {'User-Agent': 'AhujaGroup-IndexNow/1.0', 'Accept-Encoding': 'identity'}
+              if etag:
+                  headers['If-None-Match'] = etag
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=25) as response:
+                          if response.geturl() != url:
+                              raise RuntimeError('Unexpected redirect: ' + url)
+                          return response.read(), response.headers.get('ETag')
+                  except urllib.error.HTTPError as error:
+                      if error.code == 304 and etag:
+                          return None, etag
+                      if error.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                          raise
+                  except (OSError, TimeoutError):
+                      if attempt == 2:
+                          raise
+                  time.sleep(2 ** attempt)
+
+          if fetch(key_url)[0].decode().strip() != key:
+              raise RuntimeError('Public IndexNow verification key mismatch')
+          sitemap = fetch(origin + '/sitemap.xml')[0]
+          ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          urls = sorted({item.text.strip() for item in ET.fromstring(sitemap).findall('s:url/s:loc', ns) if item.text})
+          if origin + '/' not in urls or not urls:
+              raise RuntimeError('Unexpected empty sitemap or missing homepage')
+          if any(urllib.parse.urlsplit(url).scheme != 'https' or urllib.parse.urlsplit(url).netloc != host for url in urls):
+              raise RuntimeError('Sitemap contains an unexpected host')
+
+          def snapshot(url):
+              previous = old.get(url, {})
+              body, etag = fetch(url, previous.get('etag'))
+              if body is None:
+                  return url, previous
+              return url, {'sha256': hashlib.sha256(body).hexdigest(), 'etag': etag}
+
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              current = dict(pool.map(snapshot, urls))
+          changed = sorted(url for url in current if current[url]['sha256'] != old.get(url, {}).get('sha256'))
+          removed = sorted(set(old) - set(current))
+          # Only notify deletions confirmed by a 404 or 410 on the live site.
+          for url in removed:
+              if urllib.parse.urlsplit(url).netloc != host:
+                  raise RuntimeError('Unexpected host in saved snapshot')
+              try:
+                  fetch(url)
+              except urllib.error.HTTPError as error:
+                  if error.code in (404, 410):
+                      changed.append(url)
+                  else:
+                      raise
+          for start in range(0, len(changed), 10000):
+              payload = {'host': host, 'key': key, 'keyLocation': key_url, 'urlList': changed[start:start+10000]}
+              request = urllib.request.Request('https://api.indexnow.org/indexnow', data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json; charset=utf-8'}, method='POST')
+              with urllib.request.urlopen(request, timeout=45) as response:
+                  if response.status not in (200, 202):
+                      raise RuntimeError('Unexpected IndexNow status: ' + str(response.status))
+                  print('IndexNow HTTP', response.status, '- submitted', len(payload['urlList']), 'URLs')
+          state.write_text(json.dumps(current, sort_keys=True))
+          print('Live sitemap:', len(urls), 'URLs. Notifications sent:', len(changed))
+          PY
+      - name: Save successful snapshot
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: .indexnow-state.json
+          key: indexnow-live-v1-${{ github.run_id }}-${{ github.run_attempt }}
