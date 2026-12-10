@@ -42,6 +42,369 @@ const hangchaNewsDate='2026-12-10';
 // Add an approved, non-confidential certificate asset here only after receiving publication permission.
 // Example configuration fields: file (relative to src/assets), title, issuer, scope, validity, allowDownload.
 const hangchaAuthorisationCertificate=null;
+const brandProfiles=[
+  {
+    "key": "tufit",
+    "name": "TUFIT",
+    "logo": "TUFIT",
+    "role": "Hydraulic fittings manufacturer",
+    "basis": "Ahuja Group's manufacturing history records TUFIT hydraulic fitting production since 1973.",
+    "url": "/solutions/tufit-hydraulic-fittings/",
+    "source": "https://www.tufit.com/",
+    "sourceLabel": "TUFIT manufacturer website",
+    "products": "Hydraulic and instrumentation tube fittings, adaptors, hose fittings and assemblies, tube clamps, seamless tubes and fluid conveyance components.",
+    "applications": "Machine tools, industrial hydraulics, fluid power, OEM machinery, instrumentation and maintenance.",
+    "selection": "Provide part number or drawing, tube outside diameter, thread and sealing standard, material, pressure, temperature, fluid and quantity. Verify the complete assembly rating and compatibility.",
+    "questions": [
+      [
+        "Where are TUFIT hydraulic fittings manufactured?",
+        "Ahuja Group manufactures TUFIT hydraulic fittings in Jaipur, Rajasthan. Manufacturing under the TUFIT name began in 1973."
+      ],
+      [
+        "Can I request an equivalent hydraulic fitting?",
+        "Send the original part number, connection standard, dimensions, material and working conditions. Equivalence must be checked technically before ordering."
+      ],
+      [
+        "Where can I obtain technical catalogues?",
+        "The TUFIT manufacturer website provides technical catalogues; contact our team for application-specific selection."
+      ]
+    ]
+  },
+  {
+    "key": "festo",
+    "name": "FESTO",
+    "logo": "FESTO",
+    "role": "Authorised dealer and automation partner",
+    "basis": "Company records document the FESTO dealership from 2000 and official partner recognition.",
+    "url": "/solutions/pneumatic-automation/",
+    "source": "https://ahujagroup.in/industrial-solutions/festo/",
+    "sourceLabel": "Published company dealership information",
+    "manufacturer": "https://www.festo.com/",
+    "products": "Pneumatic cylinders and actuators, directional valves, valve terminals, air preparation, vacuum technology, sensors, electric automation and motion control.",
+    "applications": "Industrial automation, assembly, packaging, machine building and motion control.",
+    "selection": "Provide FESTO part number, operating pressure, force, stroke, mounting, cycle rate, electrical interface and quantity as applicable.",
+    "links": [
+      [
+        "Cylinders and actuators",
+        "/solutions/festo-actuators/"
+      ],
+      [
+        "Valves and valve terminals",
+        "/solutions/festo-valves/"
+      ],
+      [
+        "Air preparation",
+        "/solutions/festo-air-preparation/"
+      ]
+    ],
+    "questions": [
+      [
+        "Who is an authorised FESTO dealer in Jaipur?",
+        "Ahuja Group is a FESTO dealer and automation partner in Jaipur; our dealership history and recognition are documented in company records."
+      ],
+      [
+        "Can I enquire about replacement FESTO components?",
+        "Provide the complete model or part number and operating conditions so our team can check the appropriate component and availability."
+      ],
+      [
+        "What is needed to select a pneumatic cylinder or valve?",
+        "For a cylinder, share force, stroke, pressure and mounting. For a valve, share function, flow, port size, actuation and voltage."
+      ]
+    ]
+  },
+  {
+    "key": "hangcha",
+    "name": "HANGCHA",
+    "logo": "HANGCHA",
+    "role": "Authorised dealer, business partner and supplier",
+    "basis": "Ahuja Group's official partnership announcement records this relationship; the authorisation certificate will be published when supplied and approved.",
+    "url": "/solutions/hangcha-forklifts/",
+    "source": "/news/hangcha-authorised-dealership/",
+    "sourceLabel": "Official company partnership announcement",
+    "manufacturer": "https://www.hcforklift.com/",
+    "products": "Electric, lithium-ion, diesel and LPG forklifts, reach trucks, pallet trucks, stackers, order pickers and warehouse equipment.",
+    "applications": "Factory logistics, warehouses, loading areas, pallet movement and storage.",
+    "selection": "Provide load weight and centre, lift height, aisle width, duty cycle, surface conditions, power preference and delivery location. Confirm model-specific capacity and availability.",
+    "links": [
+      [
+        "Forklift classification",
+        "/solutions/hangcha-forklifts/forklift-classification/"
+      ],
+      [
+        "Technical specifications",
+        "/solutions/hangcha-forklifts/technical-specifications/"
+      ],
+      [
+        "Dealership FAQs",
+        "/faq/#faq-hangcha"
+      ]
+    ],
+    "questions": [
+      [
+        "Is Ahuja Group an authorised HANGCHA dealer?",
+        "Yes. Ahuja Corporation Pvt. Ltd. is an authorised HANGCHA dealer, partner and supplier based in Jaipur, Rajasthan."
+      ],
+      [
+        "How do I select a forklift for my warehouse?",
+        "Share load dimensions, weight, lifting height, aisle width and duty cycle; our team will discuss suitable configurations."
+      ],
+      [
+        "How can I obtain a forklift quotation?",
+        "Contact our Jaipur team with the required model or operating requirements, quantity and delivery location."
+      ]
+    ]
+  },
+  {
+    "key": "dingli",
+    "name": "DINGLI",
+    "logo": "Dingli",
+    "role": "Authorised dealer and supplier of aerial work platforms",
+    "basis": "The published company DINGLI page records appointment by Dingli AWP India Private Limited for sales, service and parts.",
+    "url": "/solutions/aerial-work-platforms/",
+    "source": "https://ahujagroup.in/industrial-solutions/dingli-aerial-work-platform/",
+    "sourceLabel": "Published dealership certificate and product information",
+    "products": "Electric and rough-terrain scissor lifts, articulating and telescopic boom lifts, vertical access equipment and stock pickers.",
+    "applications": "Industrial maintenance, installation, construction and elevated personnel access.",
+    "selection": "Provide working height, horizontal outreach, platform load, indoor or outdoor environment, ground conditions, access width, power and project duration.",
+    "questions": [
+      [
+        "Who supplies DINGLI scissor lifts and boom lifts in Jaipur?",
+        "Ahuja Group is an authorised DINGLI dealer and supplier based in Jaipur."
+      ],
+      [
+        "Can I enquire about rental, purchase or financing?",
+        "Our team can discuss purchase and rental-related requirements. Availability and financing or buy-back terms depend on the equipment and applicable programme approval."
+      ],
+      [
+        "What is the difference between working height and platform height?",
+        "Platform height is the elevation of the platform; working height includes the reach allowance used by the manufacturer. Compare both figures for the selected model."
+      ]
+    ]
+  },
+  {
+    "key": "stackeasy",
+    "name": "StackEasy",
+    "logo": "StackEasy",
+    "role": "Authorised material handling partner and supplier",
+    "basis": "Ahuja Group's published StackEasy equipment page identifies the company as an authorised partner; company history records introduction of the range in 2002.",
+    "url": "/solutions/material-handling/",
+    "source": "https://ahujagroup.in/material-handling-equipment/",
+    "sourceLabel": "Published company partnership and equipment information",
+    "products": "Manual, semi-electric and electric stackers, pallet trucks, lift tables, trolleys, drum handling equipment, attachments, castors and spares.",
+    "applications": "Pallet movement, goods handling, material positioning, factory stores and warehousing.",
+    "selection": "Provide load weight, pallet size and entry, lifting height, aisle width, floor condition, travel distance and operating frequency.",
+    "questions": [
+      [
+        "Where can I buy StackEasy pallet trucks and stackers?",
+        "Ahuja Group is an authorised StackEasy partner and supplier in Jaipur."
+      ],
+      [
+        "When should I select a manual or powered stacker?",
+        "Consider operating frequency, travel distance, load, lift height and operator effort; check model-specific limits before selection."
+      ],
+      [
+        "Can I enquire about wheels, attachments and spares?",
+        "Yes. Provide the equipment code, dimensions, load and operating conditions for a compatibility and availability check."
+      ]
+    ]
+  },
+  {
+    "key": "anest-iwata",
+    "name": "ANEST IWATA",
+    "logo": "Anest Iwata",
+    "role": "Authorised air compressor dealer in Rajasthan",
+    "basis": "Company records document the dealership from 2023 and published compressor dealership and sales recognition.",
+    "url": "/solutions/air-compressors/",
+    "source": "https://ahujagroup.in/industrial-solutions/anest-iwata-air-compressor/",
+    "sourceLabel": "Published Rajasthan dealership information",
+    "products": "Oil-free and lubricated screw, scroll and reciprocating air compressors, vacuum pumps, dryers, filters, spare parts and maintenance support.",
+    "applications": "Manufacturing, process utilities, pneumatic equipment and compressed air systems.",
+    "selection": "Provide required delivered airflow, pressure, duty cycle, air quality, electrical supply, operating environment and maintenance needs.",
+    "links": [
+      [
+        "Screw compressor enquiries",
+        "/solutions/anest-iwata-screw-compressors/"
+      ]
+    ],
+    "questions": [
+      [
+        "Who is an authorised ANEST IWATA dealer in Rajasthan?",
+        "Ahuja Group is an authorised ANEST IWATA dealer for Rajasthan, operating from Jaipur."
+      ],
+      [
+        "How do I choose an oil-free or lubricated compressor?",
+        "Assess process air-quality requirements, delivered flow, pressure, duty and total operating cost. Confirm the required treatment and filtration with the technical team."
+      ],
+      [
+        "Can I enquire about compressor spares and AMC?",
+        "Yes. Share the compressor model, serial number, operating hours, location and service requirements; scope and availability are confirmed per enquiry."
+      ]
+    ]
+  },
+  {
+    "key": "quickair",
+    "name": "QuickAir",
+    "logo": "QuickAir",
+    "role": "Authorised piping dealer and installation partner",
+    "basis": "Published company records identify Ahuja Group as a QuickAir authorised channel partner and aluminium piping installation partner.",
+    "url": "/solutions/quickair-aluminium-piping/",
+    "source": "https://ahujagroup.in/quickair-aluminium-air-pipeline/",
+    "sourceLabel": "Published QuickAir dealership information",
+    "products": "Modular aluminium and stainless steel compressed air pipelines, compatible fittings, valves, manifolds, brackets and drainage accessories.",
+    "applications": "Factory compressed air distribution, plant mains, machine drops and utility networks.",
+    "selection": "Provide compressor flow, working pressure, network length, permitted pressure drop, layout, air quality and operating conditions. Confirm component ratings for the selected system.",
+    "links": [
+      [
+        "Stainless steel piping",
+        "/solutions/quickair-stainless-steel-piping/"
+      ],
+      [
+        "Turnkey compressed air piping",
+        "/solutions/compressed-air-piping/"
+      ]
+    ],
+    "questions": [
+      [
+        "Is Ahuja Group an authorised QuickAir dealer?",
+        "Yes. Ahuja Group is a QuickAir authorised channel partner and aluminium piping installation partner, as documented in its published company information."
+      ],
+      [
+        "How do I select a compressed air pipeline diameter?",
+        "Sizing depends on actual flow, pressure, length, fittings, acceptable pressure drop and future demand. Share the plant layout for engineering assessment."
+      ],
+      [
+        "Can I enquire about installation and commissioning?",
+        "Ahuja Group provides turnkey piping project enquiries including design, supply, installation, testing and commissioning."
+      ]
+    ]
+  },
+  {
+    "key": "kpt",
+    "name": "KPT",
+    "logo": "KPT",
+    "role": "Authorised Greentherm and Pneumato piping dealer",
+    "basis": "Published company records identify the Greentherm and Pneumato PPR dealership, added in 2024.",
+    "url": "/solutions/industrial-water-piping/",
+    "source": "https://ahujagroup.in/kpt-ppr-pipe/",
+    "sourceLabel": "Published KPT Greentherm dealership information",
+    "products": "KPT Greentherm PPR water pipes and fittings, and KPT Pneumato piping for industrial compressed air networks.",
+    "applications": "Chilled, hot and process water systems and suitable compressed air distribution networks.",
+    "selection": "Provide fluid, flow, operating and design pressure, temperature, route, joining requirements and application. Select the correct brand system and manufacturer-rated components.",
+    "links": [
+      [
+        "KPT Pneumato compressed air piping",
+        "/solutions/kpt-pneumato-air-piping/"
+      ]
+    ],
+    "questions": [
+      [
+        "Is Ahuja Group a KPT dealer in Jaipur?",
+        "Yes. Ahuja Group is an authorised KPT dealer for Greentherm and Pneumato systems, as documented in its company records."
+      ],
+      [
+        "What is the difference between Greentherm and Pneumato?",
+        "Greentherm is offered for water piping applications and Pneumato for compressed air distribution. Use the system specified for the actual application and operating conditions."
+      ],
+      [
+        "Can Ahuja Group supply and install PPR piping?",
+        "Contact our engineering team for project-specific design, supply and installation scope."
+      ]
+    ]
+  },
+  {
+    "key": "unipro",
+    "name": "UNIPRO",
+    "logo": "Unipro",
+    "role": "Registered composite piping dealer",
+    "basis": "Published company dealership records identify Ahuja Group as a registered Unipro dealer; the piping division was introduced in 2022.",
+    "url": "/solutions/unipro-composite-piping/",
+    "source": "https://ahujagroup.in/mlc-pipe-compressed-air/",
+    "sourceLabel": "Published Unipro piping and dealership information",
+    "products": "PneuAir aluminium-polyethylene multilayer composite pipes, compression fittings and compatible branch connections.",
+    "applications": "Industrial compressed air distribution and compatible utility gas networks.",
+    "selection": "Share medium, pressure, temperature, flow, pipe route, connection requirements and installation environment. Confirm application compatibility and ratings.",
+    "questions": [
+      [
+        "Where can I enquire about Unipro composite pipes in Jaipur?",
+        "Ahuja Group is a registered Unipro dealer operating from Jaipur."
+      ],
+      [
+        "What is multilayer composite piping?",
+        "The documented Unipro PneuAir range uses a multilayer construction with an aluminium barrier and compatible fittings."
+      ],
+      [
+        "How do I select the correct composite pipe?",
+        "Provide the medium, design conditions, flow and layout; select components according to current manufacturer ratings."
+      ]
+    ]
+  },
+  {
+    "key": "crackamite",
+    "name": "CRACKAMITE",
+    "role": "Professional product enquiries and supply",
+    "basis": "The existing Ahuja Group product page describes CRACKAMITE enquiries; no separate authorised dealership claim is made.",
+    "url": "/solutions/crackamite/",
+    "source": "https://www.crackamite.com/",
+    "sourceLabel": "Manufacturer website",
+    "products": "Non-explosive expansive demolition products and associated technical and safety documentation.",
+    "applications": "Professional rock and concrete removal projects where appropriate.",
+    "selection": "Contact the team and qualified professionals to assess site suitability, regulatory requirements and current manufacturer safety documentation.",
+    "questions": [
+      [
+        "Where can I enquire about CRACKAMITE in Jaipur?",
+        "Contact Ahuja Group's Jaipur team for product enquiries and current safety documentation."
+      ],
+      [
+        "Where can I obtain current safety information?",
+        "Request the manufacturer’s current technical documentation and safety data sheet before any professional use."
+      ],
+      [
+        "Can suitability be confirmed from the website alone?",
+        "No. Site conditions and professional assessment determine suitability; follow applicable safety requirements."
+      ]
+    ]
+  },
+  {
+    "key": "industrial-epc",
+    "name": "Industrial EPC",
+    "role": "Engineering, supply and turnkey installation services",
+    "basis": "The existing company project portfolio and service records document industrial piping and engineering activities.",
+    "url": "/solutions/",
+    "source": "/projects/",
+    "sourceLabel": "Ahuja Group project portfolio",
+    "products": "Industrial compressed air and water piping, engineering, equipment selection, procurement, installation, testing, commissioning and maintenance enquiries.",
+    "applications": "Manufacturing facilities, utilities, industrial expansion, plant upgrades and distribution systems.",
+    "selection": "Provide project location, layout, design requirements, scope boundaries, operating conditions, schedule and acceptance criteria.",
+    "links": [
+      [
+        "Compressed air piping",
+        "/solutions/compressed-air-piping/"
+      ],
+      [
+        "Industrial water piping",
+        "/solutions/industrial-water-piping/"
+      ],
+      [
+        "Services and support",
+        "/services/"
+      ]
+    ],
+    "questions": [
+      [
+        "Does Ahuja Group provide turnkey industrial piping projects?",
+        "Yes. Our engineering team handles design, supply, installation, testing and commissioning enquiries for industrial piping systems."
+      ],
+      [
+        "Where can I review completed project references?",
+        "Browse the existing project portfolio for applications and locations documented by Ahuja Group."
+      ],
+      [
+        "What information is required for an EPC quotation?",
+        "Provide the project scope, layout, utilities, operating conditions, schedule, site location and technical acceptance criteria."
+      ]
+    ]
+  }
+];
 const routes = [];
 const seoPages = new Map();
 const assets = new Set();
@@ -123,6 +486,8 @@ function footer() {
     <div><h3>Explore</h3><nav aria-label="Footer navigation"><ul>
       ${navigation.filter(([, href]) => href !== '/search/').map(([title, href]) => `<li><a href="${href}">${title}</a></li>`).join('\n')}
       <li><a href="/company/history/">Our Story</a></li>
+      <li><a href="/brands/">Brands &amp; dealerships</a></li>
+      <li><a href="/resources/industrial-equipment-selection/">Equipment selection guide</a></li>
       <li><a href="/news/">Company news</a></li>
       <li><a href="/company/facilities/">Our Facilities</a></li>
       <li><a href="/contact/">Contact Ahuja Group</a></li>
@@ -225,7 +590,7 @@ function customerDirectory(full=false){
 
 function companyResources(){
  const leadership=[['V.K. Ahuja','Founder'],['Lalit Ahuja','Managing Director'],['Komal Ahuja','Business Unit Head'],['Pranav Ahuja','Business Unit Head']];
- const links=[['Our story','/company/history/','Read the founding story, milestones, mission and values.'],['Our facilities','/company/facilities/','Explore our Jaipur offices, warehousing and service infrastructure.'],['Awards & dealership certificates','/company/awards/','Awards, recognition and dealership information.'],['Exhibitions & events','/company/events/','Explore the group’s industry exhibitions and trade events.'],['Industry memberships','/company/associations/','Discover professional and industry associations.'],['Customer testimonials','https://ahujagroup.in/our-customers/','Customer feedback and testimonials.']];
+ const links=[['Our story','/company/history/','Read the founding story, milestones, mission and values.'],['Brands & dealerships','/brands/','Explore our brand relationships, product ranges and dealership information.'],['Our facilities','/company/facilities/','Explore our Jaipur offices, warehousing and service infrastructure.'],['Awards & dealership certificates','/company/awards/','Awards, recognition and dealership information.'],['Exhibitions & events','/company/events/','Explore the group’s industry exhibitions and trade events.'],['Industry memberships','/company/associations/','Discover professional and industry associations.'],['Customer testimonials','https://ahujagroup.in/our-customers/','Customer feedback and testimonials.']];
  return `<section class="section"><div class="wrap">${sectionHead({eyebrow:'Our team',title:'Leadership and expertise.'})}<div class="leadership-grid">${leadership.map(([n,r])=>`<article><h3>${escape(n)}</h3><p>${escape(r)}</p></article>`).join('')}</div><p class="source-note"><a href="/company/leadership/">Our leadership</a></p></div></section><section class="section section--tinted"><div class="wrap">${sectionHead({eyebrow:'Company information',title:'Explore Ahuja Group.'})}<div class="resource-grid">${links.map(([n,u,d])=>`<a href="${u}"><h3>${escape(n)}</h3><p>${escape(d)}</p><span>Explore</span></a>`).join('')}</div></div></section>`;
 }
 function trustSection(){
@@ -301,7 +666,7 @@ function associationsSection(full=false){
 function hangchaDealerSection(){return `<section class="section" aria-label="Authorised HANGCHA dealership"><div class="wrap"><div class="detail-copy"><p class="eyebrow">HANGCHA · Ahuja Group · Jaipur</p><h2>Authorised HANGCHA dealer, partner and supplier in Jaipur, Rajasthan</h2><p>Ahuja Corporation Pvt. Ltd. (Ahuja Group) is an authorised dealer, partner and supplier of HANGCHA forklifts and material handling equipment, alongside its existing industrial equipment brands, including DINGLI and StackEasy. Customers in Jaipur and Rajasthan can contact our team for electric, lithium-ion, diesel and LPG forklifts, reach trucks, pallet trucks and equipment quotations.</p><div class="section-actions">${button('HANGCHA forklift range and dealership','/solutions/hangcha-forklifts/')}${button('Contact our Jaipur team',hcEnquiry(),'outline')}${button('HANGCHA dealership FAQs','/faq/#faq-hangcha','outline')}${button('Official partnership announcement',hangchaNewsPath,'outline')}</div></div></div></section>`;}
 function buildHome() {
  return `${stackerShowcase()}
- <section class="brand-section" aria-label="Our brands"><div class="wrap"><p class="eyebrow">Our brands and technology partners</p>${brandIndex()}</div></section>
+ <section class="brand-section" aria-label="Our brands"><div class="wrap"><p class="eyebrow">Our brands and technology partners</p>${brandIndex()}<div class="section-actions">${button('Brands, dealerships and technology partners','/brands/','outline')}</div></div></section>
  ${verticalIndex()}${hangchaDealerSection()}${companyHighlightsSection()}
  <section class="proof-strip"><div class="wrap proof-grid"><div class="proof-item"><strong>1970</strong><span>Year established</span></div><div class="proof-item">${countMetric('120+')}<span>Piping projects</span></div><div class="proof-item">${countMetric(company.metrics.projectStates)}<span>Project coverage across states</span></div><div class="proof-item"><strong>${company.certification}</strong><span>Quality management</span></div></div></section>
  <section class="section" id="featured-project"><div class="wrap">${featureProject(featuredProjects[0])}<div class="section-actions">${button('View all projects','/projects/','outline')}</div></div></section>
@@ -515,7 +880,9 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   const siteTitle = path === '/' ? 'Ahuja Group | Industrial Piping, Hydraulics & Automation | Jaipur' : `${title} | ${name}`;
   const thumbnail = imagePath(image);
   const noindex = page === 'error' || path === '/search/';
-  const pageMetadata = {'@context':'https://schema.org','@type':path==='/contact/'?'ContactPage':path==='/company/'?'AboutPage':path==='/solutions/'||path==='/projects/'||path==='/site-map/'||path==='/news/'?'CollectionPage':'WebPage','@id':canonical+'#webpage',url:canonical,name:siteTitle,description:description || launchDescription,isPartOf:{'@id':origin+'/#website'},inLanguage:'en-IN',publisher:{'@id':origin+'/#organization'}};
+  const pageMetadata = {'@context':'https://schema.org','@type':path==='/contact/'?'ContactPage':path==='/company/'?'AboutPage':path==='/solutions/'||path==='/projects/'||path==='/site-map/'||path==='/news/'||path==='/brands/'?'CollectionPage':'WebPage','@id':canonical+'#webpage',url:canonical,name:siteTitle,description:description || launchDescription,isPartOf:{'@id':origin+'/#website'},inLanguage:'en-IN',publisher:{'@id':origin+'/#organization'}};
+  const relatedBrands=path==='/brands/'?brandProfiles.filter(p=>p.key!=='industrial-epc'):brandRelatedProfiles(path).filter(p=>p.key!=='industrial-epc');
+  if(relatedBrands.length)pageMetadata.about=relatedBrands.map(p=>({'@type':'Brand',name:p.name,...(p.manufacturer?{url:p.manufacturer}:{})}));
   const metadata = {
     '@context': 'https://schema.org',
     '@type': ['Organization','Corporation'],
@@ -546,9 +913,9 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
     publisher: { '@id': origin + '/#organization' }
   };
   const crumbParts=path.split('/').filter(Boolean);
-  const crumbLabels={'solutions':'Solutions','projects':'Projects','company':'Company','news':'News'};
+  const crumbLabels={'solutions':'Solutions','projects':'Projects','company':'Company','news':'News','resources':'Resources'};
   const crumbItems=[{name:'Home',item:origin+'/'}];
-  if(crumbParts.length>1)crumbItems.push({name:crumbLabels[crumbParts[0]]||crumbParts[0],item:origin+'/'+crumbParts[0]+'/'});
+  if(crumbParts.length>1&&crumbParts[0]!=='resources')crumbItems.push({name:crumbLabels[crumbParts[0]]||crumbParts[0],item:origin+'/'+crumbParts[0]+'/'});
   if(crumbParts.length)crumbItems.push({name:title,item:canonical});
   const breadcrumbMetadata=crumbParts.length?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbItems.map((item,i)=>({'@type':'ListItem',position:i+1,...item}))}:null;
   const serviceItem=solutions.find(s=>homePath('solutions',s)===path);
@@ -628,19 +995,19 @@ const localSearchPages = {
     "Contact our Jaipur team for hydraulic and instrumentation tube fittings, adaptors, hose assemblies, clamps and seamless tubes. Share your part number, connection standard, material, tube size and quantity for product selection and a quotation."
   ],
   "/solutions/pneumatic-automation/": [
-    "FESTO Pneumatics & Automation Supplier in Jaipur",
+    "Authorised FESTO Dealer & Automation Supplier in Jaipur",
     "Enquire with Ahuja Group in Jaipur, Rajasthan for FESTO pneumatic cylinders, valves, air preparation, electric automation and motion control products.",
     "FESTO pneumatic automation enquiries in Jaipur",
     "Our Jaipur team assists industrial customers with enquiries for FESTO actuators, valves, air preparation, vacuum technology and electric automation. Share the required part number or machine application for equipment selection and a quotation."
   ],
   "/solutions/aerial-work-platforms/": [
-    "DINGLI Scissor Lifts & Boom Lifts in Jaipur",
+    "Authorised DINGLI Dealer – Scissor & Boom Lifts Jaipur",
     "Explore DINGLI scissor lifts, boom lifts and aerial work platforms with Ahuja Group in Jaipur, Rajasthan. Request equipment selection and quotations.",
     "DINGLI aerial work platform enquiries in Jaipur",
     "For industrial maintenance, installation and access projects in Rajasthan, contact Ahuja Group for DINGLI equipment enquiries. Specify working height, outreach, platform capacity and site conditions so the team can discuss suitable models and commercial options."
   ],
   "/solutions/material-handling/": [
-    "StackEasy Material Handling Equipment in Jaipur",
+    "StackEasy Authorised Partner & Equipment Supplier Jaipur",
     "Explore StackEasy pallet trucks, hydraulic stackers, lift tables, trolleys and handling equipment with Ahuja Group in Jaipur, Rajasthan.",
     "StackEasy material handling equipment in Jaipur",
     "Ahuja Group's Jaipur team handles enquiries for StackEasy pallet trucks, manual and hydraulic stackers, lifting tables, trolleys and related equipment. Share load weight, lifting height and floor conditions to discuss equipment for your factory or warehouse."
@@ -652,13 +1019,13 @@ const localSearchPages = {
     "Discuss factory compressed air distribution projects with Ahuja Group's Jaipur engineering team. We provide site assessment, system sizing, layout, supply, installation and commissioning for industrial piping projects. Browse our project portfolio for examples."
   ],
   "/solutions/industrial-water-piping/": [
-    "Industrial Water & Process Piping in Jaipur",
+    "KPT PPR Water Piping & Industrial Installation Jaipur",
     "Ahuja Group offers turnkey industrial water piping design, supply and installation for chilled, hot and process water systems in Jaipur, Rajasthan.",
     "Industrial water piping projects in Jaipur",
     "Contact our Jaipur engineering team for industrial chilled water, hot water and process water piping enquiries. Share flow requirements, operating conditions, layout and project location to discuss PPR piping selection and installation."
   ],
   "/solutions/air-compressors/": [
-    "Anest Iwata Air Compressors & Vacuum Pumps Jaipur",
+    "Authorised ANEST IWATA Compressor Dealer in Jaipur",
     "Explore Anest Iwata industrial air compressors, vacuum pumps, dryers and service enquiries through Ahuja Group in Jaipur, Rajasthan.",
     "Air compressor and vacuum pump enquiries in Jaipur",
     "Our Jaipur team handles industrial compressor and vacuum equipment enquiries, including dryers, filters, spares and maintenance. Share your flow, pressure and application requirements to discuss suitable equipment and service options."
@@ -677,6 +1044,24 @@ const localSearchPages = {
   ]
 };
 
+function brandRelatedProfiles(path){return brandProfiles.filter(p=>p.url===path||(p.links||[]).some(([,u])=>u===path));}
+function brandDetailSection(p){
+ return `<section class="section" aria-label="${escape(p.name+' product and dealership information')}"><div class="wrap"><div class="detail-copy"><h2>${escape(p.name+' — '+p.role+' in Jaipur')}</h2><p>${escape(p.basis)}</p><h3>Product range and applications</h3><p>${escape(p.products)} ${escape(p.applications)}</p><h3>Information required for a quotation</h3><p>${escape(p.selection)}</p><div class="decision-list">${p.questions.map(([q,a])=>`<div><h3>${escape(q)}</h3><p>${escape(a)}</p></div>`).join('')}</div><div class="section-actions">${button('Contact our Jaipur team',enquiry('equipment',p.name))}${button('All brands and partnerships','/brands/','outline')}${button('Awards and dealership documentation','/company/awards/','outline')}</div><p><a href="${escape(p.source)}">${escape(p.sourceLabel)}</a></p></div></div></section>`;
+}
+function brandHub(){
+ return pageHero({title:'Our brands, dealerships and technology partners',eyebrow:'Ahuja Corporation Pvt. Ltd. · Jaipur, Rajasthan',intro:'Explore Ahuja Group’s manufacturing, authorised dealership, registered dealer, equipment supply and industrial engineering relationships. Each brand has a distinct product range and business relationship.',trail:[['Brands']],action:button('Contact our Jaipur team','/contact/')})+
+ `<section class="section"><div class="wrap"><div class="section-links">${brandProfiles.map(p=>`<a href="#brand-${p.key}">${escape(p.name)}</a>`).join('')}</div></div></section>`+
+ brandProfiles.map((p,i)=>`<section class="section${i%2?' section--tinted':''}" id="brand-${p.key}"><div class="wrap"><div class="detail-copy">${p.logo?partnerMark(partnerBrands.find(e=>e[0]===p.logo)):''}<p class="eyebrow">${escape(p.role)}</p><h2>${escape(p.name)}</h2><p>${escape(p.basis)}</p><h3>Product and service range</h3><p>${escape(p.products)}</p><h3>Typical industrial applications</h3><p>${escape(p.applications)}</p><h3>Equipment selection and quotation</h3><p>${escape(p.selection)}</p><div class="section-actions">${button('Explore '+p.name,p.url)}${button('Request a quotation',enquiry('equipment',p.name),'outline')}</div>${p.links?.length?`<ul class="detail-list">${p.links.map(([n,u])=>`<li><a href="${escape(u)}">${escape(n)}</a></li>`).join('')}</ul>`:''}<p><a href="${escape(p.source)}">${escape(p.sourceLabel)}</a>${p.manufacturer?' · <a href="'+escape(p.manufacturer)+'">Manufacturer website</a>':''}</p></div></div></section>`).join('')+
+ `<section class="section"><div class="wrap">${sectionHead({title:'Business authorisations and documentation',intro:'For procurement and vendor onboarding, ask our team to confirm current certificate scope, validity and commercial coverage.'})}${button('Awards and dealership documentation','/company/awards/')}${button('Equipment selection guide','/resources/industrial-equipment-selection/','outline')}${button('Brand and product FAQs','/faq/','outline')}</div></section>`+contactBand();
+}
+function brandDocumentation(){
+ return `<section class="section"><div class="wrap">${sectionHead({title:'Brand relationships and documentation',intro:'Company records describe the following relationships. Awards and historic certificates are not a substitute for confirmation of current dealership scope and validity.'})}<div class="decision-list">${brandProfiles.map(p=>`<div><h3>${escape(p.name+' — '+p.role)}</h3><p>${escape(p.basis)}</p><p><a href="${escape(p.source)}">${escape(p.sourceLabel)}</a> · <a href="/brands/#brand-${p.key}">Brand profile</a></p></div>`).join('')}</div>${button('Request current procurement documents',enquiry('equipment','Procurement documents'),'outline')}</div></section>`;
+}
+function equipmentSelectionGuide(){
+ return pageHero({title:'Industrial equipment selection and quotation guide',eyebrow:'Technical buying guide · Ahuja Group',intro:'Prepare an application-specific enquiry for industrial equipment and engineering projects. Use this guide to compare requirements before requesting a quotation.',trail:[['Equipment selection guide']],action:button('Submit an enquiry','/contact/#enquire')})+
+ `<section class="section"><div class="wrap">${sectionHead({title:'Prepare your requirements before ordering'})}<div class="decision-list"><div><h3>Application and operating conditions</h3><p>Describe the duty, environment, operating pressure or load, temperature, required capacity, available space, and safety requirements.</p></div><div><h3>Technical compatibility</h3><p>Check model-specific dimensions, connection standards, power or fluid compatibility, rated limits and required accessories. Do not assume interchangeability based on appearance alone.</p></div><div><h3>Commercial and project scope</h3><p>Include quantities, delivery location, schedule, installation and commissioning needs, documentation, warranty expectations and service requirements. Confirm all commercial terms for the specific quotation.</p></div></div></div></section>`+
+ brandProfiles.map(p=>`<section class="section section--tinted"><div class="wrap"><h2>${escape(p.name+' selection checklist')}</h2><p>${escape(p.selection)}</p><p><a href="${escape(p.url)}">Explore ${escape(p.name)} product information</a></p></div></section>`).join('')+contactBand();
+}
 function localSearchSection(info){
   return `<section class="section section--tinted" aria-label="Local equipment and project enquiries"><div class="wrap"><div class="detail-copy"><h2>${escape(info[2])}</h2><p>${escape(info[3])}</p><p><strong>Ahuja Group Head Office:</strong> ${escape(facilities[0].address)}. <strong>City Office:</strong> ${escape(facilities[1].address)}.</p><p><a href="${escape(telephone)}">${escape(phone)}</a> · <a href="mailto:${escape(email)}">${escape(email)}</a> · <a href="/company/facilities/">Our facilities</a></p><div class="section-actions">${button('Contact our Jaipur team','/contact/','outline')}</div></div></div></section>`;
 }
@@ -684,6 +1069,10 @@ function localSearchSection(info){
 async function writePage(path, options) {
   const localInfo=localSearchPages[path];
   if(localInfo)options={...options,title:localInfo[0],description:localInfo[1],body:options.body+localSearchSection(localInfo)};
+  if(path.startsWith('/solutions/')&&path!=='/solutions/hangcha-forklifts/'){
+    const matching=brandRelatedProfiles(path);
+    if(matching.length)options={...options,body:options.body+matching.map(brandDetailSection).join('')};
+  }
   if (routes.includes(path)) throw new Error(`Duplicate route ${path}`);
   routes.push(path);
   if (options.page !== 'error' && path !== '/search/') seoPages.set(path,{ title: options.title, image: options.image || (path === '/' ? images.heroAlternate : null) });
@@ -746,7 +1135,7 @@ for(const m of dingliModels){const g=dingliGroupFor(m),img=dingliImage(g,m);awai
 for(const g of trainingGuides)await writePage(trainingPath(g),{title:g.title,description:g.description+' Ahuja Group, Jaipur, India.',active:'/solutions/',body:trainingGuidePage(g)});
 for(const p of trainingProducts)await writePage(trainingPath(p),{title:'HANGCHA '+p.title+' | '+p.capacity,description:'HANGCHA '+p.title+' · '+p.capacity+' · '+p.config+' · Ahuja Group, Jaipur, India.',active:'/solutions/',body:trainingProductPage(p),...(trainingPhoto(p)?{image:trainingPhoto(p)}:{})});
 for(const p of classOne)await writePage(classPath(p),{title:'HANGCHA '+p.title+' | '+p.range,description:'HANGCHA '+p.title+' '+p.range+'. '+p.power+'. '+p.use+'. Model data and equipment enquiries in Jaipur, Rajasthan, India.',active:'/solutions/',body:buildClassOne(p),...(classOneArtwork.has(p.id)?{image:classOneArtwork.get(p.id)}:{})});
-await writePage('/search/', {title:'Search systems and projects',active:'/search/',description:'Search Ahuja Group solutions, industrial projects and support.',body:pageHero({title:'Find a system or project.',eyebrow:'Technical search',trail:[['Search']]})+`<section class="section"><div class="wrap"><form id="site-search" role="search"><label>Search by system, application, brand or client<input type="search" name="q" placeholder="e.g. air line, FESTO, railway"></label><button class="button" type="submit">Search</button></form><p id="search-count" role="status"></p><div class="search-results"><article data-search="ahuja group hangcha authorised authorized dealer partner supplier forklifts jaipur rajasthan official partnership announcement"><a href="${hangchaNewsPath}"><h2>${escape(hangchaNewsTitle)}</h2></a><p>${escape(hangchaNewsDescription)}</p></article><article data-search="ahuja group hangcha authorised authorized dealer faq questions forklifts jaipur rajasthan"><a href="/faq/"><h2>HANGCHA and industrial equipment FAQs</h2></a><p>Dealership, model selection and commercial enquiries.</p></article>${[...solutions.map(s=>({item:s,kind:'solutions'})),...projects.map(p=>({item:p,kind:'projects'}))].map(({item,kind})=>`<article data-search="${escape([item.title,item.description,item.brand,item.industry,item.location,item.material,item.category,item.slug==='compressed-air-piping'?'air line airline air distribution':item.category==='Compressed Air'?'air line airline':''].filter(Boolean).join(' ').toLowerCase())}"><a href="${homePath(kind,item)}"><h2>${escape(item.title)}</h2></a><p>${escape(item.description)}</p></article>`).join('')}${productFamilies.map(p=>`<article data-search="${escape([p.title,p.description,p.brand,...p.details].join(' ').toLowerCase())}"><a href="/solutions/${p.slug}/"><h2>${escape(p.title)}</h2></a><p>${escape(p.description)}</p></article>`).join('')}${stackGroups.map(g=>`<article data-search="${escape(('stackeasy '+g.join(' ')).toLowerCase())}"><a href="${stackGroupPath(g)}"><h2>${escape('StackEasy '+g[1])}</h2></a><p>${escape(g[2])}</p></article>`).join('')}${stackProducts.map(p=>`<article data-search="${escape(['stackeasy',p.code,stackCode(p),p.title,p.capacity,p.group,...p.specs.flat(),...stackDisplaySpecs(p).flat(),...p.features].join(' ').toLowerCase())}"><a href="${stackProductPath(p)}"><h2>${escape('StackEasy '+p.title+' – '+p.code)}</h2></a><p>${escape(p.capacity+' · '+p.code)}</p></article>`).join('')}${dingliGroups.map(g=>`<article data-search="${escape([g.brand,g.title,g.height,g.load,g.power,...g.features].join(' ').toLowerCase())}"><a href="${dingliGroupPath(g)}"><h2>${escape(g.brand+' '+g.title)}</h2></a><p>${escape(g.height+' · '+g.power)}</p></article>`).join('')}${dingliModels.map(m=>`<article data-search="${escape([dingliGroupFor(m).brand,m.code,m.height,m.load,m.power,m.kind,dingliGroupFor(m).title].join(' ').toLowerCase())}"><a href="${dingliModelPath(m)}"><h2>${escape(dingliGroupFor(m).brand+' '+m.code)}</h2></a><p>${escape(m.height+' · '+m.kind+' · '+m.power)}</p></article>`).join('')}${trainingGuides.map(g=>`<article data-search="${escape([g.title,g.description,g.keywords].join(' ').toLowerCase())}"><a href="${trainingPath(g)}"><h2>${escape(g.title)}</h2></a><p>${escape(g.description)}</p></article>`).join('')}${trainingProducts.map(p=>`<article data-search="${escape([p.title,p.group,p.capacity,p.lift,p.config,p.category].join(' ').toLowerCase())}"><a href="${trainingPath(p)}"><h2>${escape('HANGCHA '+p.title)}</h2></a><p>${escape(p.capacity+' · '+p.config)}</p></article>`).join('')}${classOne.map(p=>`<article data-search="${escape([p.title,p.range,p.power,p.use,...p.rows.flat()].join(' ').toLowerCase())}"><a href="${classPath(p)}"><h2>${escape('HANGCHA '+p.title)}</h2></a><p>${escape(p.range+' · '+p.power)}</p></article>`).join('')}${hangchaCatalogue.map(p=>`<article data-search="${escape(('hangcha '+p.category+' '+p.title+' '+p.features+' '+p.power+' forklift warehouse material handling').toLowerCase())}"><a href="/solutions/hangcha-forklifts/#hangcha-${p.id}"><h2>${escape('HANGCHA '+p.category)}</h2></a><p>${escape(p.title)}</p></article>`).join('')}<article data-search="crackamite demolition products"><a href="/solutions/crackamite/"><h2>CRACKAMITE</h2></a><p>Non-explosive demolition products.</p></article><article data-search="tufit hydraulic tube fittings hose assemblies seamless tubes clamps adaptors ferrule"><a href="/solutions/tufit-hydraulic-fittings/"><h2>TUFIT Hydraulic Fittings</h2></a><p>Hydraulic and instrumentation fluid conveyance products.</p></article><article data-search="services support maintenance breakdown amc commissioning repair"><a href="/services/"><h2>Services & Support</h2></a><p>Installation, commissioning and maintenance.</p></article></div></div></section>`});
+await writePage('/search/', {title:'Search systems and projects',active:'/search/',description:'Search Ahuja Group solutions, industrial projects and support.',body:pageHero({title:'Find a system or project.',eyebrow:'Technical search',trail:[['Search']]})+`<section class="section"><div class="wrap"><form id="site-search" role="search"><label>Search by system, application, brand or client<input type="search" name="q" placeholder="e.g. air line, FESTO, railway"></label><button class="button" type="submit">Search</button></form><p id="search-count" role="status"></p><div class="search-results">${brandProfiles.map(p=>`<article data-search="${escape([p.name,p.role,p.products,p.applications,'ahuja group jaipur rajasthan'].join(' ').toLowerCase())}"><a href="/brands/#brand-${p.key}"><h2>${escape(p.name+' — '+p.role)}</h2></a><p>${escape(p.products)}</p></article>`).join('')}<article data-search="industrial equipment selection quotation guide technical checklist"><a href="/resources/industrial-equipment-selection/"><h2>Industrial equipment selection guide</h2></a><p>Technical enquiry checklist for all business verticals.</p></article><article data-search="ahuja group hangcha authorised authorized dealer partner supplier forklifts jaipur rajasthan official partnership announcement"><a href="${hangchaNewsPath}"><h2>${escape(hangchaNewsTitle)}</h2></a><p>${escape(hangchaNewsDescription)}</p></article><article data-search="ahuja group hangcha authorised authorized dealer faq questions forklifts jaipur rajasthan"><a href="/faq/"><h2>HANGCHA and industrial equipment FAQs</h2></a><p>Dealership, model selection and commercial enquiries.</p></article>${[...solutions.map(s=>({item:s,kind:'solutions'})),...projects.map(p=>({item:p,kind:'projects'}))].map(({item,kind})=>`<article data-search="${escape([item.title,item.description,item.brand,item.industry,item.location,item.material,item.category,item.slug==='compressed-air-piping'?'air line airline air distribution':item.category==='Compressed Air'?'air line airline':''].filter(Boolean).join(' ').toLowerCase())}"><a href="${homePath(kind,item)}"><h2>${escape(item.title)}</h2></a><p>${escape(item.description)}</p></article>`).join('')}${productFamilies.map(p=>`<article data-search="${escape([p.title,p.description,p.brand,...p.details].join(' ').toLowerCase())}"><a href="/solutions/${p.slug}/"><h2>${escape(p.title)}</h2></a><p>${escape(p.description)}</p></article>`).join('')}${stackGroups.map(g=>`<article data-search="${escape(('stackeasy '+g.join(' ')).toLowerCase())}"><a href="${stackGroupPath(g)}"><h2>${escape('StackEasy '+g[1])}</h2></a><p>${escape(g[2])}</p></article>`).join('')}${stackProducts.map(p=>`<article data-search="${escape(['stackeasy',p.code,stackCode(p),p.title,p.capacity,p.group,...p.specs.flat(),...stackDisplaySpecs(p).flat(),...p.features].join(' ').toLowerCase())}"><a href="${stackProductPath(p)}"><h2>${escape('StackEasy '+p.title+' – '+p.code)}</h2></a><p>${escape(p.capacity+' · '+p.code)}</p></article>`).join('')}${dingliGroups.map(g=>`<article data-search="${escape([g.brand,g.title,g.height,g.load,g.power,...g.features].join(' ').toLowerCase())}"><a href="${dingliGroupPath(g)}"><h2>${escape(g.brand+' '+g.title)}</h2></a><p>${escape(g.height+' · '+g.power)}</p></article>`).join('')}${dingliModels.map(m=>`<article data-search="${escape([dingliGroupFor(m).brand,m.code,m.height,m.load,m.power,m.kind,dingliGroupFor(m).title].join(' ').toLowerCase())}"><a href="${dingliModelPath(m)}"><h2>${escape(dingliGroupFor(m).brand+' '+m.code)}</h2></a><p>${escape(m.height+' · '+m.kind+' · '+m.power)}</p></article>`).join('')}${trainingGuides.map(g=>`<article data-search="${escape([g.title,g.description,g.keywords].join(' ').toLowerCase())}"><a href="${trainingPath(g)}"><h2>${escape(g.title)}</h2></a><p>${escape(g.description)}</p></article>`).join('')}${trainingProducts.map(p=>`<article data-search="${escape([p.title,p.group,p.capacity,p.lift,p.config,p.category].join(' ').toLowerCase())}"><a href="${trainingPath(p)}"><h2>${escape('HANGCHA '+p.title)}</h2></a><p>${escape(p.capacity+' · '+p.config)}</p></article>`).join('')}${classOne.map(p=>`<article data-search="${escape([p.title,p.range,p.power,p.use,...p.rows.flat()].join(' ').toLowerCase())}"><a href="${classPath(p)}"><h2>${escape('HANGCHA '+p.title)}</h2></a><p>${escape(p.range+' · '+p.power)}</p></article>`).join('')}${hangchaCatalogue.map(p=>`<article data-search="${escape(('hangcha '+p.category+' '+p.title+' '+p.features+' '+p.power+' forklift warehouse material handling').toLowerCase())}"><a href="/solutions/hangcha-forklifts/#hangcha-${p.id}"><h2>${escape('HANGCHA '+p.category)}</h2></a><p>${escape(p.title)}</p></article>`).join('')}<article data-search="crackamite demolition products"><a href="/solutions/crackamite/"><h2>CRACKAMITE</h2></a><p>Non-explosive demolition products.</p></article><article data-search="tufit hydraulic tube fittings hose assemblies seamless tubes clamps adaptors ferrule"><a href="/solutions/tufit-hydraulic-fittings/"><h2>TUFIT Hydraulic Fittings</h2></a><p>Hydraulic and instrumentation fluid conveyance products.</p></article><article data-search="services support maintenance breakdown amc commissioning repair"><a href="/services/"><h2>Services & Support</h2></a><p>Installation, commissioning and maintenance.</p></article></div></div></section>`});
 await writePage('/contact/', { title: 'Contact', description: 'Contact Ahuja Group in Jaipur for industrial equipment selection, piping projects, installation, maintenance and technical enquiries.', active: '/contact/', body: buildContact() });
 if (clients.length) {
   await writePage('/customers/', {
@@ -905,6 +1294,7 @@ function buildFaq(){
  `<section class="section"><div class="wrap"><h2>Browse questions by topic</h2><div class="section-links">${faqGroups.map(([id,label])=>`<a href="#faq-${id}">${escape(label)}</a>`).join('')}</div></div></section>`+
  faqGroups.map(([id,label,questions],i)=>`<section class="section${i%2?' section--tinted':''}" id="faq-${id}"><div class="wrap">${sectionHead({title:label})}<div class="decision-list">${questions.map(([q,a],n)=>`<div id="faq-${id}-${n+1}"><h3>${escape(q)}</h3><p>${a}</p></div>`).join('')}</div>${id==='hangcha'? `<div class="section-actions">${button('Explore HANGCHA forklifts',hcRoot)}${button('Request a HANGCHA quotation',hcEnquiry(),'outline')}</div>`:''}</div></section>`).join('')+contactBand();
 }
+faqGroups.push(...brandProfiles.filter(p=>p.key!=='hangcha').map(p=>['brand-'+p.key,p.name+' — dealership and technical enquiries',p.questions.map(([q,a])=>[q,escape(a)+' <a href="'+escape(p.url)+'">Explore '+escape(p.name)+' product information.</a>'])]));
 await writePage('/faq/',{title:'HANGCHA Dealer & Industrial Equipment FAQs',description:'Ahuja Group Jaipur answers questions about authorised HANGCHA dealership, forklift selection, TUFIT fittings, FESTO, DINGLI and industrial equipment.',active:'',body:buildFaq()});
 
 function hangchaCertificateSection(){
@@ -934,13 +1324,15 @@ const corporatePages=[
  ['history','Our Story – Company History and Milestones','Ahuja Group’s development from component manufacturing in Jaipur to industrial system supply and installation.',listTable(['Year','Milestone'],milestones)+`<h2>Our beginnings</h2><p>The Ahuja family's entrepreneurial history includes businesses in mining, pharmaceuticals and dry cleaning. After relocating to Jaipur in 1947, the family established new enterprises. Er. Virendra Kumar Ahuja studied engineering at BIT Mesra, taught briefly and gained industrial experience at Capstan Meters before founding Ahuja Industries in 1970.</p><h2>Vision and mission</h2><p>Develop dependable industrial systems and support customers through engineering, transparent communication, energy efficiency and service coverage. Our vision is to be a trusted industrial solutions partner for factories across India.</p><h2>National presence</h2><p>Serving more than 4,000 customers across over 12 states and 30 cities, with engineering, project management, sales and service teams.</p><h2>Core values</h2><p>Continuous improvement, accountability, integrity, long-term thinking, empowerment and determination.</p><h2>Corporate identity</h2><p>The Ahuja Group logo draws inspiration from Lord Ganesha. Introduced in 1997, the design combines traditional symbolism with vermilion, blue and grey. It reflects leadership, wisdom and responsible business.</p>`],
  ['leadership','Our leadership','Ahuja Group leadership and business unit management.',`<div class="leadership-grid">${leadership.map(([n,r])=>`<article><h2>${escape(n)}</h2><p>${escape(r)}</p></article>`).join('')}</div><h2>Our people</h2><p>Our engineers, project managers, sales professionals, technicians and support staff work across equipment selection, project delivery and industrial service. We invest in learning, cross-functional training and long-term careers.</p><h2>Working at Ahuja Group</h2><ul class="detail-list"><li>Growth opportunities and professional development</li><li>Responsibility, empowerment and autonomy</li><li>Collaborative and merit-based workplace</li><li>Social responsibility and fair compensation</li></ul><p><a href="https://ahujagroup.in/our-team/">Leadership profiles and managing director’s message</a></p>`],
  ['facilities','Our facilities','Ahuja Group offices, inventory, operations and service facilities in Jaipur.',`<div class="info-grid">${facilities.map(infoCard).join('')}</div><h2>City office</h2><p>Compressor spare parts, field service coordination, customer meetings, piping materials, screw compressors, piston units and dryers.</p><h2>Head office</h2><p>Bulk equipment inventory, loading and dispatch, StackEasy handling equipment and FESTO stock.</p>`],
- ['awards','Awards and dealership certificates','Recognition and dealership information for Ahuja Group’s industrial brands.',awardsGallery(true)+listTable(['Brand','Recognition and documentation'],recognitions)+`<p>${button('Certificates and award photographs','https://ahujagroup.in/awards-and-dealership-certificate/','outline')}</p>`],
+ ['awards','Awards, Authorisations & Dealership Certificates','Explore Ahuja Group brand relationships, company dealership documentation and awards. Request current procurement certificates in Jaipur.',brandDocumentation()+hangchaCertificateSection()+awardsGallery(true)+listTable(['Brand','Recognition and documentation'],recognitions)+`<p>${button('Certificates and award photographs','https://ahujagroup.in/awards-and-dealership-certificate/','outline')}</p>`],
  ['events','Exhibitions and industry events','Industrial exhibitions and business events attended by Ahuja Group.',listTable(['Event','Location','Date'],events)+`<p>${button('Event photographs','https://ahujagroup.in/exhibitions/','outline')}</p>`],
  ['associations','Industry associations','Industry, trade and professional organizations associated with Ahuja Group.',associationsSection(true)+`<p><a href="https://ahujagroup.in/our-organizations/">Association details</a></p>`],
  ['why-ahuja','Why Ahuja Group','Industrial supply, technical selection and after-sales support for manufacturers and project teams.',`<div class="delivery-grid">${businessStrengths.map(([title,desc])=>`<article><h2>${escape(title)}</h2><p>${escape(desc)}</p></article>`).join('')}</div>${button('Book a site visit',enquiry('project','Site visit'))}`]
 ];
 for(const [slug,title,description,body] of corporatePages)await writePage('/company/'+slug+'/',{title,description,active:'/company/',body:corporatePage(title,description,body)});
 await writePage('/downloads/',{title:'Industrial catalogues and technical downloads',description:'Manufacturer catalogue and technical information links for TUFIT, QuickAir, FESTO, StackEasy, KPT, Unipro, Anest Iwata, Dingli and HANGCHA.',active:'',body:pageHero({title:'Catalogues and technical downloads',eyebrow:'Product resources',trail:[['Downloads']]})+`<section class="section"><div class="wrap"><div class="resource-grid">${[['TUFIT catalogues','https://www.tufit.com/downloads'],['QuickAir aluminium piping','https://ahujagroup.in/quickair-aluminium-air-pipeline/'],['QuickAir stainless steel piping','https://ahujagroup.in/industrial-solutions/quick-air-stainless-steel-airline/'],['FESTO automation','https://ahujagroup.in/industrial-solutions/festo/'],['StackEasy product specifications',stackRoot+'#stackeasy-catalogue'],['Complete StackEasy model catalogue',stackRoot+'#stackeasy-catalogue'],['StackEasy castors and industrial wheels',stackRoot+'range/castors/'],['StackEasy equipment spares',stackRoot+'range/wheels-spares/'],['KPT water piping','https://ahujagroup.in/kpt-ppr-pipe/'],['KPT Pneumato','https://ahujagroup.in/industrial-solutions/kpt-pneumato-air-pipeline/'],['Unipro composite piping','https://ahujagroup.in/mlc-pipe-compressed-air/'],['Anest Iwata compressors','https://ahujagroup.in/industrial-solutions/anest-iwata-air-compressor/'],['Dingli access equipment','https://ahujagroup.in/industrial-solutions/dingli-aerial-work-platform/'],['DINGLI product model catalogue',dingliRoot+'#dingli-range'],['HANGCHA forklift catalogues','/solutions/hangcha-forklifts/#hangcha-catalogues'],...hangchaCatalogue.filter(p=>p.catalogue).map(p=>['HANGCHA '+p.title+' (PDF)',imagePath(p.catalogue)])].map(([name,url])=>`<a href="${escape(url)}"><h2>${escape(name)}</h2><span>Technical resources</span></a>`).join('')}</div></div></section>`+contactBand()});
+await writePage('/brands/',{title:'Brands, Dealerships & Technology Partners in Jaipur',description:'Explore Ahuja Group manufacturing, authorised dealerships and industrial equipment brands in Jaipur: TUFIT, FESTO, HANGCHA, DINGLI and more.',active:'/company/',body:brandHub()});
+await writePage('/resources/industrial-equipment-selection/',{title:'Industrial Equipment Selection & Quotation Guide',description:'Prepare technical requirements for hydraulic fittings, forklifts, compressors, automation, material handling and industrial piping quotations.',active:'/solutions/',body:equipmentSelectionGuide()});
 await writePage('/site-map/', {title:'Website site map',description:'Find all Ahuja Group industrial solutions, project profiles and company pages.',active:'',body:pageHero({title:'Site map',eyebrow:'Ahuja Group',trail:[['Site map']]})+`<section class="section"><div class="wrap">${[['Company and services',[...seoPages].filter(([path])=>!path.startsWith('/solutions/')&&!path.startsWith('/projects/'))],['Industrial solutions',[...seoPages].filter(([path])=>path.startsWith('/solutions/'))],['Project portfolio',projects.map(item=>[homePath('projects',item),{title:label(item)}])]].map(([heading,entries])=>`<h2>${escape(heading)}</h2><ul>${entries.map(([path,item])=>`<li><a href="${escape(path)}">${escape(path==='/'?'Home':item.title)}</a></li>`).join('')}</ul>`).join('')}</div></section>`});
 await mkdir('dist/summaries',{recursive:true});
 for(const p of projects){const s=systemFor(p);await writeFile('dist/summaries/'+p.slug+'.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(p.title)} | Ahuja Group project summary</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="${origin}${homePath('projects',p)}"><style>body{font:16px/1.6 system-ui;max-width:780px;margin:40px auto;padding:20px;color:#0c1720}dt{font-weight:bold}dd{margin:0 0 12px}@media print{button{display:none}}</style><h1>Ahuja Group — Project summary</h1><h2>${escape(p.title)}</h2><p>${escape(p.description)}</p>${projectFacts(p)}<p>Contact our engineering team for detailed project requirements.</p><p>Related system: ${escape(s?.title||'Industrial piping')}</p><p>Contact: ${escape(email)} · ${escape(phone)}</p><p>Source: <a href="${escape(p.source)}">${escape(p.source)}</a></p><button id="print-summary" type="button">Print / Save as PDF</button><script src="/assets/print-summary.js" defer></script></html>`)}
@@ -952,6 +1344,8 @@ await writeFile('dist/humans.txt', '/* WEBSITE CREDITS */\nWebsite Developer: Vi
 await writeFile('dist/llms.txt',`# Ahuja Group
 > Corporate and industrial business information published by Ahuja Group. Website Developer: Vijay Kumar. Website Designer and Maintainer: Vijay Kumar.
 
+- [Brands and dealerships](${origin}/brands/): Manufacturing, authorised dealership, registered dealer and engineering relationships by brand.
+- [Equipment selection guide](${origin}/resources/industrial-equipment-selection/): Technical quotation and application requirements.
 - [Company history](${origin}/company/history/): Company milestones since 1970.
 - [Facilities](${origin}/company/facilities/): Jaipur offices and operations.
 - [Leadership](${origin}/company/leadership/): Leadership team.
