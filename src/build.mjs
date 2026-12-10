@@ -729,6 +729,8 @@ await writeFile('dist/llms.txt',`# Ahuja Group
 
 Model-specific technical ratings and product availability should be confirmed with the manufacturer or sales team. 
 `);
+// Public IndexNow ownership verification file (not an account credential).
+await writeFile('dist/19ef4c4de0ae480b9c8c7e566857fa35.txt', '19ef4c4de0ae480b9c8c7e566857fa35', 'utf8');
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${[...seoPages].map(([path,item]) => `\n  <url><loc>${escape(origin+path)}</loc>${item.image ? `<image:image><image:loc>${escape(origin+imagePath(item.image))}</image:loc></image:image>` : ''}</url>`).join('')}\n</urlset>\n`);
 
