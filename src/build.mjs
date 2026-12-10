@@ -1298,6 +1298,30 @@ await sharp(join('src/assets', imageFile(images.logo)))
   .png().toFile(faviconOutput);
 const faviconMetadata = await sharp(faviconOutput).metadata();
 if (faviconMetadata.width !== 96 || faviconMetadata.height !== 96) throw new Error('Invalid favicon dimensions');
+// Provide a conventional root favicon for browsers and crawlers that request it directly.
+ // Keep the existing 96px PNG and its HTML declaration unchanged for Google.
+const icoSizes = [16, 32, 48, 96];
+const icoImages = await Promise.all(icoSizes.map(size =>
+  sharp(faviconOutput).resize(size, size).png().toBuffer()
+));
+const icoDirectory = Buffer.alloc(6 + 16 * icoImages.length);
+icoDirectory.writeUInt16LE(1, 2);
+icoDirectory.writeUInt16LE(icoImages.length, 4);
+let icoOffset = icoDirectory.length;
+for (const [i, image] of icoImages.entries()) {
+  const entry = 6 + 16 * i;
+  icoDirectory[entry] = icoSizes[i];
+  icoDirectory[entry + 1] = icoSizes[i];
+  icoDirectory.writeUInt16LE(1, entry + 4);
+  icoDirectory.writeUInt16LE(32, entry + 6);
+  icoDirectory.writeUInt32LE(image.length, entry + 8);
+  icoDirectory.writeUInt32LE(icoOffset, entry + 12);
+  icoOffset += image.length;
+}
+const ico = Buffer.concat([icoDirectory, ...icoImages]);
+if (ico.length !== icoOffset) throw new Error('Invalid favicon ICO directory');
+await writeFile('dist/favicon.ico', ico);
+
 const dingliArtwork=await importDingliArtwork(dingliGroups,dingliModels);
 const stackArtwork=await installStackArtwork(stackProducts);
 for(const [k,v] of await installSheetArtwork())stackArtwork.set(k,v);
