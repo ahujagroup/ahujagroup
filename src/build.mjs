@@ -1235,6 +1235,10 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   ${thumbnail ? `<meta property="og:image" content="${origin}${escape(thumbnail)}">` : ''}
   <link rel="icon" href="/favicon.ico" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48 96x96">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ahuja Group">
+  <script defer src="/assets/pwa.js?v=${assetVersion}"></script>
   <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/theme-init.js?v=${assetVersion}"></script>
   <link rel="stylesheet" href="/assets/site.css?v=${assetVersion}">
@@ -1416,6 +1420,27 @@ for (const [i, image] of icoImages.entries()) {
 const ico = Buffer.concat([icoDirectory, ...icoImages]);
 if (ico.length !== icoOffset) throw new Error('Invalid favicon ICO directory');
 await writeFile('dist/favicon.ico', ico);
+
+/* Progressive Web App: preserve the existing website design and public URLs. */
+const pwaIcons = [];
+for (const size of [192,512]) {
+  const file = 'pwa-icon-'+size+'.png';
+  await writeFile('dist/'+file,await renderFavicon(size));
+  pwaIcons.push({src:'/'+file,sizes:size+'x'+size,type:'image/png',purpose:'any'});
+}
+const maskableLogo = await faviconArtwork.clone().resize(350,350,{fit:'contain',background:'#ffffff'}).flatten({background:'#ffffff'}).png().toBuffer();
+await sharp({create:{width:512,height:512,channels:3,background:'#ffffff'}}).composite([{input:maskableLogo,gravity:'centre'}]).png().toFile('dist/pwa-maskable-512.png');
+pwaIcons.push({src:'/pwa-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'});
+const pwaManifest = {id:'/',name:'Ahuja Group',short_name:'Ahuja Group',description:'Industrial solutions, equipment catalogues and engineering support from Ahuja Group, India.',lang:'en-IN',start_url:'/',scope:'/',display:'standalone',background_color:'#f5f5f7',theme_color:'#273E82',icons:pwaIcons,shortcuts:[{name:'Industrial solutions',url:'/solutions/'},{name:'Product catalogues',url:'/downloads/'},{name:'Contact Ahuja Group',url:'/contact/'}]};
+await writeFile('dist/manifest.webmanifest',JSON.stringify(pwaManifest,null,2));
+for(const icon of pwaIcons){const info=await sharp('dist'+icon.src).metadata();if(info.width+'x'+info.height!==icon.sizes)throw Error('Invalid PWA icon: '+icon.src);}
+const offlineHtml='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Offline | Ahuja Group</title><style>body{font:16px/1.6 system-ui,Arial,sans-serif;color:#17191e;background:#f5f5f7;margin:0;min-height:100vh;display:grid;place-items:center}main{box-sizing:border-box;max-width:36rem;width:100%;padding:2rem}img{width:120px;height:120px;object-fit:contain}a{color:#273e82;font-weight:700}h1{line-height:1.2}</style></head><body><main><img src="/pwa-icon-192.png" alt="Ahuja Group"><h1>You are offline</h1><p>Reconnect to the internet to view current product information or submit an enquiry. Previously visited public pages may still be available.</p><p><a href="/">Return to homepage</a> · <a href="/solutions/">Industrial solutions</a></p></main></body></html>';
+await writeFile('dist/offline.html',offlineHtml);
+const pwaVersion=createHash('sha256').update(await readFile('src/build.mjs')).update(assetVersion).update(process.env.VERCEL_GIT_COMMIT_SHA||'local').digest('hex').slice(0,16);
+const pwaConfig={version:pwaVersion,shell:['/offline.html','/pwa-icon-192.png','/pwa-icon-512.png','/assets/site.css?v='+assetVersion,'/assets/site.js?v='+assetVersion,'/assets/theme-init.js?v='+assetVersion]};
+await writeFile('dist/sw.js','('+"function worker(config){\n  const prefix='ahuja-pwa-';\n  const core=prefix+config.version+'-core';\n  const pages=prefix+config.version+'-pages';\n  const assets=prefix+config.version+'-assets';\n  const active=new Set([core,pages,assets]);\n  self.addEventListener('install',event=>{\n    event.waitUntil(caches.open(core).then(cache=>cache.addAll(config.shell.map(url=>new Request(url,{cache:'reload'})))));\n  });\n  self.addEventListener('activate',event=>{\n    event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(prefix)&&!active.has(key))await caches.delete(key);await self.clients.claim();})());\n  });\n  async function remember(name,request,response,limit){\n    if(!response.ok||response.redirected||response.type!=='basic'||/\\b(no-store|private)\\b/i.test(response.headers.get('cache-control')||'')||response.headers.has('content-range')||response.headers.get('vary')==='*')return;\n    const size=Number(response.headers.get('content-length')||0);\n    if(size>4_000_000)return;\n    try{const cache=await caches.open(name);await cache.put(request,response);const keys=await cache.keys();for(const key of keys.slice(0,Math.max(0,keys.length-limit)))await cache.delete(key);}catch{}\n  }\n  self.addEventListener('fetch',event=>{\n    const request=event.request,url=new URL(request.url);\n    if(request.method!=='GET'||url.origin!==self.location.origin||request.headers.has('range')||url.pathname.startsWith('/api/')||url.pathname==='/api')return;\n    if(request.mode==='navigate'){\n      const publicPage=!url.search&&!/^\\/(?:contact|search)(?:\\/|$)/.test(url.pathname);\n      event.respondWith((async()=>{\n        try{const response=await fetch(request);if(publicPage&&response.headers.get('content-type')?.includes('text/html'))await remember(pages,request,response.clone(),24);return response;}\n        catch{if(publicPage){const saved=await (await caches.open(pages)).match(request);if(saved)return saved;}return (await (await caches.open(core)).match('/offline.html'))||new Response('Offline. Reconnect to continue.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}\n      })());return;\n    }\n    if(!url.pathname.startsWith('/assets/')||!['style','script','image','font'].includes(request.destination))return;\n    event.respondWith((async()=>{\n      const shell=await (await caches.open(core)).match(request);\n      if(shell)return shell;\n      const cache=await caches.open(assets);\n      try{const response=await fetch(request);await remember(assets,request,response.clone(),100);return response;}\n      catch{return (await cache.match(request))||Response.error();}\n    })());\n  });\n}"+')('+JSON.stringify(pwaConfig)+');');
+await writeFile('dist/assets/pwa.js','('+"function register(){\n  if(!('serviceWorker' in navigator)||!window.isSecureContext)return;\n  window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(()=>{});},{once:true});\n  let pending=null,button=null;\n  function clear(){pending=null;button?.remove();button=null;}\n  window.addEventListener('beforeinstallprompt',event=>{\n    event.preventDefault();pending=event;\n    if(button)return;\n    const footer=document.querySelector('.footer-utilities');if(!footer)return;\n    button=document.createElement('button');button.type='button';button.textContent='Install app';\n    button.addEventListener('click',async()=>{const prompt=pending;if(!prompt)return;try{await prompt.prompt();await prompt.userChoice;}catch{}finally{clear();}});\n    footer.prepend(button);\n  });\n  window.addEventListener('appinstalled',clear);\n}"+')();');
+
 
 const dingliArtwork=await importDingliArtwork(dingliGroups,dingliModels);
 const stackArtwork=await installStackArtwork(stackProducts);
