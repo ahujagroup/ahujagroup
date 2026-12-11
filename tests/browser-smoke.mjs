@@ -5,7 +5,7 @@ import {resolve,extname,join} from 'node:path';
 import chromium from '@sparticuz/chromium';
 import {chromium as playwright} from 'playwright-core';
 const root=resolve('dist');
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{let file=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file!==root&&!file.startsWith(root+'/'))throw Error('path');if((await stat(file)).isDirectory())file=join(file,'index.html');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ahujagroup.in https://www.ahujagroup.in https://static.wixstatic.com https://qfab.com.qa; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");res.end(await readFile(file));}catch{res.statusCode=404;res.end('Not found')}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
@@ -39,4 +39,23 @@ try{
  browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  await mobile.goto(url,{waitUntil:'load'});await mobile.evaluate(()=>localStorage.setItem('ahuja-cookie-consent-v1','essential'));await mobile.reload({waitUntil:'load'});await mobile.locator('.nav-toggle').click();await mobile.locator('.solutions-toggle').click();await mobile.locator('#solutions-menu').waitFor({state:'visible',timeout:3000});assert.equal(await mobile.locator('#cursor-glow').evaluate(e=>getComputedStyle(e).display),'none');console.log('Browser: mobile menu works and reduced-motion cursor effect is disabled.');await mobile.close();
+
+ const pwa=await browser.newPage();
+ await pwa.goto(url,{waitUntil:'load'});
+ assert.equal(await pwa.locator('link[rel=manifest]').getAttribute('href'),'/manifest.webmanifest');
+ const manifest=await (await pwa.request.get(url+'/manifest.webmanifest')).json();
+ assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'/');assert.equal(manifest.scope,'/');
+ assert.ok(manifest.icons.some(i=>i.sizes==='192x192'&&i.purpose==='any'));
+ assert.ok(manifest.icons.some(i=>i.sizes==='512x512'&&i.purpose==='any'));
+ for(const icon of manifest.icons){assert.equal((await pwa.request.get(url+icon.src)).ok(),true);}
+ await pwa.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:20000});
+ await pwa.goto(url+'/company/',{waitUntil:'load'});
+ await pwa.context().setOffline(true);
+ try{
+   await pwa.reload({waitUntil:'domcontentloaded'});assert.ok((await pwa.locator('h1').innerText()).length>0);assert.notEqual(await pwa.locator('h1').innerText(),'You are offline');
+   await pwa.goto(url+'/contact/?type=project',{waitUntil:'domcontentloaded'});assert.equal(await pwa.locator('h1').innerText(),'You are offline');
+ }finally{await pwa.context().setOffline(false);}
+ await pwa.close();
+ console.log('Browser: PWA manifest, icons, service worker, visited-page offline cache and uncached enquiry fallback verified.');
+
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
