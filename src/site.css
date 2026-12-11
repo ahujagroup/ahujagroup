@@ -1137,9 +1137,9 @@ h3 { font-size:clamp(1.12rem,1.55vw,1.45rem); line-height:1.35; }
 .business-verticals .section-head h2 { max-width:none; font-size:clamp(1.9rem,3.3vw,3.15rem); }
 .business-verticals .section-head .eyebrow { justify-content:center; }
 .business-verticals .section-head::after { content:""; display:block; width:64px; height:2px; margin:1rem auto 0; background:var(--accent); }
-.business-verticals .vertical-grid { --vertical-gap:clamp(.75rem,1.55vw,1.2rem); display:flex; flex-wrap:wrap; align-items:stretch; justify-content:center; gap:var(--vertical-gap); }
+.business-verticals .vertical-grid { --vertical-gap:clamp(.75rem,1.55vw,1.2rem); display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); grid-auto-rows:1fr; align-items:stretch; gap:var(--vertical-gap); }
 .business-verticals .vertical-grid>a.vertical-card {
-  flex:0 0 calc((100% - 3 * var(--vertical-gap))/4);
+  grid-column:span 2;
   min-width:0; min-height:204px; display:flex; flex-direction:column; align-items:flex-start;
   gap:.55rem; padding:clamp(1rem,1.65vw,1.5rem); text-decoration:none; color:var(--ink);
   border:1px solid var(--line); border-radius:var(--layout-radius); background:var(--surface-strong);
@@ -1152,8 +1152,11 @@ h3 { font-size:clamp(1.12rem,1.55vw,1.45rem); line-height:1.35; }
 .business-verticals .vertical-card strong { font-size:clamp(1.02rem,1.5vw,1.28rem); line-height:1.25; font-weight:750; }
 .business-verticals .vertical-card .vertical-description { color:var(--muted); font-size:clamp(.84rem,1.05vw,.96rem); line-height:1.55; }
 .business-verticals .vertical-card .vertical-arrow { width:24px; height:24px; align-self:flex-end; margin-top:auto; color:var(--accent); flex:none; }
+.business-verticals .vertical-grid>a.vertical-card:nth-child(5) { grid-column:2/span 2; }
 @media(max-width:1000px) {
-  .business-verticals .vertical-grid>a.vertical-card { flex-basis:calc((100% - 2 * var(--vertical-gap))/3); }
+  .business-verticals .vertical-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .business-verticals .vertical-grid>a.vertical-card:nth-child(5) { grid-column:span 2; }
+  .business-verticals .vertical-grid>a.vertical-card:last-child { grid-column:3/span 2; }
 }
 @media(max-width:760px) {
   .section-head { grid-template-columns:minmax(0,1fr); }
@@ -1163,12 +1166,15 @@ h3 { font-size:clamp(1.12rem,1.55vw,1.45rem); line-height:1.35; }
   .brand-index>a { min-height:128px; padding:.75rem .5rem; }
   .brand-index .partner-mark { height:62px; min-height:62px; }
   .brand-index [data-brand] .partner-mark img,.brand-index [data-brand=tufit] .partner-mark img,.brand-index [data-brand=dingli] .partner-mark img { max-height:52px!important; max-width:100%!important; }
-  .business-verticals .vertical-grid>a.vertical-card { flex-basis:calc((100% - var(--vertical-gap))/2); min-height:190px; }
+  .business-verticals .vertical-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .business-verticals .vertical-grid>a.vertical-card { min-height:190px; }
+  .business-verticals .vertical-grid>a.vertical-card:last-child { grid-column:2/span 2; }
   .business-verticals .vertical-card .vertical-icon { width:54px; height:54px; }
   .vertical-symbol { width:38px; height:38px; }
 }
 @media(max-width:370px) {
-  .business-verticals .vertical-grid>a.vertical-card { flex-basis:100%; min-height:0; }
+  .business-verticals .vertical-grid { grid-template-columns:minmax(0,1fr); grid-auto-rows:auto; }
+  .business-verticals .vertical-grid>a.vertical-card:nth-child(n) { grid-column:1; min-height:0; }
   .brand img.brand-art { width:105px; }
 }
 @media(prefers-reduced-motion:reduce) { .business-verticals .vertical-card { transition:none; } }
