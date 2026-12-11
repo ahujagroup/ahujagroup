@@ -1045,10 +1045,10 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 
 /* HANGCHA and seven business verticals */
 .brand-index{grid-template-columns:repeat(3,minmax(0,1fr))}
-.vertical-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}.vertical-grid>a{flex:0 1 calc(25% - .8rem);min-width:0;min-height:126px;display:grid;align-content:center;gap:.55rem;padding:1.2rem;border:1px solid var(--line);border-radius:var(--glass-radius);background:var(--surface);text-decoration:none;color:var(--ink)}.vertical-grid>a strong{font-size:1.1rem}.vertical-grid>a span:not(.arrow-icon){color:var(--muted);font-size:.85rem}.vertical-grid>a:hover{background:var(--surface-strong)}
+
 .hangcha-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.3rem}.hangcha-card{display:flex;flex-direction:column;overflow:hidden;padding:0!important;min-width:0}.hangcha-photo,.hangcha-hero-photo{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:var(--glass-radius);overflow:hidden}.hangcha-photo{aspect-ratio:5/4;border-radius:0}.hangcha-photo img,.hangcha-hero-photo img{width:100%;height:100%;max-height:520px;object-fit:contain}.hangcha-hero-photo{flex-direction:column;padding:1rem;min-height:0}.hangcha-hero-photo figcaption{color:#374151;text-align:center;font-size:.8rem}.hangcha-card-copy{display:flex;flex-direction:column;gap:.65rem;flex:1;padding:1.2rem}.hangcha-card-copy .section-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:.5rem}.hangcha-card-copy h3{font-size:1.25rem;line-height:1.35}.hangcha-specs{display:grid;gap:.45rem;border-block:1px solid var(--line);padding:.65rem 0}.hangcha-specs>div{display:grid;grid-template-columns:1fr 1.2fr;gap:.5rem}.hangcha-specs dt{color:var(--muted);font-size:.8rem}.hangcha-specs dd{font-size:.85rem;font-weight:700;margin:0}.hangcha-card-copy .text-link{margin-top:.5rem}.contact-form fieldset{border:1px solid var(--line);border-radius:12px;padding:1rem;min-width:0}.contact-form fieldset[hidden]{display:none!important}.contact-form legend{font-weight:700;padding:0 .4rem}
-@media(max-width:900px){.hangcha-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vertical-grid>a{flex-basis:calc(33.333% - .75rem)}}
-@media(max-width:600px){.brand-index{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-index>a:last-child:nth-child(odd){grid-column:1/-1;max-width:50%;justify-self:center;width:100%}.hangcha-grid{grid-template-columns:1fr}.vertical-grid>a{flex-basis:calc(50% - .55rem)}.hangcha-card-copy .button{white-space:normal}.hangcha-specs>div{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.hangcha-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.brand-index{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-index>a:last-child:nth-child(odd){grid-column:1/-1;max-width:50%;justify-self:center;width:100%}.hangcha-grid{grid-template-columns:1fr}.hangcha-card-copy .button{white-space:normal}.hangcha-specs>div{grid-template-columns:1fr 1fr}}
 
 .class-one-grid{margin-bottom:2rem}.class-one-card .hangcha-card-copy{gap:.8rem}.class-one-features{max-width:100ch;line-height:1.65}.class-one-card h3 a{color:inherit}.class-one-grid .button{white-space:normal}.class-one-grid .hangcha-photo{aspect-ratio:5/4}.table-scroll{max-width:100%;overflow-x:auto}.table-scroll th,.table-scroll td{min-width:110px;overflow-wrap:anywhere}.class-one-card .hangcha-card-copy .button{align-self:flex-start}
 
@@ -1083,3 +1083,92 @@ body{background:radial-gradient(ellipse at 95% 0%,var(--paper-dark),transparent 
 .stack-category{margin-block:2.8rem;scroll-margin-top:8rem}.stack-product-card h3 a{color:inherit}.stack-product-card .button{white-space:normal}.stack-product-card .hangcha-card-copy{gap:.65rem}.stack-photo img{width:100%;height:auto;max-height:520px;object-fit:contain}.stack-family-grid{margin-bottom:1.5rem}.stack-product-grid{align-items:stretch}
 
 .stack-prior-specs{margin-block:1rem;padding:1rem;border:1px solid var(--line);border-radius:12px}.stack-prior-specs summary{font-weight:650;cursor:pointer}.stack-prior-specs .table-scroll{margin-top:1rem}
+
+
+/* Shared layout rhythm and approved business verticals.
+   Retain the existing theme, routes, illustrations and product content. */
+:root {
+  --gutter: clamp(1rem, 3.5vw, 3.5rem);
+  --section-space: clamp(2.5rem, 4.8vw, 4.75rem);
+  --layout-gap: clamp(.85rem, 1.6vw, 1.35rem);
+  --layout-radius: 18px;
+}
+.wrap { width:min(calc(100% - 2 * var(--gutter)), 85rem); }
+h1,h2,h3 { line-height:1.18; letter-spacing:-.035em; overflow-wrap:break-word; }
+h1,.hero h1,.page-hero h1,.product-hero-copy h1 { font-size:clamp(2.1rem,4.1vw,3.85rem); line-height:1.13; letter-spacing:-.045em; }
+.page-hero h1 { max-width:25ch; }
+h2,.detail-copy h2,.section-head h2 { font-size:clamp(1.65rem,2.65vw,2.65rem); line-height:1.2; }
+h3 { font-size:clamp(1.12rem,1.55vw,1.45rem); line-height:1.35; }
+.section-head { gap:var(--layout-gap); margin-bottom:clamp(1.3rem,2.6vw,2.25rem); }
+.section-head h2 { max-width:27ch; }
+.section-head > div > .eyebrow { margin-bottom:.6rem; }
+.section-intro { font-size:clamp(.9rem,1.15vw,1rem); }
+.stacker-stop h1 { font-size:clamp(2.2rem,4.25vw,4.25rem); max-width:15ch; letter-spacing:-.045em; line-height:1.12; }
+.stacker-stop h2 { font-size:clamp(1.75rem,2.8vw,2.85rem); line-height:1.18; }
+.stacker-stop { min-height:clamp(350px,55vh,570px); }
+.stacker-intro { min-height:clamp(440px,78svh,730px); }
+.header-inner { min-height:4.6rem; }
+.brand img.brand-art { width:clamp(112px,11vw,148px); max-height:66px; height:auto; object-fit:contain; }
+.brand-index { gap:.5rem; }
+.brand-index>a { min-height:142px; padding:.9rem .75rem; gap:.6rem; }
+.brand-index .partner-mark { height:76px; min-height:76px; }
+.brand-index [data-brand] .partner-mark img,
+.brand-index [data-brand=tufit] .partner-mark img,
+.brand-index [data-brand=dingli] .partner-mark img {
+  width:auto!important; height:auto!important; max-width:min(100%,190px)!important;
+  max-height:64px!important; object-fit:contain; transform:none!important;
+}
+.brand-index .partner-description { font-size:.85rem; line-height:1.5; }
+:is(.resource-grid,.leadership-grid,.info-grid,.project-grid,.hangcha-grid,.industry-grid,.delivery-grid)>* { min-width:0; }
+:is(.resource-grid,.leadership-grid,.info-grid,.project-grid,.hangcha-grid) { gap:var(--layout-gap); }
+:is(.resource-grid,.info-grid,.leadership-grid,.delivery-grid) :is(h2,h3) { font-size:clamp(1.05rem,1.5vw,1.35rem); line-height:1.35; }
+.hangcha-card-copy { padding:clamp(.85rem,1.6vw,1.25rem); }
+.hangcha-card-copy h3,.project-copy h3 { font-size:clamp(1.1rem,1.45vw,1.35rem); line-height:1.35; }
+.hangcha-card-copy p { overflow-wrap:anywhere; }
+.hangcha-hero-photo img,.stack-photo img,.dingli-photo img { max-height:min(440px,60vh); object-fit:contain; }
+.table-scroll { max-width:100%; overflow-x:auto; }
+.section-actions { gap:.65rem; flex-wrap:wrap; }
+.section-actions .button,.hero-actions .button { white-space:normal; text-align:center; }
+.footer-grid { gap:clamp(1rem,2vw,2rem); }
+.footer-grid>div { min-width:0; overflow-wrap:anywhere; }
+
+/* Symbolic business verticals: equal cards, balanced 4 + 3 on desktop. */
+.business-verticals .section-head { display:block; text-align:center; margin-bottom:clamp(1.6rem,3vw,2.6rem); }
+.business-verticals .section-head h2 { max-width:none; font-size:clamp(1.9rem,3.3vw,3.15rem); }
+.business-verticals .section-head .eyebrow { justify-content:center; }
+.business-verticals .section-head::after { content:""; display:block; width:64px; height:2px; margin:1rem auto 0; background:var(--accent); }
+.business-verticals .vertical-grid { --vertical-gap:clamp(.75rem,1.55vw,1.2rem); display:flex; flex-wrap:wrap; align-items:stretch; justify-content:center; gap:var(--vertical-gap); }
+.business-verticals .vertical-grid>a.vertical-card {
+  flex:0 0 calc((100% - 3 * var(--vertical-gap))/4);
+  min-width:0; min-height:204px; display:flex; flex-direction:column; align-items:flex-start;
+  gap:.55rem; padding:clamp(1rem,1.65vw,1.5rem); text-decoration:none; color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--layout-radius); background:var(--surface-strong);
+  box-shadow:0 7px 22px rgba(20,25,40,.045); transition:box-shadow .18s,border-color .18s;
+}
+.business-verticals .vertical-card:hover { border-color:var(--accent); box-shadow:var(--shadow); }
+.business-verticals .vertical-card .vertical-icon { width:64px; height:64px; display:grid; place-items:center; background:var(--paper-dark); color:var(--ink); border-radius:13px; margin-bottom:.2rem; flex:none; }
+.vertical-symbol { width:44px; height:44px; display:block; overflow:visible; }
+.vertical-symbol .vertical-accent { stroke:var(--accent); }
+.business-verticals .vertical-card strong { font-size:clamp(1.02rem,1.5vw,1.28rem); line-height:1.25; font-weight:750; }
+.business-verticals .vertical-card .vertical-description { color:var(--muted); font-size:clamp(.84rem,1.05vw,.96rem); line-height:1.55; }
+.business-verticals .vertical-card .vertical-arrow { width:24px; height:24px; align-self:flex-end; margin-top:auto; color:var(--accent); flex:none; }
+@media(max-width:1000px) {
+  .business-verticals .vertical-grid>a.vertical-card { flex-basis:calc((100% - 2 * var(--vertical-gap))/3); }
+}
+@media(max-width:760px) {
+  .section-head { grid-template-columns:minmax(0,1fr); }
+  .stacker-stop { min-height:clamp(280px,45svh,420px); }
+  .stacker-intro { min-height:auto; }
+  .stacker-stop h1 { max-width:18ch; }
+  .brand-index>a { min-height:128px; padding:.75rem .5rem; }
+  .brand-index .partner-mark { height:62px; min-height:62px; }
+  .brand-index [data-brand] .partner-mark img,.brand-index [data-brand=tufit] .partner-mark img,.brand-index [data-brand=dingli] .partner-mark img { max-height:52px!important; max-width:100%!important; }
+  .business-verticals .vertical-grid>a.vertical-card { flex-basis:calc((100% - var(--vertical-gap))/2); min-height:190px; }
+  .business-verticals .vertical-card .vertical-icon { width:54px; height:54px; }
+  .vertical-symbol { width:38px; height:38px; }
+}
+@media(max-width:370px) {
+  .business-verticals .vertical-grid>a.vertical-card { flex-basis:100%; min-height:0; }
+  .brand img.brand-art { width:105px; }
+}
+@media(prefers-reduced-motion:reduce) { .business-verticals .vertical-card { transition:none; } }
