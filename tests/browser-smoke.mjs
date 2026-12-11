@@ -50,9 +50,10 @@ try{
  browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  await mobile.goto(url,{waitUntil:'load'});await mobile.evaluate(()=>localStorage.setItem('ahuja-cookie-consent-v1','essential'));await mobile.reload({waitUntil:'load'});await mobile.locator('.nav-toggle').click();await mobile.locator('.solutions-toggle').click();await mobile.locator('#solutions-menu').waitFor({state:'visible',timeout:3000});assert.equal(await mobile.locator('#cursor-glow').evaluate(e=>getComputedStyle(e).display),'none');console.log('Browser: mobile menu works and reduced-motion cursor effect is disabled.');
- const mobileCards=await mobile.locator('.business-verticals .vertical-card').evaluateAll(cards=>cards.map(c=>{const r=c.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));assert.equal(mobileCards.length,7);assert.equal(mobileCards.filter(r=>Math.abs(r.y-mobileCards[0].y)<1).length,2);assert.ok(mobileCards.every(r=>r.x>=0&&r.x+r.w<=390.5));assert.ok(mobileCards.every(r=>Math.abs(r.h-mobileCards[0].h)<1));console.log('Browser: mobile vertical cards fit screen with equal dimensions.');await mobile.close();
+ const mobileCards=await mobile.locator('.business-verticals .vertical-card').evaluateAll(cards=>cards.map(c=>{const r=c.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));assert.equal(mobileCards.length,7);assert.equal(mobileCards.filter(r=>Math.abs(r.y-mobileCards[0].y)<1).length,2);assert.ok(mobileCards.every(r=>r.x>=0&&r.x+r.w<=390.5));assert.ok(mobileCards.every(r=>Math.abs(r.h-mobileCards[0].h)<1));console.log('Browser: mobile vertical cards fit screen with equal dimensions.');
 
- const pwa=await browser.newPage();
+ // Reuse the active page: serverless Chromium runs in single-process mode and closing its final context may terminate the browser.
+ const pwa=mobile;
  await pwa.goto(url,{waitUntil:'load'});
  assert.equal(await pwa.locator('link[rel=manifest]').getAttribute('href'),'/manifest.webmanifest');
  const manifest=await (await pwa.request.get(url+'/manifest.webmanifest')).json();
