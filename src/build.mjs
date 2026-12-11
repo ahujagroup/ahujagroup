@@ -664,7 +664,7 @@ function button(text, href, variant = 'solid') {
 }
 
 function brand() {
-  return `<a class="brand" href="/" aria-label="Ahuja Group home">${themeLogo(imagePath(images.logo),'Ahuja Group','brand-art',true)}</a>`;
+  return `<a class="brand" href="/" aria-label="Ahuja Group home"><img class="brand-art" src="${escape(imagePath(images.logo))}" alt="Ahuja Group" loading="eager" decoding="async"></a>`;
 }
 
 function header(active) {
@@ -689,7 +689,7 @@ function footer() {
   return `
 <footer class="site-footer">
   <div class="wrap footer-grid">
-    <div>${brand()}<p>Industrial piping, fluid conveyance, automation and equipment supply from Jaipur, India.</p><p>Serving industry since ${company.founded} · ${escape(company.certification)}</p><p><a href="/solutions/hangcha-forklifts/">Authorised HANGCHA dealer in Jaipur</a></p></div>
+    <div>${brand()}<p class="brand-promise">Experience Quality Beyond Compare</p><p>Industrial piping, fluid conveyance, automation and equipment supply from Jaipur, India.</p><p>Serving industry since ${company.founded} · ${escape(company.certification)}</p><p><a href="/solutions/hangcha-forklifts/">Authorised HANGCHA dealer in Jaipur</a></p></div>
     <div><h3>Explore</h3><nav aria-label="Footer navigation"><ul>
       ${navigation.filter(([, href]) => href !== '/search/').map(([title, href]) => `<li><a href="${href}">${title}</a></li>`).join('\n')}
       <li><a href="/company/history/">Our Story</a></li>
@@ -1214,7 +1214,7 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escape(siteTitle)}</title>
   <meta name="description" content="${escape(description || launchDescription)}">
-  <meta name="theme-color" content="#F7F6F1">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="author" content="Vijay Kumar">
   <meta name="creator" content="Vijay Kumar">
   <meta name="designer" content="Vijay Kumar">
@@ -1235,7 +1235,6 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   ${thumbnail ? `<meta property="og:image" content="${origin}${escape(thumbnail)}">` : ''}
   <link rel="icon" href="/favicon.ico" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48 96x96">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
-  <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/theme-init.js?v=${assetVersion}"></script>
   <link rel="stylesheet" href="/assets/site.css?v=${assetVersion}">
   <script type="application/ld+json">${JSON.stringify(metadata).replace(/</g, '\\u003c')}</script>
@@ -1444,7 +1443,7 @@ solutions.push({slug:'hangcha-forklifts',title:'HANGCHA Forklifts & Material Han
 for(const [name,path] of await importCustomerLogos(customerGroups)) customerArtwork.set(name,path);
 for(const [name,path] of await importCorporateArtwork(awardGallery,'award',['/awards-and-dealership-certificate/','/']))awardArtwork.set(name,path);
 for(const [name,path] of await importCorporateArtwork(associationArtworkPatterns,'association',['/our-organizations/','/']))associationArtwork.set(name,path);
-const logoJobs=[];for(const [name,path] of associationArtwork)logoJobs.push([path,'association-'+slugOf(name)]);for(const [name,path] of customerArtwork)logoJobs.push([path,'customer-'+slugOf(name)]);for(const client of clients)logoJobs.push([imagePath(client.logo),'client-'+slugOf(client.name)]);logoJobs.push([imagePath(images.logo),'ahuja-group']);
+const logoJobs=[];for(const [name,path] of associationArtwork)logoJobs.push([path,'association-'+slugOf(name)]);for(const [name,path] of customerArtwork)logoJobs.push([path,'customer-'+slugOf(name)]);for(const client of clients)logoJobs.push([imagePath(client.logo),'client-'+slugOf(client.name)]);
 for(const entry of partnerBrands){const src=entry[2]||await quickAirLogo();if(src){partnerArtwork.set(entry[0],src);logoJobs.push([src,'partner-'+slugOf(entry[0])]);}}
 for(let i=0;i<logoJobs.length;i+=6)await Promise.all(logoJobs.slice(i,i+6).map(async([src,key])=>{const variants=await transparentLogo(src,key);if(variants)logoVariants.set(src,variants)}));
 console.log('Transparent theme-aware logos generated:',logoVariants.size,'of',logoJobs.length,'; partner logos:',partnerBrands.filter(e=>logoVariants.has(partnerArtwork.get(e[0])||e[2])).length,'of',partnerBrands.length);
