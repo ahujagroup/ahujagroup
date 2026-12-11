@@ -19,6 +19,17 @@ try{
  await page.locator('.brand-index').scrollIntoViewIfNeeded();
  const allLogos=async(theme)=>{await page.waitForFunction(t=>{const cards=[...document.querySelectorAll('.brand-index [data-brand]')];return cards.length===9&&cards.every(card=>{const images=[...card.querySelectorAll('img')];const shown=images.filter(i=>getComputedStyle(i).display!=='none'&&i.getBoundingClientRect().width>0);const fallback=card.querySelector('.partner-fallback');return shown.length===1&&shown[0].complete&&shown[0].naturalWidth>0&&(!fallback||getComputedStyle(fallback).display==='none')&&(!shown[0].classList.contains('logo-day')||t==='light')&&(!shown[0].classList.contains('logo-night')||t==='dark')})},theme,{timeout:15000});console.log('Browser: all nine brand logos visible in '+theme+' theme (one per brand).');};
  await allLogos('light');
+ const verticalCards=page.locator('.business-verticals .vertical-card');
+ assert.equal(await verticalCards.count(),7);
+ assert.equal(await verticalCards.locator('.vertical-symbol').count(),7);
+ assert.equal(await verticalCards.locator('.vertical-arrow').count(),7);
+ const desktopCards=await verticalCards.evaluateAll(cards=>cards.map(c=>{const r=c.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
+ assert.equal(new Set(desktopCards.map(r=>Math.round(r.y))).size,2);
+ assert.equal(desktopCards.filter(r=>Math.abs(r.y-desktopCards[0].y)<1).length,4);
+ assert.ok(desktopCards.every(r=>Math.abs(r.w-desktopCards[0].w)<1&&Math.abs(r.h-desktopCards[0].h)<1));
+ assert.ok(Math.abs((desktopCards[0].x+desktopCards[3].x+desktopCards[0].w)/2-(desktopCards[4].x+desktopCards[6].x+desktopCards[4].w)/2)<2);
+ console.log('Browser: seven symbolic cards, equal dimensions and centered 4+3 desktop layout verified.');
+
  await page.locator('#theme-toggle').click();await allLogos('dark');
  await page.evaluate(()=>scrollTo(0,0));await page.locator('.nav-solutions > a').hover();
  await page.locator('#solutions-menu').waitFor({state:'visible',timeout:3000});await page.locator('#solutions-menu a').first().hover();assert.equal(await page.locator('#solutions-menu').isVisible(),true);await page.keyboard.press('Escape');await page.locator('#solutions-menu').waitFor({state:'hidden',timeout:3000});console.log('Browser: desktop menu opens on pointer entry, remains open for selection and closes with Escape.');
@@ -38,7 +49,8 @@ try{
  await browser.close();
  browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
- await mobile.goto(url,{waitUntil:'load'});await mobile.evaluate(()=>localStorage.setItem('ahuja-cookie-consent-v1','essential'));await mobile.reload({waitUntil:'load'});await mobile.locator('.nav-toggle').click();await mobile.locator('.solutions-toggle').click();await mobile.locator('#solutions-menu').waitFor({state:'visible',timeout:3000});assert.equal(await mobile.locator('#cursor-glow').evaluate(e=>getComputedStyle(e).display),'none');console.log('Browser: mobile menu works and reduced-motion cursor effect is disabled.');await mobile.close();
+ await mobile.goto(url,{waitUntil:'load'});await mobile.evaluate(()=>localStorage.setItem('ahuja-cookie-consent-v1','essential'));await mobile.reload({waitUntil:'load'});await mobile.locator('.nav-toggle').click();await mobile.locator('.solutions-toggle').click();await mobile.locator('#solutions-menu').waitFor({state:'visible',timeout:3000});assert.equal(await mobile.locator('#cursor-glow').evaluate(e=>getComputedStyle(e).display),'none');console.log('Browser: mobile menu works and reduced-motion cursor effect is disabled.');
+ const mobileCards=await mobile.locator('.business-verticals .vertical-card').evaluateAll(cards=>cards.map(c=>{const r=c.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));assert.equal(mobileCards.length,7);assert.equal(mobileCards.filter(r=>Math.abs(r.y-mobileCards[0].y)<1).length,2);assert.ok(mobileCards.every(r=>r.x>=0&&r.x+r.w<=390.5));assert.ok(mobileCards.every(r=>Math.abs(r.h-mobileCards[0].h)<1));console.log('Browser: mobile vertical cards fit screen with equal dimensions.');await mobile.close();
 
  const pwa=await browser.newPage();
  await pwa.goto(url,{waitUntil:'load'});
