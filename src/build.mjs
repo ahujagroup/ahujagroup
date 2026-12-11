@@ -834,7 +834,19 @@ function partnerMark(entry,eager=false) {
  const [name,slug,original]=entry;const url=partnerArtwork.get(name)||original;
  return `<span class="partner-mark" data-mark="${escape(name.toLowerCase())}">${url?`${themeLogo(url,name+' logo','partner-image',eager)}<span class="partner-fallback">${escape(name)}</span>`:`<span class="partner-fallback">${escape(name)}</span>`}</span>`;
 }
-function verticalIndex(){return `<section class="section business-verticals"><div class="wrap">${sectionHead({title:'Our business verticals',eyebrow:'Industrial solutions'})}<div class="vertical-grid">${businessVerticals.map(([n,d,h])=>`<a href="${escape(h)}"><strong>${escape(n)}</strong><span>${escape(d)}</span><span class="arrow-icon" aria-hidden="true"></span></a>`).join('')}</div></div></section>`;}
+function verticalSymbol(name){
+  const icons={
+    'TUFIT':'<g transform="rotate(-32 24 24)"><path d="M5 19h8v10H5a5 5 0 0 1 0-10Z M35 17h6a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-6M13 16v16M35 16v16M13 18h5m-5 12h5"/><path class="vertical-accent" d="M18 15h10l7 5v8l-7 5H18Z M27 15v18"/></g>',
+    'FESTO':'<rect x="14" y="14" width="20" height="20" rx="3"/><rect class="vertical-accent" x="19" y="19" width="10" height="10" rx="1"/><path d="M19 14V7l-4-3M24 14V5M29 14V7l4-3M14 19H7l-3-4M14 24H5M14 29H7l-3 4M34 19h7l3-4M34 24h9M34 29h7l3 4M19 34v7l-4 3M24 34v9M29 34v7l4 3"/>',
+    'Industrial EPC':'<path d="M9 37V29a15 15 0 0 1 15-15h5a6 6 0 0 0 6-6V5M18 37V29a6 6 0 0 1 6-6h5A15 15 0 0 0 44 8V5M5 37h17v6H5zM31 1h16v5H31z"/><rect class="vertical-accent" x="23" y="11" width="5" height="15" rx="1"/>',
+    'STACKEASY':'<path class="vertical-accent" d="M19 3v8a5 5 0 0 0 10 0V3M24 16v3a5 5 0 1 1-5 5"/><path d="M23 26 8 33m17-7 15 7M6 33h36v12H6zM12 36v6m6-6v6m6-6v6m6-6v6m6-6v6"/>',
+    'DINGLI':'<rect class="vertical-accent" x="6" y="4" width="36" height="13" rx="1"/><path class="vertical-accent" d="M6 11h36M17 4v13M31 4v13"/><path d="m12 17 24 14-24 12m24-26L12 31l24 12M8 39h32v5H8z"/><circle cx="12" cy="44" r="3"/><circle cx="36" cy="44" r="3"/>',
+    'HANGCHA':'<path d="M5 35V23h8V8h11l9 23v8H5M13 23h7l5 8h8M33 5v32h11M37 6v25"/><circle cx="12" cy="39" r="5"/><circle cx="29" cy="39" r="5"/><path class="vertical-accent" d="M37 19h10v9H37zM37 29h10v8H37z"/>',
+    'CRACKAMITE':'<path d="M3 32h42M3 32l9 12h24l9-12M24 32l-5 5 7 7M13 32l3 4M37 32l-5 5"/><path class="vertical-accent" d="M24 4c-3 6-9 12-9 17a9 9 0 0 0 18 0c0-5-6-11-9-17ZM24 25v7"/>'
+  };
+  return '<svg class="vertical-symbol" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(icons[name]||'')+'</svg>';
+}
+function verticalIndex(){return `<section class="section business-verticals"><div class="wrap">${sectionHead({title:'Our business verticals',eyebrow:'Industrial solutions'})}<div class="vertical-grid">${businessVerticals.map(([n,d,h])=>`<a class="vertical-card" href="${escape(h)}"><span class="vertical-icon" aria-hidden="true">${verticalSymbol(n)}</span><strong>${escape(n)}</strong><span class="vertical-description">${escape(d)}</span><svg class="vertical-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>`).join('')}</div></div></section>`;}
 function brandIndex(){
  return `<div class="brand-index">${partnerBrands.map(entry=>`<a href="${entry[1].startsWith('https://')?entry[1]:'/solutions/'+entry[1]+'/'}" aria-label="${escape(entry[0]+' — '+entry[3])}" data-brand="${escape(entry[0].toLowerCase())}">${partnerMark(entry,true)}<span class="partner-description">${escape(entry[3])}</span></a>`).join('')}</div>`;
 }
