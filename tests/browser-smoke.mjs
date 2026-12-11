@@ -6,7 +6,9 @@ import chromium from '@sparticuz/chromium';
 import {chromium as playwright} from 'playwright-core';
 const root=resolve('dist');
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
-const server=createServer(async(req,res)=>{try{let file=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file!==root&&!file.startsWith(root+'/'))throw Error('path');if((await stat(file)).isDirectory())file=join(file,'index.html');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ahujagroup.in https://www.ahujagroup.in https://static.wixstatic.com https://qfab.com.qa; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");res.end(await readFile(file));}catch{res.statusCode=404;res.end('Not found')}});
+let simulateOffline=false;
+let interruptedRequests=[];
+const server=createServer(async(req,res)=>{if(simulateOffline){interruptedRequests.push(new URL(req.url,'http://localhost').pathname);req.socket.destroy();return;}try{let file=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file!==root&&!file.startsWith(root+'/'))throw Error('path');if((await stat(file)).isDirectory())file=join(file,'index.html');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','public, max-age=0, must-revalidate');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ahujagroup.in https://www.ahujagroup.in https://static.wixstatic.com https://qfab.com.qa; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");res.end(await readFile(file));}catch{res.statusCode=404;res.end('Not found')}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 let browser;
@@ -62,12 +64,27 @@ try{
  assert.ok(manifest.icons.some(i=>i.sizes==='512x512'&&i.purpose==='any'));
  for(const icon of manifest.icons){assert.equal((await pwa.request.get(url+icon.src)).ok(),true);}
  await pwa.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:20000});
+
+ // CDP page-level offline emulation does not reliably affect the worker's own fetches.
+ // Cut network access at the HTTP test origin instead, covering both page and service worker.
  await pwa.goto(url+'/company/',{waitUntil:'load'});
- await pwa.context().setOffline(true);
+ const companyHeading=await pwa.locator('h1').innerText();
+ await pwa.waitForFunction(async()=>{for(const name of await caches.keys()){if(name.startsWith('ahuja-pwa-')&&name.endsWith('-pages')&&await (await caches.open(name)).match(location.origin+'/company/'))return true;}return false;},null,{timeout:15000});
+ const contactUrl=url+'/contact/?type=project';
+ await pwa.goto(contactUrl,{waitUntil:'load'});
+ assert.equal(await pwa.locator('h1').innerText(),'Contact Ahuja Group');
+ assert.equal(await pwa.evaluate(async()=>{for(const name of await caches.keys()){if(name.startsWith('ahuja-pwa-')&&name.endsWith('-pages')){const keys=await (await caches.open(name)).keys();if(keys.some(k=>new URL(k.url).pathname.startsWith('/contact/')))return true;}}return false;}),false,'Contact pages must not be cached');
+ await pwa.goto(url+'/company/',{waitUntil:'load'});
+ interruptedRequests=[];
+ simulateOffline=true;
  try{
-   await pwa.reload({waitUntil:'domcontentloaded'});assert.ok((await pwa.locator('h1').innerText()).length>0);assert.notEqual(await pwa.locator('h1').innerText(),'You are offline');
-   await pwa.goto(url+'/contact/?type=project',{waitUntil:'domcontentloaded'});assert.equal(await pwa.locator('h1').innerText(),'You are offline');
- }finally{await pwa.context().setOffline(false);}
+   await pwa.reload({waitUntil:'domcontentloaded'});assert.equal(await pwa.locator('h1').innerText(),companyHeading);
+   await pwa.goto(contactUrl,{waitUntil:'domcontentloaded'});assert.equal(await pwa.locator('h1').innerText(),'You are offline');
+   assert.ok(interruptedRequests.includes('/company/'),'Company request must actually fail at the test origin');
+   assert.ok(interruptedRequests.includes('/contact/'),'Contact request must actually fail at the test origin');
+ }finally{simulateOffline=false;}
+ await pwa.goto(contactUrl,{waitUntil:'load'});
+ assert.equal(await pwa.locator('h1').innerText(),'Contact Ahuja Group');
  await pwa.close();
  console.log('Browser: PWA manifest, icons, service worker, visited-page offline cache and uncached enquiry fallback verified.');
 
