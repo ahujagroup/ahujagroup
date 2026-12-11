@@ -1233,7 +1233,8 @@ function layout({ title, description, body, path, active = '/', page = 'detail',
   <meta property="og:description" content="${escape(description || launchDescription)}">
   <meta property="og:url" content="${canonical}">
   ${thumbnail ? `<meta property="og:image" content="${origin}${escape(thumbnail)}">` : ''}
-  <link rel="icon" href="${escape(imagePath(images.favicon))}" type="image/png" sizes="96x96">
+  <link rel="icon" href="/favicon.ico" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48 96x96">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/theme-init.js?v=${assetVersion}"></script>
   <link rel="stylesheet" href="/assets/site.css?v=${assetVersion}">
@@ -1386,21 +1387,18 @@ async function writePage(path, options) {
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/assets', { recursive: true });
 await cp('src/assets', 'dist/assets', { recursive: true });
-// Keep the existing public favicon URL; render the official high-resolution brand artwork.
-const faviconOutput = join('dist/assets', imageFile(images.favicon));
-await sharp(join('src/assets', imageFile(images.logo)))
-  .trim()
-  .resize(96, 96, { fit: 'contain', background: '#ffffff' })
+// Render each size directly from the official artwork for a crisp browser icon.
+const faviconArtwork = sharp(join('src/assets', imageFile(images.logo))).trim();
+const renderFavicon = size => faviconArtwork.clone()
+  .resize(size, size, { fit: 'contain', background: '#ffffff' })
   .flatten({ background: '#ffffff' })
-  .png().toFile(faviconOutput);
-const faviconMetadata = await sharp(faviconOutput).metadata();
-if (faviconMetadata.width !== 96 || faviconMetadata.height !== 96) throw new Error('Invalid favicon dimensions');
-// Provide a conventional root favicon for browsers and crawlers that request it directly.
- // Keep the existing 96px PNG and its HTML declaration unchanged for Google.
+  .png().toBuffer();
 const icoSizes = [16, 32, 48, 96];
-const icoImages = await Promise.all(icoSizes.map(size =>
-  sharp(faviconOutput).resize(size, size).png().toBuffer()
-));
+const icoImages = await Promise.all(icoSizes.map(renderFavicon));
+const touchIcon = await renderFavicon(180);
+// Preserve the previously published PNG for clients that have cached its URL.
+await writeFile(join('dist/assets', imageFile(images.favicon)), icoImages[icoSizes.indexOf(96)]);
+await writeFile('dist/apple-touch-icon.png', touchIcon);
 const icoDirectory = Buffer.alloc(6 + 16 * icoImages.length);
 icoDirectory.writeUInt16LE(1, 2);
 icoDirectory.writeUInt16LE(icoImages.length, 4);
