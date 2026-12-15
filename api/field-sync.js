@@ -32,15 +32,4 @@ const result=await r.json();const savedTag=storageTag(result.etag);if(!savedTag)
 return res.status(200).json({etag:savedTag});
 }catch(e){console.warn('Visit cloud '+stage+' failed; upstream='+upstream+'; kind='+(e?.name||'Error'));return res.status(502).json({message:'Cloud '+stage+' unavailable. Changes are not confirmed saved.',code:'CLOUD_'+stage.toUpperCase(),upstream:upstream||undefined})}
 }}
-// Short-lived QA credential: synthetic record only; never authorizes the real visit.
-const qaHash=Buffer.from('3c4c233578bdd729b6c141cedfcbb921783a2dd2e9f7bfe78d708221d7783b01','hex');
-const qaPath='visit-planner/qa/818d28da-b286-48da-95c5-387cf8b53bf5.json';
-const qaAuthorized=req=>{const v=String(req.headers['x-field-route-token']||'');return Date.now()<1797351123695&&/^[a-f0-9]{64}$/.test(v)&&timingSafeEqual(createHash('sha256').update(v).digest(),qaHash)};
-const primaryHandler=makeHandler(),qaHandler=makeHandler(qaPath,qaAuthorized);
-export default async function handler(req,res){
- if(!qaAuthorized(req))return primaryHandler(req,res);
- if(req.method!=='DELETE')return qaHandler(req,res);
- res.setHeader('Cache-Control','no-store');
- const token=process.env.BLOB_READ_WRITE_TOKEN,store=token?.match(/^vercel_blob_rw_([a-z0-9]+)_/i)?.[1];if(!store)return res.status(503).json({message:'Storage unavailable'});
- try{const r=await fetch('https://vercel.com/api/blob/delete',{method:'POST',headers:{authorization:'Bearer '+token,'Content-Type':'application/json','x-api-version':'12','x-vercel-blob-store-id':store,'x-api-blob-request-id':store+':'+randomUUID(),'x-api-blob-request-attempt':'0'},body:JSON.stringify({urls:[qaPath]}),signal:AbortSignal.timeout(12000)});return res.status(r.ok?200:502).json({removed:r.ok})}catch{return res.status(502).json({removed:false})}
-}
+export default makeHandler();
