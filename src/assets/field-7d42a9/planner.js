@@ -134,4 +134,33 @@ async function initializeCloud(){if(cloudInitializing)return;cloudInitializing=t
 $('syncRetry').onclick=async()=>{if(!cloudReady){cloudConflict=false;cloudDirty=false;pendingWrite=null;await initializeCloud();return}if(cloudConflict){if(!confirm('Another device saved a newer plan. OK loads the shared version and discards this device’s unsaved changes. Cancel keeps your unsaved changes here.'))return;try{const r=await fetchCloud(null);if(r.missing)throw Error('Missing plan');loadSnapshot(r.snapshot);cloudETag=r.etag;cloudConflict=false;cloudDirty=false;pendingWrite=null;cloudInitialPending=false;cleanupLegacy();$('syncRetry').hidden=true;syncStatus('Latest cloud plan loaded');cloudLock(false);render()}catch{syncStatus('Could not load cloud plan. Retry.')}return}if(cloudDirty||pendingWrite)await flushCloud();else await refreshCloud()};
 function syncNow(force=false){if(!cloudMode||document.hidden||cloudInitializing)return;if(!force&&lastCloudFailure&&Date.now()-lastCloudFailure<5000)return;if(!cloudReady){if(!cloudConflict&&!cloudDirty&&!pendingWrite)void initializeCloud();return}if(cloudDirty&&!cloudConflict)void flushCloud();else void refreshCloud()}
 window.addEventListener('online',()=>syncNow(true));window.addEventListener('focus',()=>syncNow(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow(true)});window.addEventListener('beforeunload',e=>{if(cloudDirty||cloudSaving||pendingWrite){e.preventDefault();e.returnValue=''}});setInterval(()=>syncNow(),5000);
+// Same progressive scroll-reveal pattern as the main Ahuja website.
+// Never hide content in advance; cloud/GPS re-renders must not replay animations.
+function setupPlannerReveal(){
+ if(typeof IntersectionObserver!=='function'||typeof MutationObserver!=='function')return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),seen=new Set(),pending=new Map(),active=new Set();
+ const selector='#nextCard,#live,#route,#appointments,#cards > .card,#reports';
+ const keyFor=el=>el.matches('.card')?'visit:'+JSON.stringify([el.querySelector('.company-heading h3')?.textContent||'',el.querySelector('p.muted')?.textContent||'']):el.id;
+ let frame=0;
+ const stopAnimation=el=>{el.classList.remove('planner-reveal-enter');el.style.removeProperty('--reveal-delay');active.delete(el)};
+ const observer=new IntersectionObserver(entries=>{
+  for(const e of entries){if(!e.isIntersecting)continue;const el=e.target,key=pending.get(el);observer.unobserve(el);pending.delete(el);if(!key||!el.isConnected||seen.has(key))continue;seen.add(key);if(reduced.matches||el.matches(':focus-within')||document.hidden)continue;
+   el.style.setProperty('--reveal-delay',Math.min(Math.max(0,Number(el.id.replace('stop-',''))||0)%3,2)*35+'ms');el.classList.add('planner-reveal-enter');active.add(el);
+   const clean=()=>{stopAnimation(el);el.removeEventListener('animationend',clean);el.removeEventListener('animationcancel',clean)};el.addEventListener('animationend',clean);el.addEventListener('animationcancel',clean);
+  }
+ },{threshold:.035,rootMargin:'0px 0px -4% 0px'});
+ function scan(){
+  frame=0;for(const el of pending.keys())if(!el.isConnected){observer.unobserve(el);pending.delete(el)}for(const el of active)if(!el.isConnected)stopAnimation(el);
+  if(document.body.classList.contains('loading')||reduced.matches||document.hidden)return;
+  for(const el of document.querySelectorAll(selector)){const key=keyFor(el);if(seen.has(key)||pending.has(el))continue;if(el.getBoundingClientRect().top<=innerHeight*.96){seen.add(key);continue}pending.set(el,key);observer.observe(el)}
+ }
+ const queue=()=>{if(!frame)frame=requestAnimationFrame(scan)};
+ const mutations=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1)))queue()});
+ mutations.observe(document.body,{childList:true,subtree:true});mutations.observe(document.body,{attributes:true,attributeFilter:['class']});
+ const clear=()=>{observer.disconnect();pending.clear();for(const el of active)stopAnimation(el);if(frame)cancelAnimationFrame(frame);frame=0};
+ reduced.addEventListener?.('change',e=>{if(e.matches)clear();else queue()});
+ document.addEventListener('focusin',e=>{const el=e.target.closest?.(selector);if(el){seen.add(keyFor(el));observer.unobserve(el);pending.delete(el);stopAnimation(el)}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else queue()});window.addEventListener('pagehide',clear);window.addEventListener('pageshow',queue);queue();
+}
+setupPlannerReveal();
 if(cloudMode){void initializeCloud()}else{syncStatus('Session only · open the authorized visit link for cloud saving.');render();document.body.classList.remove('loading')}
