@@ -26,11 +26,18 @@ async function connect(seed,scheme,width){
  const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.dismiss());await p.goto(link);await p.waitForFunction(()=>!document.body.classList.contains('loading')&&document.querySelector('#stop-0')?.textContent.length>0,null,{timeout:15000});return p;
 }
 const click=async locator=>locator.evaluate(el=>el.click());
-const editNotes=async(p,value)=>{await click(p.locator('#stop-0 .brief-edit'));await p.locator('#f-actions').evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}))},value);await click(p.locator('#form button[type=submit]'))};
+const menuAction=async(p,index,name)=>{await click(p.locator('#stop-'+index+' .more-button'));await p.locator('#visitMenu').waitFor({state:'visible'});await click(p.locator('#visitMenuItems').getByRole('button',{name,exact:true}));};
+const editNotes=async(p,value)=>{await menuAction(p,0,'Edit meeting notes');await p.locator('#f-actions').evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}))},value);await click(p.locator('#form button[type=submit]'))};
 const saved=p=>p.waitForFunction(()=>/Saved to cloud|Cloud connected/.test(document.querySelector('#syncStatus').textContent));
 try{
  const a=await connect(true,'dark',390);
  assert.match(await a.locator('#stop-0').textContent(),/Alpha/);
+ assert.equal(await a.locator('#stop-0 .essential-actions .app-tile').count(),3);
+ assert.equal(await a.locator('#stop-0 .more-button').count(),1);
+ assert.equal(await a.locator('#stop-0').getByRole('button',{name:'Edit km',exact:true}).count(),0);
+ assert.equal(await a.locator('#stop-0').getByRole('button',{name:'Move stop up',exact:true}).count(),0);
+ console.log('Compact menu QA: primary actions only; edit, distance and move actions accessible in menu.');
+
  const directions=await a.evaluate(()=>{const inputs=[{name:'Address',address:'Indore A'},{name:'Pin',map:'https://www.google.com/maps/search/?api=1&query=22.68%2C75.87'},{name:'Place',address:'Indore B',map:'https://www.google.com/maps/search/?api=1&query=Place&query_place_id=ChIJ123456789'},{name:'GPS',lat:'22.69',lng:'75.88'}];return {urls:inputs.map(s=>dir(s)),card:document.querySelector('#stop-0 a[aria-label="Directions"]')?.href,route:document.querySelector('#routeLine .route-stop a')?.href,next:document.querySelector('#routeLinks a')?.href,planned:[...document.querySelectorAll('#stop-0 .distance-row a')].map(a=>a.href)}});
  for(const href of [...directions.urls,directions.card,directions.route,directions.next]){const u=new URL(href);assert.equal(u.searchParams.has('origin'),false);assert.equal(u.searchParams.has('origin_place_id'),false);assert.equal(u.searchParams.get('dir_action'),'navigate');assert.equal(u.searchParams.get('travelmode'),'driving')}
  assert.equal(new URL(directions.urls[1]).searchParams.get('destination'),'22.68,75.87');assert.equal(new URL(directions.urls[2]).searchParams.get('destination_place_id'),'ChIJ123456789');assert.equal(new URL(directions.urls[3]).searchParams.get('destination'),'22.69,75.88');assert.equal(new URL(directions.card).searchParams.get('destination'),'Indore A');assert.ok(directions.planned.every(href=>new URL(href).searchParams.get('origin')==='Indore Hotel'));
@@ -47,12 +54,12 @@ try{
 
  assert.equal(await a.evaluate(()=>localStorage.getItem('tufit-field-7d42a9')),null);
  await editNotes(a,'Send quotation');await saved(a);
- await click(a.locator('#stop-1').getByRole('button',{name:'Move stop up'}));await saved(a);
+ await menuAction(a,1,'Move stop up');await saved(a);
  assert.match(await a.locator('#stop-0').textContent(),/Beta/);assert.match(await a.locator('#stop-0').textContent(),/9:15 AM/);
  failNext=true;await editNotes(a,'Retry action');await a.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('Not yet saved'));await click(a.locator('#syncRetry'));await saved(a);
  loseResponse=true;await editNotes(a,'Acknowledgment recovery');await a.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('Not yet saved'));await click(a.locator('#syncRetry'));await saved(a);
  // Simulate a second device updating a different appointment while a km editor is open.
- await click(a.locator('#stop-0 .distance-row').first().getByRole('button',{name:'Edit km'}));
+ await menuAction(a,0,'Edit distances');
  const newer=await a.evaluate(async()=>{const remote=structuredClone(snapshot());remote.plan.stops[1].visitNotes='Second device note';return encryptSnapshot(JSON.stringify(remote))});
  stored={etag:'"'+(++version)+'"',value:newer};
  await a.locator('#f-roadKm').evaluate(el=>{el.value='7.8';el.dispatchEvent(new Event('input',{bubbles:true}))});
@@ -62,14 +69,14 @@ try{
  console.log('Cloud conflict regression: manual distance and independent remote note merged.');
  // Exercise the actual edit fields and verify the next appointment, route, report and persistence.
  const input=async(p,id,value)=>p.locator(id).evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));},value);
- await click(a.locator('#stop-1 .distance-row').first().getByRole('button',{name:'Edit km'}));
+ await menuAction(a,1,'Edit distances');
  await input(a,'#f-roadKm','4');await input(a,'#f-roadMinutes','8');
  assert.match(await a.locator('#editPreview').textContent(),/9:44 AM/);assert.match(await a.locator('#editPreview').textContent(),/11\.8 km/);
  await click(a.locator('#form button[type=submit]'));await saved(a);
  assert.match(await a.locator('#stop-1').textContent(),/9:44 AM/);assert.match(await a.locator('#stop-2').textContent(),/10:39 AM/);
  assert.match(await a.locator('#routeTotals').textContent(),/11\.8 km/);
  assert.match(await a.locator('#reportSummary').textContent(),/11\.8 km/);
- await click(a.locator('#stop-1').getByRole('button',{name:'Edit',exact:true}));
+ await menuAction(a,1,'Edit appointment');
  await input(a,'#f-duration','45');
  assert.match(await a.locator('#editPreview').textContent(),/10:54 AM/);
  await click(a.locator('#form button[type=submit]'));await saved(a);
@@ -81,7 +88,7 @@ try{
  const report=await a.evaluate(()=>reportRows());assert.equal(report[2][9],'4.0');assert.equal(report[2][11],8);assert.equal(report[2][7],45);
  console.log('Linked calculation browser QA: live preview, distance, downstream ETA, meeting duration, departure, break, speed, return and CSV recalculated.');
  
- await click(a.locator('#stop-0').getByRole('button',{name:/More options/}));assert.equal(await a.locator('#visitMenu').isVisible(),true);await click(a.locator('#closeVisitMenu'));await click(a.locator('#installShortcut'));assert.equal(await a.locator('#installDialog').isVisible(),true);await click(a.locator('#installLater'));
+ await click(a.locator('#stop-0').getByRole('button',{name:/More options/}));assert.equal(await a.locator('#visitMenu').isVisible(),true);assert.equal(await a.locator('#visitMenuItems').getByRole('button',{name:'Move stop up',exact:true}).isDisabled(),true);assert.equal(await a.locator('#visitMenuItems').getByRole('button',{name:'Remove appointment',exact:true}).isVisible(),true);assert.equal(await a.locator('#visitMenuItems').getByRole('button',{name:'Calendar',exact:true}).isVisible(),true);await click(a.locator('#closeVisitMenu'));await click(a.locator('#stop-0 .more-button'));assert.equal(await a.locator('#visitMenuItems').getByRole('button',{name:'Calendar',exact:true}).count(),1);await click(a.locator('#closeVisitMenu'));await click(a.locator('#installShortcut'));assert.equal(await a.locator('#installDialog').isVisible(),true);await click(a.locator('#installLater'));
  assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow (dark)');
  await browser.close();browser=null;
  const b=await connect(false,'light',360);
