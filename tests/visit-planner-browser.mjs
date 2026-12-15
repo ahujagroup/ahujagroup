@@ -37,11 +37,20 @@ try{
  assert.match(await a.locator('#stop-0').textContent(),/Beta/);assert.match(await a.locator('#stop-0').textContent(),/9:15 AM/);
  failNext=true;await editNotes(a,'Retry action');await a.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('Not yet saved'));await click(a.locator('#syncRetry'));await saved(a);
  loseResponse=true;await editNotes(a,'Acknowledgment recovery');await a.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('Not yet saved'));await click(a.locator('#syncRetry'));await saved(a);
+ // Simulate a second device updating a different appointment while a km editor is open.
+ await click(a.locator('#stop-0 .distance-row').first().getByRole('button',{name:'Edit km'}));
+ const newer=await a.evaluate(async()=>{const remote=structuredClone(snapshot());remote.plan.stops[1].visitNotes='Second device note';return encryptSnapshot(JSON.stringify(remote))});
+ stored={etag:'"'+(++version)+'"',value:newer};
+ await a.locator('#f-roadKm').evaluate(el=>{el.value='7.8';el.dispatchEvent(new Event('input',{bubbles:true}))});
+ await click(a.locator('#form button[type=submit]'));
+ await a.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('Saved to cloud')&&document.querySelector('#stop-0').textContent.includes('7.8 km')&&document.querySelector('#stop-1').textContent.includes('Second device note'),null,{timeout:15000});
+ assert.equal(await a.evaluate(()=>cloudConflict),false,'Independent edits must merge automatically');
+ console.log('Cloud conflict regression: manual distance and independent remote note merged.');
  await click(a.locator('#stop-0').getByRole('button',{name:/More options/}));assert.equal(await a.locator('#visitMenu').isVisible(),true);await click(a.locator('#closeVisitMenu'));await click(a.locator('#installShortcut'));assert.equal(await a.locator('#installDialog').isVisible(),true);await click(a.locator('#installLater'));
  assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow (dark)');
  await browser.close();browser=null;
  const b=await connect(false,'light',360);
- assert.match(await b.locator('#stop-0').textContent(),/Beta/);assert.match(await b.locator('#stop-0').textContent(),/Acknowledgment recovery/);assert.match(await b.locator('#stop-1').textContent(),/Send quotation/);
+ assert.match(await b.locator('#stop-0').textContent(),/Beta/);assert.match(await b.locator('#stop-0').textContent(),/Acknowledgment recovery/);assert.match(await b.locator('#stop-1').textContent(),/Send quotation/);assert.match(await b.locator('#stop-1').textContent(),/Second device note/);assert.match(await b.locator('#stop-0').textContent(),/7\.8 km/);
  assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow (light)');
  for(const width of [320,360,390,430,600,768]){
   await b.setViewportSize({width,height:844});
