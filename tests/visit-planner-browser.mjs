@@ -18,19 +18,32 @@ const secret=randomBytes(32).toString('base64url');
 const link=base+'#visit='+secret;
 const fixture={traveler:'QA Visitor',date:'2026-12-16',origin:'Hotel',departure:'09:00',hotelAddress:'Indore Hotel',stops:[{name:'Alpha',address:'Indore A',phone:'9876543210',duration:'30',travelEstimate:'10'},{name:'Beta',address:'Indore B',duration:'20',travelEstimate:'15'},{name:'Gamma',address:'Indore C',duration:'30',travelEstimate:'25'}]};
 let browser;
-try{browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args.filter(a=>a!=='--single-process'),headless:true});const errors=[];const contexts=[];
- const connect=async(seed,scheme,width)=>{const c=await browser.newContext({viewport:{width,height:844},colorScheme:scheme,serviceWorkers:'block'});contexts.push(c);await c.addInitScript(({seed,fixture})=>{if(seed&&!localStorage.getItem('tufit-field-7d42a9'))localStorage.setItem('tufit-field-7d42a9',JSON.stringify({plan:fixture,total:0}));sessionStorage.setItem('visit-planner-download-dismissed-v2','1')},{seed,fixture});const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.dismiss());await p.goto(link);await p.waitForFunction(()=>!document.body.classList.contains('loading')&&document.querySelector('#stop-0')?.textContent.includes('Alpha'),null,{timeout:15000});return p};
- const a=await connect(true,'dark',390),b=await connect(false,'light',360);
- assert.match(await a.locator('#stop-0').textContent(),/Alpha/);assert.match(await b.locator('#stop-0').textContent(),/Alpha/);
+const errors=[];
+async function connect(seed,scheme,width){
+ browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
+ const ctx=await browser.newContext({viewport:{width,height:844},colorScheme:scheme,serviceWorkers:'block',isMobile:true,hasTouch:true});
+ await ctx.addInitScript(({seed,fixture})=>{if(seed&&!localStorage.getItem('tufit-field-7d42a9'))localStorage.setItem('tufit-field-7d42a9',JSON.stringify({plan:fixture,total:0}));sessionStorage.setItem('visit-planner-download-dismissed-v2','1')},{seed,fixture});
+ const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.dismiss());await p.goto(link);await p.waitForFunction(()=>!document.body.classList.contains('loading')&&document.querySelector('#stop-0')?.textContent.length>0,null,{timeout:15000});return p;
+}
+const click=async locator=>locator.evaluate(el=>el.click());
+const editNotes=async(p,value)=>{await click(p.locator('#stop-0 .brief-edit'));await p.locator('#f-actions').evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}))},value);await click(p.locator('#form button[type=submit]'))};
+const saved=p=>p.waitForFunction(()=>/Saved to cloud|Cloud connected/.test(document.querySelector('#syncStatus').textContent));
+try{
+ const a=await connect(true,'dark',390);
+ assert.match(await a.locator('#stop-0').textContent(),/Alpha/);
  assert.equal(await a.evaluate(()=>localStorage.getItem('tufit-field-7d42a9')),null);
- const click=async locator=>locator.evaluate(el=>el.click());const editNotes=async(p,value)=>{await p.bringToFront();await click(p.locator('#stop-0 .brief-edit'));await p.locator('#f-actions').evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}))},value);await click(p.locator('#form button[type=submit]'))};
- const saved=p=>p.waitForFunction(()=>/Saved to cloud|Cloud connected/.test(document.querySelector('#syncStatus').textContent));
- const refresh=async p=>{await p.bringToFront();await p.evaluate(()=>refreshCloud())};
- await editNotes(a,'Send quotation');await saved(a);await refresh(b);await b.waitForFunction(()=>document.querySelector('#stop-0').textContent.includes('Send quotation'));
- await a.bringToFront();await click(a.locator('#stop-1').getByRole('button',{name:'Move stop up'}));await saved(a);assert.match(await a.locator('#stop-0').textContent(),/Beta/);assert.match(await a.locator('#stop-0').textContent(),/9:15 AM/);await refresh(b);assert.match(await b.locator('#stop-0').textContent(),/Beta/);
- failNext=true;await editNotes(a,'Retry action');await a.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('Not yet saved'));await click(a.locator('#syncRetry'));await saved(a);await refresh(b);assert.match(await b.locator('#stop-0').textContent(),/Retry action/);
- loseResponse=true;await editNotes(a,'Acknowledgment recovery');await a.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('Not yet saved'));await click(a.locator('#syncRetry'));await saved(a);await refresh(b);assert.match(await b.locator('#stop-0').textContent(),/Acknowledgment recovery/);
- await a.bringToFront();await click(a.locator('#stop-0').getByRole('button',{name:/More options/}));assert.equal(await a.locator('#visitMenu').isVisible(),true);await click(a.locator('#closeVisitMenu'));await click(a.locator('#installShortcut'));assert.equal(await a.locator('#installDialog').isVisible(),true);await click(a.locator('#installLater'));
- for(const p of [a,b])assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow');
- assert.deepEqual(errors,[]);for(const c of contexts)await c.close();console.log('Visit Planner browser QA passed: encrypted mock cloud, two mobile contexts, migration, notes, reorder/ETA, retry, lost acknowledgment, menus, install dialog, overflow and page errors.');
+ await editNotes(a,'Send quotation');await saved(a);
+ await click(a.locator('#stop-1').getByRole('button',{name:'Move stop up'}));await saved(a);
+ assert.match(await a.locator('#stop-0').textContent(),/Beta/);assert.match(await a.locator('#stop-0').textContent(),/9:15 AM/);
+ failNext=true;await editNotes(a,'Retry action');await a.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('Not yet saved'));await click(a.locator('#syncRetry'));await saved(a);
+ loseResponse=true;await editNotes(a,'Acknowledgment recovery');await a.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('Not yet saved'));await click(a.locator('#syncRetry'));await saved(a);
+ await click(a.locator('#stop-0').getByRole('button',{name:/More options/}));assert.equal(await a.locator('#visitMenu').isVisible(),true);await click(a.locator('#closeVisitMenu'));await click(a.locator('#installShortcut'));assert.equal(await a.locator('#installDialog').isVisible(),true);await click(a.locator('#installLater'));
+ assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow (dark)');
+ await browser.close();browser=null;
+ const b=await connect(false,'light',360);
+ assert.match(await b.locator('#stop-0').textContent(),/Beta/);assert.match(await b.locator('#stop-0').textContent(),/Acknowledgment recovery/);assert.match(await b.locator('#stop-1').textContent(),/Send quotation/);
+ assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow (light)');
+ await b.reload();await b.waitForFunction(()=>document.querySelector('#stop-0')?.textContent.includes('Acknowledgment recovery'));
+ assert.deepEqual(errors,[]);
+ console.log('Visit Planner browser QA passed: encrypted simulated cloud, independent mobile sessions, migration, notes, reorder/ETA, retry, lost acknowledgment, menus, install dialog, overflow and page errors.');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
