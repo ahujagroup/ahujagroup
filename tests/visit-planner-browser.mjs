@@ -46,11 +46,32 @@ try{
  await a.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('Saved to cloud')&&document.querySelector('#stop-0').textContent.includes('7.8 km')&&document.querySelector('#stop-1').textContent.includes('Second device note'),null,{timeout:15000});
  assert.equal(await a.evaluate(()=>cloudConflict),false,'Independent edits must merge automatically');
  console.log('Cloud conflict regression: manual distance and independent remote note merged.');
+ // Exercise the actual edit fields and verify the next appointment, route, report and persistence.
+ const input=async(p,id,value)=>p.locator(id).evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));},value);
+ await click(a.locator('#stop-1 .distance-row').first().getByRole('button',{name:'Edit km'}));
+ await input(a,'#f-roadKm','4');await input(a,'#f-roadMinutes','8');
+ assert.match(await a.locator('#editPreview').textContent(),/9:44 AM/);assert.match(await a.locator('#editPreview').textContent(),/11\.8 km/);
+ await click(a.locator('#form button[type=submit]'));await saved(a);
+ assert.match(await a.locator('#stop-1').textContent(),/9:44 AM/);assert.match(await a.locator('#stop-2').textContent(),/10:39 AM/);
+ assert.match(await a.locator('#routeTotals').textContent(),/11\.8 km/);
+ assert.match(await a.locator('#reportSummary').textContent(),/11\.8 km/);
+ await click(a.locator('#stop-1').getByRole('button',{name:'Edit',exact:true}));
+ await input(a,'#f-duration','45');
+ assert.match(await a.locator('#editPreview').textContent(),/10:54 AM/);
+ await click(a.locator('#form button[type=submit]'));await saved(a);
+ assert.match(await a.locator('#stop-2').textContent(),/10:54 AM/);
+ await click(a.locator('#editPlanHero'));await input(a,'#f-departure','09:15');await input(a,'#f-lunchAfter','1');await input(a,'#f-lunchMinutes','20');await input(a,'#f-returnMinutes','25');await input(a,'#f-estimateSpeed','60');
+ assert.match(await a.locator('#editPreview').textContent(),/12:16 PM/);
+ await click(a.locator('#form button[type=submit]'));await saved(a);
+ assert.match(await a.locator('#routeTotals').textContent(),/Finish 12:16 PM/);
+ const report=await a.evaluate(()=>reportRows());assert.equal(report[2][9],'4.0');assert.equal(report[2][11],8);assert.equal(report[2][7],45);
+ console.log('Linked calculation browser QA: live preview, distance, downstream ETA, meeting duration, departure, break, speed, return and CSV recalculated.');
+ 
  await click(a.locator('#stop-0').getByRole('button',{name:/More options/}));assert.equal(await a.locator('#visitMenu').isVisible(),true);await click(a.locator('#closeVisitMenu'));await click(a.locator('#installShortcut'));assert.equal(await a.locator('#installDialog').isVisible(),true);await click(a.locator('#installLater'));
  assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow (dark)');
  await browser.close();browser=null;
  const b=await connect(false,'light',360);
- assert.match(await b.locator('#stop-0').textContent(),/Beta/);assert.match(await b.locator('#stop-0').textContent(),/Acknowledgment recovery/);assert.match(await b.locator('#stop-1').textContent(),/Send quotation/);assert.match(await b.locator('#stop-1').textContent(),/Second device note/);assert.match(await b.locator('#stop-0').textContent(),/7\.8 km/);
+ assert.match(await b.locator('#stop-0').textContent(),/Beta/);assert.match(await b.locator('#stop-0').textContent(),/Acknowledgment recovery/);assert.match(await b.locator('#stop-1').textContent(),/Send quotation/);assert.match(await b.locator('#stop-1').textContent(),/Second device note/);assert.match(await b.locator('#stop-0').textContent(),/7\.8 km/);assert.match(await b.locator('#stop-1').textContent(),/4\.0 km/);assert.match(await b.locator('#routeTotals').textContent(),/Finish 12:16 PM/);
  assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow (light)');
  for(const width of [320,360,390,430,600,768]){
   await b.setViewportSize({width,height:844});
