@@ -43,6 +43,12 @@ try{
  const b=await connect(false,'light',360);
  assert.match(await b.locator('#stop-0').textContent(),/Beta/);assert.match(await b.locator('#stop-0').textContent(),/Acknowledgment recovery/);assert.match(await b.locator('#stop-1').textContent(),/Send quotation/);
  assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow (light)');
+ for(const width of [320,360,390,430,600,768]){
+  await b.setViewportSize({width,height:844});
+  const layout=await b.evaluate(()=>{const visible=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';const size=e=>e.getBoundingClientRect();return {overflow:document.documentElement.scrollWidth>innerWidth+1,touch:[...document.querySelectorAll('.distance-row button,.more-button,.brief-edit,.toolbar button')].filter(visible).every(e=>size(e).height>=43),logos:[...document.querySelectorAll('.company-badge')].filter(visible).every(e=>size(e).height>=43&&size(e).height<=53),nav:[...document.querySelectorAll('.toolbar button')].filter(visible).every(e=>size(e).width>=40),font:parseFloat(getComputedStyle(document.querySelector('.app-label')).fontSize)}});
+  assert.equal(layout.overflow,false,'Horizontal overflow at '+width);assert.ok(layout.touch,'Touch targets too small at '+width);assert.ok(layout.logos,'Company logo sizing at '+width);assert.ok(layout.nav,'Navigation sizing at '+width);assert.ok(layout.font>=11,'Action label sizing at '+width);
+ }
+ console.log('Visit Planner responsive sizes: 320, 360, 390, 430, 600 and 768px checked.');
  await b.reload();await b.waitForFunction(()=>document.querySelector('#stop-0')?.textContent.includes('Acknowledgment recovery'));
  assert.deepEqual(errors,[]);
  console.log('Visit Planner browser QA passed: encrypted simulated cloud, independent mobile sessions, migration, notes, reorder/ETA, retry, lost acknowledgment, menus, install dialog, overflow and page errors.');
