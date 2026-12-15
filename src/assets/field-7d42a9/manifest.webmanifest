@@ -1,0 +1,31 @@
+{
+  "id": "/assets/field-7d42a9/",
+  "name": "Visit Planner",
+  "short_name": "Visit Planner",
+  "description": "Business visit appointments and route planner",
+  "start_url": "/assets/field-7d42a9/?app=1",
+  "scope": "/assets/field-7d42a9/",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
+  "icons": [
+    {
+      "src": "/pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
