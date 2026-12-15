@@ -31,6 +31,11 @@ const saved=p=>p.waitForFunction(()=>/Saved to cloud|Cloud connected/.test(docum
 try{
  const a=await connect(true,'dark',390);
  assert.match(await a.locator('#stop-0').textContent(),/Alpha/);
+ const directions=await a.evaluate(()=>{const inputs=[{name:'Address',address:'Indore A'},{name:'Pin',map:'https://www.google.com/maps/search/?api=1&query=22.68%2C75.87'},{name:'Place',address:'Indore B',map:'https://www.google.com/maps/search/?api=1&query=Place&query_place_id=ChIJ123456789'},{name:'GPS',lat:'22.69',lng:'75.88'}];return {urls:inputs.map(s=>dir(s)),card:document.querySelector('#stop-0 a[aria-label="Directions"]')?.href,route:document.querySelector('#routeLine .route-stop a')?.href,next:document.querySelector('#routeLinks a')?.href,planned:[...document.querySelectorAll('#stop-0 .distance-row a')].map(a=>a.href)}});
+ for(const href of [...directions.urls,directions.card,directions.route,directions.next]){const u=new URL(href);assert.equal(u.searchParams.has('origin'),false);assert.equal(u.searchParams.has('origin_place_id'),false);assert.equal(u.searchParams.get('dir_action'),'navigate');assert.equal(u.searchParams.get('travelmode'),'driving')}
+ assert.equal(new URL(directions.urls[1]).searchParams.get('destination'),'22.68,75.87');assert.equal(new URL(directions.urls[2]).searchParams.get('destination_place_id'),'ChIJ123456789');assert.equal(new URL(directions.urls[3]).searchParams.get('destination'),'22.69,75.88');assert.equal(new URL(directions.card).searchParams.get('destination'),'Indore A');assert.ok(directions.planned.every(href=>new URL(href).searchParams.get('origin')==='Indore Hotel'));
+ console.log('Directions QA: current-location navigation, exact place IDs/pins and separate planned-leg checks verified.');
+
  assert.equal(await a.evaluate(()=>localStorage.getItem('tufit-field-7d42a9')),null);
  await editNotes(a,'Send quotation');await saved(a);
  await click(a.locator('#stop-1').getByRole('button',{name:'Move stop up'}));await saved(a);
