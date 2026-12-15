@@ -35,6 +35,15 @@ try{
  for(const href of [...directions.urls,directions.card,directions.route,directions.next]){const u=new URL(href);assert.equal(u.searchParams.has('origin'),false);assert.equal(u.searchParams.has('origin_place_id'),false);assert.equal(u.searchParams.get('dir_action'),'navigate');assert.equal(u.searchParams.get('travelmode'),'driving')}
  assert.equal(new URL(directions.urls[1]).searchParams.get('destination'),'22.68,75.87');assert.equal(new URL(directions.urls[2]).searchParams.get('destination_place_id'),'ChIJ123456789');assert.equal(new URL(directions.urls[3]).searchParams.get('destination'),'22.69,75.88');assert.equal(new URL(directions.card).searchParams.get('destination'),'Indore A');assert.ok(directions.planned.every(href=>new URL(href).searchParams.get('origin')==='Indore Hotel'));
  console.log('Directions QA: current-location navigation, exact place IDs/pins and separate planned-leg checks verified.');
+ const legChecks=await a.evaluate(()=>{
+  const hotel={name:'Hotel',address:'Indore Hotel'},address={name:'Address',address:'Indore A'},place={name:'Place',address:'Indore B',map:'https://www.google.com/maps/search/?api=1&query=Place&query_place_id=ChIJ123456789'},pin={name:'Pin',map:'https://www.google.com/maps/search/?api=1&query=22.6869849%2C75.8713688'},full={name:'Full pin',map:'https://www.google.com/maps/place/Full+pin/@22.6,75.8,17z/data=!3d22.7!4d75.9'},search={name:'Search',map:'https://www.google.com/maps/search/?api=1&query=Search+Indore'},named={name:'Named workshop'},unknown={name:'Unidentified meeting location',map:'https://maps.app.goo.gl/example'};
+  const stopData=[hotel,address,place,pin,full,search,named];
+  return {pairs:stopData.slice(1).map((s,i)=>({hotel:legLink(hotel,s),previous:legLink(stopData[i],s)})),placeOrigin:legLink(place,pin),full:routeEndpoint(full),named:routeEndpoint(named),unknown:[legLink(hotel,unknown),legLink(unknown,address),dir(unknown)],rendered:[...document.querySelectorAll('#cards .distance-row a')].map(e=>e.href)}
+ });
+ for(const href of [...legChecks.pairs.flatMap(v=>[v.hotel,v.previous]),...legChecks.rendered]){const u=new URL(href);assert.equal(u.pathname,'/maps/dir/');assert.ok(u.searchParams.get('origin'));assert.ok(u.searchParams.get('destination'));assert.equal(u.searchParams.get('travelmode'),'driving')}
+ assert.equal(new URL(legChecks.pairs[2].previous).searchParams.get('destination'),'22.6869849,75.8713688');assert.equal(new URL(legChecks.placeOrigin).searchParams.get('origin_place_id'),'ChIJ123456789');assert.equal(legChecks.full.text,'22.7,75.9');assert.equal(legChecks.named.confirmed,false);assert.deepEqual(legChecks.unknown,[null,null,null]);
+ console.log('Distance links QA: explicit hotel and previous origins, address, place ID, coordinate-only and full place pins, named searches, unresolved pin safeguards.');
+
 
  assert.equal(await a.evaluate(()=>localStorage.getItem('tufit-field-7d42a9')),null);
  await editNotes(a,'Send quotation');await saved(a);
