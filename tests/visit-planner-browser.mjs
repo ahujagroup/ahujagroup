@@ -18,7 +18,7 @@ const secret=randomBytes(32).toString('base64url');
 const link=base+'#visit='+secret;
 const fixture={traveler:'QA Visitor',date:'2026-12-16',origin:'Hotel',departure:'09:00',hotelAddress:'Indore Hotel',stops:[{name:'Alpha',address:'Indore A',phone:'9876543210',duration:'30',travelEstimate:'10'},{name:'Beta',address:'Indore B',duration:'20',travelEstimate:'15'},{name:'Gamma',address:'Indore C',duration:'30',travelEstimate:'25'}]};
 let browser;
-try{browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});const errors=[];const contexts=[];
+try{browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args.filter(a=>a!=='--single-process'),headless:true});const errors=[];const contexts=[];
  const connect=async(seed,scheme,width)=>{const c=await browser.newContext({viewport:{width,height:844},colorScheme:scheme,serviceWorkers:'block'});contexts.push(c);await c.addInitScript(({seed,fixture})=>{if(seed&&!localStorage.getItem('tufit-field-7d42a9'))localStorage.setItem('tufit-field-7d42a9',JSON.stringify({plan:fixture,total:0}));sessionStorage.setItem('visit-planner-download-dismissed-v2','1')},{seed,fixture});const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.dismiss());await p.goto(link);await p.waitForFunction(()=>!document.body.classList.contains('loading')&&document.querySelector('#stop-0')?.textContent.includes('Alpha'),null,{timeout:15000});return p};
  const a=await connect(true,'dark',390),b=await connect(false,'light',360);
  assert.match(await a.locator('#stop-0').textContent(),/Alpha/);assert.match(await b.locator('#stop-0').textContent(),/Alpha/);
