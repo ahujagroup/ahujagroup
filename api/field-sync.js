@@ -5,7 +5,7 @@ export const etagOk=v=>typeof v==='string'&&v.length>0&&v.length<150&&/^(?:[\x21
 function authorized(req){const v=String(req.headers['x-field-route-token']||'');return /^[a-f0-9]{64}$/.test(v)&&timingSafeEqual(createHash('sha256').update(v).digest(),expected)}
 export function makeHandler(storagePath=pathname,checkAuth=authorized){return async function handler(req,res){
 res.setHeader('Cache-Control','private, no-store');res.setHeader('Vercel-CDN-Cache-Control','no-store');
-if(!['GET','PUT'].includes(req.method)){res.setHeader('Allow','GET, PUT');return res.status(405).json({message:'Method not allowed'})}
+if(!['GET','PUT','POST'].includes(req.method)){res.setHeader('Allow','GET, PUT, POST');return res.status(405).json({message:'Method not allowed'})}
 if(!checkAuth(req))return res.status(403).json({message:'Use the authorized private visit link.'});
 const token=process.env.BLOB_READ_WRITE_TOKEN;
 const store=token?.match(/^vercel_blob_rw_([a-z0-9]+)_/i)?.[1];
