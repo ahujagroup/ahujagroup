@@ -1,0 +1,12 @@
+{
+  "name": "ahujagroup-visit-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --check api/field-sync.js && node --check api/field-route.js && node --check src/assets/field-7d42a9/planner.js && node build.mjs"
+  },
+  "dependencies": {
+    "sharp": "0.35.6"
+  }
+}
