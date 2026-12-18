@@ -95,7 +95,7 @@ try{const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('f
 roadMatrix.clear();for(const l of data.legs||[]){if(nodes[l.from]&&nodes[l.to]&&l.from!==l.to)roadMatrix.set(legKey(nodes[l.from],nodes[l.to]),{meters:l.meters,seconds:l.seconds})}
 if(!roadMatrix.size)throw Error('No routes found. Verify map pins.');
 const fixed=rem.some(s=>(s.time&&!s.autoTime)||active(s)||s.date&&s.date!==plan.date);if(!fixed){const left=[...mapped],order=[];let current=start;while(left.length){let best=-1;for(let i=0;i<left.length;i++){const m=roadMatrix.get(legKey(current,left[i]));if(!m)continue;const b=best<0?null:roadMatrix.get(legKey(current,left[best]));const fastest=$('routeMode').value==='fastest';if(!b||(fastest?m.seconds<b.seconds||(m.seconds===b.seconds&&m.meters<b.meters):m.meters<b.meters||(m.meters===b.meters&&m.seconds<b.seconds)))best=i}if(best<0)break;current=left.splice(best,1)[0];order.push(current)}const next=[...order,...left,...unmapped];let j=0;plan.stops=plan.stops.map(s=>closed(s)?s:next[j++]);save();routeCalculated=left.length===0;routeMessage=routeCalculated?($('routeMode').value==='fastest'?'Fastest next-stop sequence':'Nearest road-distance sequence')+' · Google Maps':'Partial road-distance sequence · confirm unresolved pins';if(unmapped.length)routeMessage+=' · '+unmapped.length+' locations excluded'}else{routeMessage='Google Maps road distances · appointment sequence preserved';save()}
-}catch(e){routeMessage=e.message||'Google Maps route calculation unavailable.'}finally{routeBusy=false;render()}}
+}catch(e){routeMessage=e.message||'Google Maps route calculation unavailable.'}finally{routeBusy=false;render();finishDeferredWrite()}}
 function render(){const rows=schedule(),done=plan.stops.filter(s=>s.status==='Completed').length,remaining=plan.stops.filter(s=>!closed(s));$('title').textContent='Visit Planner';$('traveler').textContent=plan.traveler||'';$('date').textContent=plan.date?new Date(plan.date+'T12:00:00+05:30').toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'numeric',month:'long',year:'numeric'}):'FIELD VISIT';$('origin').textContent=plan.origin?'Start: '+plan.origin:'';$('depart').textContent='Departure: '+clockText(minutes(plan.departure)??540)+' IST'+(!plan.departure?' (planned)':'');$('count').textContent=done+'/'+plan.stops.length;$('remaining').textContent=remaining.length;$('km').textContent=total.toFixed(1)+' km';$('progress').style.width=(plan.stops.length?done/plan.stops.length*100:0)+'%';$('avatar').replaceChildren();if(photo.startsWith('data:image/')){const im=make('img');im.src=photo;im.alt='Visitor portrait';im.className='avatar';$('avatar').append(im)}else $('avatar').textContent='◎';
 const cards=$('cards');cards.replaceChildren();if(!plan.stops.length){const empty=make('div',undefined,'glass');empty.append(make('h3','Plan your visits'),make('p','Set your departure location and add appointments.','muted'),button('Edit trip',()=>edit(-1,true),'primary'),button('Add appointment',()=>edit(-1)));cards.append(empty)}
 plan.stops.forEach((s,i)=>{const c=make('article',undefined,'glass card');c.id='stop-'+i;c.dataset.revealKey=JSON.stringify([s.name,s.address,s.map]);c.append(make('span',String(i+1),'number'));const head=make('div',undefined,'row between');head.append(make('span',s.status,'chip '+(s.status==='Completed'?'done':'')),make('span',(s.date?s.date+' · ':'') +scheduleLabel(s,rows)+' · '+(rows.get(s)?.meeting??meetingMinutes(s))+' min','muted'));const company=make('div',undefined,'company-heading');company.append(companyBadge(s),make('h3',s.name||'Unnamed stop'));c.append(head,company);const timings=rows.get(s);if(timings?.shifted||timings?.late)c.append(make('p','Original appointment: '+clockText(timings.locked)+' · '+(timings.late?'later arrival':'earlier arrival'),'muted'));if(s.address)c.append(make('p',s.address,'muted'));if(s.contact||s.phone)c.append(make('p','☎ '+[s.contact,s.phone].filter(Boolean).join(' · '),'muted'));if(s.email||s.email2)c.append(make('p',[s.email,s.email2].filter(Boolean).join(' · '),'muted'));if(s.phone2)c.append(make('p','Alternate: '+s.phone2,'muted'));if(s.whatsapp)c.append(make('p','WhatsApp: '+s.whatsapp,'muted'));const brief=meetingBrief(s,i);if(brief.querySelector('.brief-row'))c.append(brief);if(!['Cancelled','Skipped'].includes(s.status))c.append(distancePanel(s,previousStop(s)));const geo=coords(s);if(last&&geo)c.append(make('p',distance(last,geo).toFixed(1)+' km straight-line from current GPS position','muted'));const actions=make('div',undefined,'row app-grid essential-actions');actions.setAttribute('aria-label','Quick actions');actions.append(tile(navigationControl(s,'Directions'),'⌖',dir(s)?'Directions':'Set location','map-tile'));const phones=visitPhones(s),wa=whatsappNumber(s.whatsapp||s.phone);if(phones.length)actions.append(tile(direct('Call','tel:'+phones[0]),'☎','Call','call-tile'));if(wa)actions.append(tile(link('WhatsApp',visitWhatsApp(s,'arrival')),'◉','WhatsApp','whatsapp-tile'));c.append(actions);const menuButton=button('⋯',()=>showVisitMenu(s,i),'more-button');menuButton.setAttribute('aria-label','More options for '+s.name);menuButton.setAttribute('aria-haspopup','dialog');head.append(menuButton);cards.append(c)});
@@ -158,11 +158,31 @@ function tick(){
  $('clock').textContent=istClock.format(now)+' IST';
  if(minute!==countdownMinute){countdownMinute=minute;updateCountdown()}
 }
-tick();
-setInterval(tick,1000);
-document.addEventListener('visibilitychange',tick);
-function stopGPS(){if(watch!==null){navigator.geolocation.clearWatch(watch);save()}watch=null;last=null;$('gps').textContent='Enable GPS';$('gpsBadge').textContent='OFF';$('gpsInfo').textContent='GPS off';$('locMap').hidden=true;render()}
-$('gps').onclick=()=>{if(watch!==null){stopGPS();return}if(!navigator.geolocation){$('gpsInfo').textContent='GPS unavailable';return}if(!confirm('Enable GPS? Only total distance is shared.'))return;$('gps').textContent='Stop GPS';$('gpsBadge').textContent='WAITING';watch=navigator.geolocation.watchPosition(p=>{const c=p.coords,pos=[c.latitude,c.longitude];if(c.accuracy<=75){if(last){const d=distance(last,pos);if(d>=.025&&d<5){total+=d;if(Date.now()-gpsSavedAt>10000){gpsSavedAt=Date.now();save()}}}last=pos;render()}$('gpsBadge').textContent='LIVE';$('gpsInfo').textContent=pos.map(v=>v.toFixed(5)).join(', ')+' · accuracy '+Math.round(c.accuracy)+' m · '+new Date(p.timestamp).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'});$('locMap').href='https://www.google.com/maps/search/?api=1&query='+q(pos.join(','));$('locMap').hidden=false},e=>{stopGPS();$('gpsInfo').textContent='Location unavailable: '+e.message},{enableHighAccuracy:true,timeout:20000,maximumAge:3000})};
+let clockTimer;
+function showClock(){
+ clearInterval(clockTimer);
+ if(document.hidden)return;
+ tick();
+ clockTimer=setInterval(tick,1000);
+}
+showClock();
+document.addEventListener('visibilitychange',showClock);
+
+// Only changed distances need a save. Flush the last movement even if GPS goes quiet.
+let gpsTimer;
+function queueDistance(){
+ if(!cloudMode||gpsTimer)return;
+ const delay=Math.max(0,10000-(Date.now()-gpsSavedAt));
+ gpsTimer=setTimeout(()=>{
+  gpsTimer=null;
+  if(gpsPending()&&!cloudDirty&&!cloudSaving){
+   gpsSavedAt=Date.now();
+   save();
+  }
+ },delay);
+}
+function stopGPS(){clearTimeout(gpsTimer);gpsTimer=null;if(watch!==null){navigator.geolocation.clearWatch(watch);if(gpsPending())save()}watch=null;last=null;$('gps').textContent='Enable GPS';$('gpsBadge').textContent='OFF';$('gpsInfo').textContent='GPS off';$('locMap').hidden=true;render()}
+$('gps').onclick=()=>{if(watch!==null){stopGPS();return}if(!navigator.geolocation){$('gpsInfo').textContent='GPS unavailable';return}if(!confirm('Enable GPS? Only total distance is shared.'))return;$('gps').textContent='Stop GPS';$('gpsBadge').textContent='WAITING';watch=navigator.geolocation.watchPosition(p=>{const c=p.coords,pos=[c.latitude,c.longitude];if(c.accuracy<=75){if(last){const d=distance(last,pos);if(d>=.025&&d<5){total+=d;queueDistance()}}last=pos;render()}$('gpsBadge').textContent='LIVE';$('gpsInfo').textContent=pos.map(v=>v.toFixed(5)).join(', ')+' · accuracy '+Math.round(c.accuracy)+' m · '+new Date(p.timestamp).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'});$('locMap').href='https://www.google.com/maps/search/?api=1&query='+q(pos.join(','));$('locMap').hidden=false},e=>{stopGPS();$('gpsInfo').textContent='Location unavailable: '+e.message},{enableHighAccuracy:true,timeout:20000,maximumAge:3000})};
 $('resetKm').onclick=()=>{if(confirm('Reset GPS distance to zero?')){total=0;last=null;save();render()}};
 async function openVisit(){if(!visitSecret)return;try{const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));const raw=decode('EXgZaytfeRe22S6WzOZnX2kWYZ_h6hw58rs4VSDD5GApuBSIJN9nzBTO5D8VzCkH7ApqmMH5xUXGfbrzjuoFeTHcYKq8CuzdHV8lbEXAPrUZFlFwohDUPMHSakF9gx3GZWBkpYqGKfDw1KeychiLbBvkic7PeX6TLMmXQmz8TwjfKLsBbb32vPq-RuHvde0EohvqXQQATOdxCQf_4MdkgwUse1T-oDE_OVreN_YD9s9hG6Ne5NGR0dF3GZs05y4ANAo5XMvEkiBx4Wi8l9rNBzkZzgf7nzJtoYI7tLr9EWUihUP-XykOfNjEUJWdJWLaxiPWjWRwV7H_MeeLzDRghomAFvvH8L5F9K-MeOtVPqK3opCDb2AatNNnHGW-bLgcxISWlrgYZKcT5ZT6_jRMmgfBvYqZuYWMq7e9TVJLbKHzF-4orjrqdsEed35qhodXH1XtxnN3N7oQnDaSFnV6ty8awtj9WkpdY3GxDLgGv0AD3xao7wgfl3SM3vTMQjeuCAKoWlwt9r7EHhmuWffTUCzRZw91GCknzQyX8vXnx2iAjBYTjJEZRDEiBnR22EWc8R_0RvxwDSf8ZYwW1a8j3vydkMOZCiaHVQFTarMYL9excbpCPiSJ7Kwd9wkFa-SNxF_onB6q4DjghFO8MxxH_yUPR7xR1yqkfulP12sFuK5ZHP020FTZbWuIk3QNKq92eJnhByRDb9arkueO7kwDAf1Hw6nPq7p900aBxumVgzQZrKPx2QVG4wr7ko1EofC1u_NBfM4ALJLWeVfGdLdBII0TkHerLIbushlamlRdY9TRMAv_7UMn4O42WgpqYNw0a9GBGAPNh89Hw5oXFTZnjmgzppTpuzjnKAlfjJlojrBzny0btAy1ZnsNgYpxioRsMPTjwq32_it--80EFi6k8KNJjp7P408h00CwBuqOE74BsBChpge_CdjEH4WDEBPnLnrJBaCOZNOP8MSnt-Rkr47Ut0PCGG83WgzeV1YHXzOmgNoGUVg9rdx-3_rp7K7yXeJQ0DgOVyqIJbDrlWg9MWq4SRSetHBNwU0bOhl78He4TTow4wEoNiWKZnfKIH6sqAWGGWWQ5g2JlE34mYWxY-CyN0WwczHfmtJGbcpvvOPbr8NQIyQjVD_44IglGQpEsEtMLrBfvACANXT5hAukQeEjxDHaXn792kW_B6NZBFPyi9cW79Th239YBrz-a818hes56uu9hsYq7bShpNp0VdpKo6lOG_1HBESZeBBeak2ROT3gyoJwxy4iKOIljmP_icAu8JWCey04oBoHDHarNFnwFjNIUghbFnrAJB5_0r9Lej0_PjUarIc6Lb20EMuua2zLomCXlpJtOT55l3VUb0Vm_yOoZchzzSwn5Ihdnujwp8eDB9ciGD5cvsbwGONAhj3IU1D7WpOyeWPhHqdLK-qdDKlMQJ1hSINcOocT0p20dkjHfyUCQEPmUk8c0AzdpODWbVZyKVNL1klXoO6mphi5hcGBpt1OQIGNh-BwaHhIDqJxV0jeUkuCXnFHmF80HW5tRHGfNzXPcz5c720K4c0JPL1IZW18W6DDZ9UvfCZIFxtoI8rNs6BlWL3P1PhbkLxMk5oq6QGgm3Ke17FaL5kZ4SB-02-CacWIQ6T_OJCW_0jwksmTnX9KpySMfx-Dcrxc6av5mu4AdKffi5l8CX4XjmsKmXzncsEblWiH_vAnc0RNfsLPbua5B0pZ9T-PGX_tV3dyVlxxCUSiRTw6--je87DhjSdwOHe3PL7sUGFtCT9xY5l9Xet_GqRca3e5Bov8ln4XFNhM7KvsjWYpNMV0-ENKhEisT_DP6M9Dba-AJsiKEj5RLRDX7i-Y4_FUWNYfbhiGo6YWgCF2s0dP9CwkuZQEB6Gr3LNyOEE46R3z0Rhzfb8Poup0252xC8QB9LS76uwBfSolvZt3SnLvuJvMVrqpUlhdvSbf2nG1evGpZIreNF4lNX_Nc42e8bEUXMLk9kqDlsFbbyZcYB60pehjA-dM5kKxWQ08NoGgNeJnN27D2sxsWQQDq3miHsEEQrHSUE7cSfX0b_lnrgZC5ipkOtbK0bS4ZMPG1xlmgWiZRmKNFPitRonx5Pc_hDdLlT4wvf4oR9VtvpP2wcZUhPrwQx-l-DfH-FSRQF8Z0s-A22Kq0ONT_m4Sxqb5rtdA6dAX_p_qukMCSshWKIVeHxqSirazOCcSWBYnWltCLjRcDRynMBQdDkfSSTjxZO1nmYbmuCzL-yewHo6OHLIj9PFudMHkPqem2HnaZr1oKZvENhpvZUzvnQt-j5TwTacNkUahGCauvDaDv8DSKpq5_FW1CxGhiInZMSHlUUxbp7OIVMtuYDQV_Vdx2h1wslwR0FKfjkVS2yhzR6__e0l-yS0ZhBOs7uAEKFIwpy2zS2bVOsoBkaNkuusR0Fx5Bq97Hzud_artGD7wRbukp62I_7anWYUjbZxXl0Uff0uUCY5aObMDg3RXjX1nvTPPjxaU4JARFyArvYVued2hALZa-7M3MYRODgjTtz6Q-CgHRk4TZutWV4iInAMYIpNDF2WvPgKvjXEP28AKs_HMMFAkpRM1xyrxscYUVyzsxGbh4DvUgAjEfBxCEk3N2V8uiMybwmTTFadjz92PJTSiRf83foXlPspptUPtnq5jfXMXEekvyohP_AGAG0JI4lCto_JT5ZZrYMxN9_an8C0QY46h49VihMp4tluWLiY5BnLs8pHdvT1CP5S-70iqeqqtMONQm-37zH39ahACZe0c90vn00sbmtHJBAajOOia612k7VN2GA7FDKbdlX3mUc8-ih85SX__AwFZUcd_k8XRpt2o8mw6XwIc-PKQE2em6VHV9gpA0SjYE3IamZ8WVr7KcBvROzm_WDMhFaMp8kWJRqdU-788lxUklC9HhNRK9fxVisa5MzFi6wWhSAZ4V6JDSN0ZS5iRwlK_wpqeuWHCwzrsZhv8akhGrG9M1Vxhel-vG_VjjLkeygdmbiGKpJbtRv36kEENphlEQTBWfSSHehfqsoULJ0k2fxsr0o70Jf4VaZfcRzFNs5pW-ax9VoKZQw3Lij7SEu4yyTBWSSpWFQyll7h99K9MugMCbYPjKlFLNJPPG56_3K05zppPzpEy6jrP2HTwFpC94_u6KtzIKV_8FzGe3QiTJ11WQBtOxPK2E2Vvpg1_Fb-AF8Xb2H5GnL-HRUnXNU0YLw');const k=await crypto.subtle.importKey('raw',decode(visitSecret),{name:'AES-GCM'},false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12));const json=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();return normalize(JSON.parse(json))}catch(e){throw Error('Unable to unlock itinerary. Open the original private link.')}}
 let installEvent=null,installedThisSession=false,manualInstructions=false;
@@ -184,19 +204,28 @@ function offerDownload(){if(standalone||installedThisSession||installDismissed()
 setTimeout(offerDownload,900);
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/assets/field-7d42a9/sw.js',{scope:'/assets/field-7d42a9/',updateViaCache:'none'}).catch(()=>{});
 let cloudInitializing=false,cloudReady=false,cloudDirty=false,cloudSaving=false,cloudReading=false,cloudConflict=false,cloudETag=null,cloudKey=null,cloudToken='',gpsSavedAt=0,pendingWrite=null,cloudGpsBaseline=0,cloudInitialPending=false,cloudBase=null;
-const ACTIVE_POLL_MS=5000,IDLE_POLL_MS=30000,IDLE_AFTER_MS=60000;
-let lastActivity=Date.now(),lastRead=0,retryAt=0,failures=0;
-function syncSucceeded(){failures=0;retryAt=0}
-function syncFailed(error){
- // A bad link needs user action. A temporary outage gets progressively fewer retries.
- if(error?.permanent){retryAt=Infinity;return}
- const wait=Math.min(60000,ACTIVE_POLL_MS*2**Math.min(failures++,4));
- retryAt=Date.now()+wait;
+// There is no repeating cloud timer. Only unconfirmed writes get a bounded retry.
+let lastRead=0,accessDenied=false,retryTimer=null,retries=0,deferredWrite=false;
+function syncSucceeded(){
+ clearTimeout(retryTimer);
+ retryTimer=null;
+ retries=0;
+ accessDenied=false;
 }
-function recordActivity(){
- const now=Date.now(),wasIdle=now-lastActivity>=IDLE_AFTER_MS;
- lastActivity=now;
- if(wasIdle && now>=retryAt && now-lastRead>=ACTIVE_POLL_MS)syncNow();
+function retryWrite(error){
+ if(error.permanent)accessDenied=true;
+ if(accessDenied||retries>=3||!navigator.onLine)return false;
+ retryTimer=setTimeout(()=>{
+  retryTimer=null;
+  if(cloudDirty&&!document.hidden&&navigator.onLine)void flushCloud();
+ },5000*2**retries++);
+ return true;
+}
+function updateRefresh(){
+ const btn=$('syncRefresh');
+ btn.hidden=!cloudMode||!cloudReady||cloudInitialPending||cloudConflict;
+ btn.disabled=cloudReading||cloudSaving||cloudInitializing;
+ btn.textContent=cloudReading?'Checking…':'Refresh';
 }
 
 const b64decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
@@ -234,41 +263,61 @@ async function encryptSnapshot(serialized=JSON.stringify(snapshot())){const iv=c
 async function decryptSnapshot(v){const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64decode(v.iv)},cloudKey,b64decode(v.data));return JSON.parse(new TextDecoder().decode(data))}
 async function cloudRequest(method,body,tag){const headers={'X-Field-Route-Token':cloudToken};if(tag)headers['If-None-Match']=tag;if(body)headers['Content-Type']='application/json';return fetch('/api/field-sync/',{method,headers,body:body?JSON.stringify(body):undefined,cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(22000):undefined})}
 async function fetchCloud(tag){lastRead=Date.now();const r=await cloudRequest('GET',null,tag);if(r.status===304)return {unchanged:true};if(r.status===404)return {missing:true};if(!r.ok){const error=await r.json().catch(()=>({}));if(r.status===403)throw Object.assign(Error('Cloud access denied · reopen the original private link.'),{permanent:true});if(r.status===503)throw Error('Cloud storage is not connected (503). Retry.');throw Error('Cloud read unavailable ('+r.status+(error.upstream?' / '+error.upstream:'')+'). Retry.')}const data=await r.json();if(!data.etag||!data.value)throw Error('Cloud returned an incomplete plan. Retry.');return {etag:data.etag,snapshot:await decryptSnapshot(data.value)}}
-async function flushCloud(){if(!cloudReady||cloudSaving||cloudConflict)return;cloudSaving=true;let rebases=0;try{while(cloudDirty||pendingWrite){
+async function flushCloud(){if(!cloudReady||cloudSaving||cloudConflict)return;
+ clearTimeout(retryTimer);
+ retryTimer=null;
+ deferredWrite=false;
+ cloudSaving=true;
+ updateRefresh();
+ let rebases=0;try{while(cloudDirty||pendingWrite){
  if(!pendingWrite){cloudDirty=false;const serialized=JSON.stringify(snapshot());pendingWrite={etag:cloudETag,value:await encryptSnapshot(serialized),serialized}}
  const attempt=pendingWrite;const response=await cloudRequest('POST',{etag:attempt.etag,value:attempt.value});let tag,ack=JSON.parse(attempt.serialized);
  if(response.status===409){
   const remote=await fetchCloud(null);
   if(!remote.missing&&cloudEqual(comparableSnapshot(remote.snapshot),comparableSnapshot(ack))){tag=remote.etag;ack=remote.snapshot}
   else{
-   if(($('editor').open||$('visitMenu').open)||routeBusy){cloudDirty=true;syncStatus('Saving to cloud…');return}
+   if(editingPlan()){cloudDirty=true;deferredWrite=true;syncStatus('Waiting for edit to finish…');return}
    const merged=remote.missing?null:mergeCloudSnapshots(cloudBase,snapshot(),remote.snapshot);
    if(merged){if(++rebases>3){cloudDirty=true;throw Error('Cloud busy')};cloudETag=remote.etag;cloudBase=comparableSnapshot(remote.snapshot);loadSnapshot(merged,watch!==null);cloudGpsBaseline=cloudBase.total;pendingWrite=null;cloudDirty=true;render();syncStatus('Saving to cloud…');continue}
    cloudDirty=true;cloudConflict=true;syncStatus('Sync conflict · edits retained');$('syncRetry').hidden=false;return
   }
- }else{if(!response.ok){const detail=await response.json().catch(()=>({}));throw Error('HTTP '+response.status+(detail.upstream?' / '+detail.upstream:''))}const data=await response.json();tag=data.etag}
+ }else{if(!response.ok){const detail=await response.json().catch(()=>({}));throw Object.assign(Error('HTTP '+response.status+(detail.upstream?' / '+detail.upstream:'')),{permanent:response.status===403||response.status===400})}const data=await response.json();tag=data.etag}
  if(typeof tag!=='string'||!tag)throw Error('Missing save confirmation');
  cloudETag=tag;cloudBase=comparableSnapshot(ack);cloudGpsBaseline=cloudBase.total;pendingWrite=null;syncSucceeded();
  if(cloudEqual(comparableSnapshot(snapshot()),cloudBase))cloudDirty=false;else cloudDirty=true;
  cleanupLegacy();if(!cloudDirty){if(cloudInitialPending){cloudInitialPending=false;cloudLock(false);render()}syncStatus('Saved to cloud · '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));$('syncRetry').hidden=true}
- }}catch(e){cloudDirty=true;syncFailed(e);const reason=String(e?.message||'Connection interrupted').replace(/[^a-zA-Z0-9 /:._-]/g,'').slice(0,70);syncStatus('Not yet saved ('+reason+') · retrying. Keep this page open.');$('syncRetry').hidden=false}finally{cloudSaving=false}}
+ }}catch(e){
+  cloudDirty=true;
+  const retrying=retryWrite(e);
+  const reason=String(e?.message||'Connection interrupted').replace(/[^a-zA-Z0-9 /:._-]/g,'').slice(0,70);
+  syncStatus('Not yet saved ('+reason+'). '+(retrying?'Retrying. ':'Tap Retry. ')+'Keep this page open.');
+  $('syncRetry').hidden=false;
+ }finally{
+  cloudSaving=false;
+  updateRefresh();
+ }
+}
 function editingPlan(){return $('editor').open||$('visitMenu').open||routeBusy}
 function gpsPending(){return watch!==null&&total!==cloudGpsBaseline}
+function finishDeferredWrite(){
+ if(deferredWrite&&!editingPlan()&&navigator.onLine&&cloudDirty)void flushCloud();
+}
 async function refreshCloud(){
  if(!cloudReady||cloudDirty||cloudSaving||cloudReading||cloudConflict||document.hidden||editingPlan())return;
  if(gpsPending()){
-  if(Date.now()-gpsSavedAt>=10000){gpsSavedAt=Date.now();save()}
+  queueDistance();
   return;
  }
  const tag=cloudETag;
  cloudReading=true;
+ updateRefresh();
  try{
   const r=await fetchCloud(tag);
   // A save can finish while this read is in flight. Don't roll the editor back.
   if(tag!==cloudETag||cloudDirty||cloudSaving||editingPlan()||gpsPending())return;
   if(r.missing)throw Error('Cloud plan missing');
   if(r.unchanged){
-   syncStatus('Cloud connected');
+   syncStatus('Cloud connected · up to date');
   }else{
    loadSnapshot(r.snapshot,watch!==null);
    cloudETag=r.etag;
@@ -281,40 +330,34 @@ async function refreshCloud(){
   $('syncRetry').hidden=true;
  }catch(e){
   if(tag!==cloudETag||cloudSaving||cloudDirty)return;
-  syncFailed(e);
-  syncStatus(e.permanent?e.message:'Cloud offline · retrying');
+  accessDenied=!!e.permanent;
+  syncStatus(e.permanent?e.message:'Refresh failed. Tap Retry.');
   $('syncRetry').hidden=false;
- }finally{cloudReading=false}
+ }finally{cloudReading=false;updateRefresh()}
 }
-async function initializeCloud(){if(cloudInitializing)return;cloudInitializing=true;cloudLock(true);syncStatus('Connecting…');$('syncRetry').hidden=true;try{let secret;try{secret=b64decode(visitSecret)}catch{}if(secret?.length!==32)throw Object.assign(Error('Invalid link'),{permanent:true});cloudKey=await crypto.subtle.importKey('raw',secret,{name:'AES-GCM'},false,['encrypt','decrypt']);const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('field-route-v1:'+visitSecret));cloudToken=Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');const remote=await fetchCloud(null);syncSucceeded();let legacy=null;try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v?.plan?.stops)legacy={plan:normalize(v.plan),total:Number(v.total)||0,roads:[]}}catch{}if(remote.missing){const seed=legacy?.plan?.stops?.length?legacy:{plan:await openVisit(),total:0,roads:[]};loadSnapshot(seed);cloudETag=null;cloudBase=null;cloudReady=true;cloudInitialPending=true;cloudDirty=true;await flushCloud();if(cloudDirty){render();cloudLock(true);return}}else{loadSnapshot(remote.snapshot);cloudETag=remote.etag;cloudBase=comparableSnapshot(remote.snapshot);cloudReady=true;if(legacy&&JSON.stringify(legacy.plan)!==JSON.stringify(plan)&&confirm('This device has an older saved plan that differs from the cloud. Replace the shared cloud plan with this device’s previous version? Cancel keeps the cloud version.')){loadSnapshot(legacy);cloudInitialPending=true;cloudDirty=true;await flushCloud();if(cloudDirty){render();cloudLock(true);return}}else cleanupLegacy()}cloudLock(false);syncStatus('Cloud connected');render()}catch(e){cloudReady=false;syncFailed(e);syncStatus(e.message||'Cloud unavailable');$('syncRetry').hidden=false;if(!plan.stops.length){try{let old=null;try{old=JSON.parse(localStorage.getItem(key)||'null')}catch{}const fallback=old?.plan?.stops?.length?old.plan:await openVisit();if(fallback){plan=normalize(fallback);render();cloudLock(true)}}catch{}}}finally{cloudInitializing=false;document.body.classList.remove('loading')}}
-$('syncRetry').onclick=async()=>{if(!cloudReady){cloudConflict=false;cloudDirty=false;pendingWrite=null;await initializeCloud();return}if(cloudConflict){if(!confirm('Another device saved a newer plan. OK loads the shared version and discards this device’s unsaved changes. Cancel keeps your unsaved changes here.'))return;try{const r=await fetchCloud(null);if(r.missing)throw Error('Missing plan');loadSnapshot(r.snapshot);cloudETag=r.etag;cloudBase=comparableSnapshot(r.snapshot);cloudConflict=false;cloudDirty=false;pendingWrite=null;cloudInitialPending=false;syncSucceeded();cleanupLegacy();$('syncRetry').hidden=true;syncStatus('Cloud connected');cloudLock(false);render()}catch{syncStatus('Could not load cloud plan. Retry.')}return}if(cloudDirty||pendingWrite)await flushCloud();else await refreshCloud()};
-function syncNow(force=false){
- if(!cloudMode||document.hidden||!navigator.onLine||cloudInitializing||cloudSaving||cloudConflict)return;
- const now=Date.now();
- if(retryAt===Infinity||(!force && now<retryAt))return;
- if(!cloudReady){void initializeCloud();return}
- // Idle throttling only applies to clean reads, never queued saves or GPS updates.
+async function initializeCloud(){if(cloudInitializing)return;cloudInitializing=true;cloudLock(true);syncStatus('Connecting…');$('syncRetry').hidden=true;try{let secret;try{secret=b64decode(visitSecret)}catch{}if(secret?.length!==32)throw Object.assign(Error('Invalid link'),{permanent:true});cloudKey=await crypto.subtle.importKey('raw',secret,{name:'AES-GCM'},false,['encrypt','decrypt']);const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('field-route-v1:'+visitSecret));cloudToken=Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');const remote=await fetchCloud(null);syncSucceeded();let legacy=null;try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v?.plan?.stops)legacy={plan:normalize(v.plan),total:Number(v.total)||0,roads:[]}}catch{}if(remote.missing){const seed=legacy?.plan?.stops?.length?legacy:{plan:await openVisit(),total:0,roads:[]};loadSnapshot(seed);cloudETag=null;cloudBase=null;cloudReady=true;cloudInitialPending=true;cloudDirty=true;await flushCloud();if(cloudDirty){render();cloudLock(true);return}}else{loadSnapshot(remote.snapshot);cloudETag=remote.etag;cloudBase=comparableSnapshot(remote.snapshot);cloudReady=true;if(legacy&&JSON.stringify(legacy.plan)!==JSON.stringify(plan)&&confirm('This device has an older saved plan that differs from the cloud. Replace the shared cloud plan with this device’s previous version? Cancel keeps the cloud version.')){loadSnapshot(legacy);cloudInitialPending=true;cloudDirty=true;await flushCloud();if(cloudDirty){render();cloudLock(true);return}}else cleanupLegacy()}cloudLock(false);syncStatus('Cloud connected');render()}catch(e){cloudReady=false;accessDenied=!!e.permanent;syncStatus(e.message||'Cloud unavailable');$('syncRetry').hidden=false;if(!plan.stops.length){try{let old=null;try{old=JSON.parse(localStorage.getItem(key)||'null')}catch{}const fallback=old?.plan?.stops?.length?old.plan:await openVisit();if(fallback){plan=normalize(fallback);render();cloudLock(true)}}catch{}}}finally{cloudInitializing=false;updateRefresh();document.body.classList.remove('loading')}}
+$('syncRetry').onclick=async()=>{if(cloudSaving||cloudReading||cloudInitializing)return;syncSucceeded();if(!cloudReady){cloudConflict=false;cloudDirty=false;pendingWrite=null;await initializeCloud();return}if(cloudConflict){if(!confirm('Another device saved a newer plan. OK loads the shared version and discards this device’s unsaved changes. Cancel keeps your unsaved changes here.'))return;try{const r=await fetchCloud(null);if(r.missing)throw Error('Missing plan');loadSnapshot(r.snapshot);cloudETag=r.etag;cloudBase=comparableSnapshot(r.snapshot);cloudConflict=false;cloudDirty=false;pendingWrite=null;cloudInitialPending=false;syncSucceeded();cleanupLegacy();$('syncRetry').hidden=true;syncStatus('Cloud connected');cloudLock(false);updateRefresh();render()}catch{syncStatus('Could not load cloud plan. Retry.')}return}if(cloudDirty||pendingWrite)await flushCloud();else await refreshCloud()};
+// Returning to the app and manual refresh are the only clean reads after opening.
+function resumeSync(){
+ if(document.hidden||!navigator.onLine||cloudInitializing||cloudSaving||cloudConflict||accessDenied)return;
  if(cloudDirty||pendingWrite){
   if(!editingPlan())void flushCloud();
+  else deferredWrite=true;
   return;
  }
- if(!force && !gpsPending() && now-lastActivity>=IDLE_AFTER_MS && now-lastRead<IDLE_POLL_MS-100)return;
- void refreshCloud();
+ if(Date.now()-lastRead<1000)return; // focus and visibilitychange often arrive together
+ if(!cloudReady)void initializeCloud();
+ else void refreshCloud();
 }
 if(cloudMode){
- for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,recordActivity,{passive:true});
- function resumeSync(){
-  if(document.hidden)return;
-  lastActivity=Date.now();
-  if(cloudDirty||gpsPending()||lastActivity-lastRead>1000)syncNow(true);
- }
- window.addEventListener('online',()=>syncNow(true));
+ $('syncRefresh').onclick=()=>void refreshCloud();
+ for(const id of ['editor','visitMenu'])$(id).addEventListener('close',finishDeferredWrite);
+ window.addEventListener('online',resumeSync);
  window.addEventListener('focus',resumeSync);
  document.addEventListener('visibilitychange',resumeSync);
  window.addEventListener('beforeunload',e=>{
-  if(cloudDirty||cloudSaving||pendingWrite){e.preventDefault();e.returnValue=''}
+  if(cloudDirty||cloudSaving||pendingWrite||gpsPending()){e.preventDefault();e.returnValue=''}
  });
- setInterval(()=>syncNow(),ACTIVE_POLL_MS);
 }
 // Reveal new sections once, including after a cloud update.
 // Never hide content in advance; cloud/GPS re-renders must not replay animations.

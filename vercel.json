@@ -134,5 +134,6 @@
       ]
     }
   ],
-  "installCommand": "npm ci --omit=dev --no-audit --no-fund"
+  "installCommand": "",
+  "ignoreCommand": "test -n \"$VERCEL_GIT_PREVIOUS_SHA\" && test \"$VERCEL_GIT_PREVIOUS_SHA\" != \"$(git rev-parse HEAD)\" && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':(exclude)README.md' ':(exclude)tests/**'"
 }
