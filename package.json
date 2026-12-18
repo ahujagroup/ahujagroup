@@ -1,0 +1,13 @@
+{
+  "name": "ahujagroup-visit-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --check api/field-sync.js && node --check api/field-route.js && node --check src/assets/field-7d42a9/planner.js && node --check src/assets/field-7d42a9/sw.js && node build.mjs",
+    "test": "node tests/visit-planner-browser.mjs && node tests/idle-sync.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.57.0"
+  }
+}

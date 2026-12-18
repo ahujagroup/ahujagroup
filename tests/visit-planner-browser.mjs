@@ -3,7 +3,6 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {randomBytes} from 'node:crypto';
-import chromium from '@sparticuz/chromium';
 import {chromium as playwright} from 'playwright-core';
 const prefix='/assets/field-7d42a9/';
 let version=0,stored=null,failNext=false,loseResponse=false;
@@ -20,7 +19,7 @@ const fixture={traveler:'QA Visitor',date:'2026-12-16',origin:'Hotel',departure:
 let browser;
 const errors=[];
 async function connect(seed,scheme,width){
- browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
+ browser=await playwright.launch({executablePath:process.env.CHROMIUM_PATH || undefined,headless:true});
  const ctx=await browser.newContext({viewport:{width,height:844},colorScheme:scheme,serviceWorkers:'block',isMobile:true,hasTouch:true});
  await ctx.addInitScript(({seed,fixture})=>{if(seed&&!localStorage.getItem('tufit-field-7d42a9'))localStorage.setItem('tufit-field-7d42a9',JSON.stringify({plan:fixture,total:0}));sessionStorage.setItem('visit-planner-download-dismissed-v2','1')},{seed,fixture});
  const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.dismiss());await p.goto(link);await p.waitForFunction(()=>!document.body.classList.contains('loading')&&document.querySelector('#stop-0')?.textContent.length>0,null,{timeout:15000});return p;
