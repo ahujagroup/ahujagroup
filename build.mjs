@@ -24,6 +24,12 @@ for (const asset of assets) {
 for (const name of ['index.html', 'planner.js', 'sw.js', 'manifest.webmanifest']) {
   await access('dist/' + planner + '/' + name);
 }
+// Keep the encrypted planner intact under its own view in the same PWA scope.
+const out='dist/'+planner+'/';
+await mkdir(out+'shared',{recursive:true});
+await writeFile(out+'shared/index.html',html);
+await cp(out+'ui/index.html',out+'index.html');
+await rm(out+'ui/index.html');
 await writeFile('dist/robots.txt', 'User-agent: *\nDisallow: /\n');
 // Retire only the previous corporate worker if its old endpoint is requested.
 await writeFile('dist/sw.js', `self.addEventListener('install', () => self.skipWaiting());

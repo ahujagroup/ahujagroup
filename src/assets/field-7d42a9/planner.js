@@ -80,7 +80,69 @@ const companySites=[[/\bind\s*tools\b|indtools|indo sales/i,'indtools'],[/masu/i
 function companyBadge(s){const badge=make('span',undefined,'company-badge');const initials=s.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'•';badge.textContent=initials;const known=companySites.find(([re])=>re.test(s.name));const sources=[safeUrl(s.logo),known?'/assets/field-7d42a9/company-logos/'+known[1]+'.webp':null].filter(Boolean);function next(){const src=sources.shift();if(!src)return;const img=make('img');img.alt=s.name+' logo';img.referrerPolicy='no-referrer';img.onload=()=>{if(img.naturalWidth>16){badge.textContent='';badge.append(img)}else next()};img.onerror=next;img.src=src}next();return badge}
 function tile(el,icon,label,kind){el.classList.add('app-tile',kind||'neutral');el.setAttribute('aria-label',label);el.replaceChildren(make('span',icon,'app-icon'),make('span',label,'app-label'));return el}
 function distancePanel(s,previous){const box=make('div',undefined,'distance-panel');const i=plan.stops.indexOf(s);for(const [label,origin] of [['From hotel',hotelStop()],['From previous destination',previous],['From airport',airportStop()]]){const row=make('div',undefined,'distance-row'),m=legMetrics(origin,s);row.append(make('span',label+' · '+(origin.name||'Starting location'),'muted'),make('strong',Number.isFinite(m?.meters)?(m.meters/1000).toFixed(1)+' km':'— km'));if(Number.isFinite(m?.seconds))row.append(make('small',durationText(m.seconds)+(m.estimated||origin.name==='Indore Airport'&&s.airportRouteSource==='Google Maps'?' estimated':''),'muted'));if(origin.name==='Indore Airport'&&s.airportRouteSource&&m)row.append(make('small',s.airportRouteSource,'muted'));const buttons=make('div',undefined,'row'),href=legLink(origin,s),from=routeEndpoint(origin),to=routeEndpoint(s);if(href){buttons.append(link('Check distance ↗',href));if(!from.confirmed||!to.confirmed)row.append(make('small','Verify map pin','muted'))}else{row.append(make('small','Location required','muted'));const missing=!to?s:origin,idx=plan.stops.indexOf(missing);buttons.append(button('Set location',()=>idx>=0?edit(idx):edit(-1,true)));if(safeUrl(missing?.map))buttons.append(link('View pin ↗',mapLink(missing)))}row.append(buttons);box.append(row)}return box}
-function routeDisplay(){const rem=remainingStops(),line=$('routeLine');line.replaceChildren();const start=routeStart();if(start.name){const h=make('div',undefined,'route-leg');h.append(make('h3',(plan.departure&&!plan.stops.some(s=>s.status==='Completed')?plan.departure+' · ':'')+start.name));if(start.address)h.append(make('p',start.address,'muted'));const a=make('div',undefined,'row');a.append(link('⌖ Location',mapLink(start)));if(start.name===plan.origin&&phoneNumber(plan.hotelPhone))a.append(direct('☎ Hotel','tel:'+phoneNumber(plan.hotelPhone)));h.append(a);line.append(h)}
+// The full itinerary includes completed visits, independently of next-stop navigation.
+function roadmapUrl(points){
+ const base='https://www.google.com/maps/dir/';
+ if(points.length<2)return null;
+ const first=points[0],last=points[points.length-1],via=points.slice(1,-1);
+ const params=new URLSearchParams({api:'1',travelmode:'driving',origin:first.text,destination:last.text});
+ if(first.placeId)params.set('origin_place_id',first.placeId);
+ if(last.placeId)params.set('destination_place_id',last.placeId);
+ if(via.length){
+  params.set('waypoints',via.map(p=>p.text.replaceAll('|',' ')).join('|'));
+  if(via.every(p=>p.placeId))params.set('waypoint_place_ids',via.map(p=>p.placeId).join('|'));
+ }
+ // Above nine waypoints use the full path format and offer shorter mobile links.
+ const href=via.length>9?base+points.map(p=>q(p.text)).join('/')+'/':base+'?'+params;
+ return href.length<=2048?href:null;
+}
+function displayRoadmap(){
+ let box=$('roadmapLinks');
+ if(!box){box=make('div',undefined,'row');box.id='roadmapLinks';$('routeLine').before(box)}
+ box.replaceChildren();
+ const stops=plan.stops.filter(s=>!['Cancelled','Skipped'].includes(s.status));
+ if(!stops.length)return;
+ const start=hotelStop(),back=metricNumber(plan.returnMinutes)!==null;
+ if(start.address.trim()||start.name.trim()){
+  stops.unshift(start);
+  if(back)stops.push(start);
+ }else if(back||stops.length===1){
+  box.append(button('Set starting location',()=>edit(-1,true)));
+  return;
+ }
+ const points=stops.map(routeEndpoint),missing=points.findIndex(p=>!p?.text);
+ if(missing!==-1){
+  const i=plan.stops.indexOf(stops[missing]);
+  box.append(button('Set location',()=>edit(i,i===-1)),make('span',stops[missing].name||'Stop '+(i+1),'muted'));
+  return;
+ }
+ const full=roadmapUrl(points);
+ if(full){
+  const action=link('Show roadmap',full);
+  action.classList.add('primary');
+  action.title='Open the full driving route in Google Maps';
+  box.append(action);
+ }
+ if(full&&points.length<=5)return;
+ // Mobile browsers accept three intermediate stops. Each section resumes at the last pin.
+ const sections=make('details'),row=make('div',undefined,'row');
+ sections.append(make('summary',full?'Open in sections':'Show roadmap in sections','btn'),
+  make('p',full?'Use these sections if Google Maps leaves out stops on your phone.':'This route is too long for one Google Maps link. Open each part in order.','muted'),row);
+ for(let from=0,part=1;from<points.length-1;part++){
+  let to=Math.min(from+4,points.length-1),href;
+  while(to>from&&!(href=roadmapUrl(points.slice(from,to+1))))to--;
+  if(!href){
+   box.append(make('p','Shorten the addresses between '+stops[from].name+' and '+stops[from+1].name+' or use coordinates.','muted'));
+   return;
+  }
+  const action=link('Part '+part,href);
+  action.title=stops[from].name+' → '+stops[to].name;
+  row.append(action);
+  from=to;
+ }
+ box.append(sections);
+}
+function routeDisplay(){displayRoadmap();const rem=remainingStops(),line=$('routeLine');line.replaceChildren();const start=routeStart();if(start.name){const h=make('div',undefined,'route-leg');h.append(make('h3',(plan.departure&&!plan.stops.some(s=>s.status==='Completed')?plan.departure+' · ':'')+start.name));if(start.address)h.append(make('p',start.address,'muted'));const a=make('div',undefined,'row');a.append(link('⌖ Location',mapLink(start)));if(start.name===plan.origin&&phoneNumber(plan.hotelPhone))a.append(direct('☎ Hotel','tel:'+phoneNumber(plan.hotelPhone)));h.append(a);line.append(h)}
 const routeRows=schedule(),summary=routeSummary(plan,roadMatrix,true);let prev=start;rem.forEach((s,i)=>{const leg=make('div',undefined,'route-leg'),row=make('div',undefined,'route-stop');row.append(make('span',(i+1)+'. '+s.name),navigationControl(s));leg.append(row);const m=routeRows.get(s)?.metric;if(m){leg.append(make('p',legText(m)+' · '+m.source,'route-metrics'))}else leg.append(make('p',waypoint(s)&&waypoint(prev)?'Check distance':'Verify location','muted'));const timings=routeRows.get(s);if(timings){if(timings.breakBefore)leg.append(make('p','Break · '+timings.breakBefore+' min','break-chip'));leg.append(make('p',scheduleLabel(s,routeRows)+' · '+timings.travel+' min drive'+(timings.estimated?' (estimated)':''),'route-metrics'));if(timings.shifted||timings.late)leg.append(make('p','Original appointment: '+clockText(timings.locked)+' · '+(timings.late?'later arrival':'earlier arrival'),'muted'))}leg.append(distancePanel(s,routeRows.get(s)?.from||prev));line.append(leg);prev=s});
 if(!rem.length)line.append(make('p','No remaining visits.','muted'));const returnHome=summary.returnMinutes!==null&&plan.origin;if(returnHome){const lastVisit=[...plan.stops].reverse().find(s=>!['Skipped','Cancelled'].includes(s.status));const r=make('div',undefined,'route-leg'),timing=routeRows.get(lastVisit);r.append(make('h3','Return to '+plan.origin),make('p',(timing?'Estimated arrival '+clockText(timing.end+positive(plan.returnMinutes))+' · ':'')+positive(plan.returnMinutes)+' min drive','muted'),navigationControl(hotelStop()));line.append(r)}
 $('routeStatus').textContent=routeMessage||'';

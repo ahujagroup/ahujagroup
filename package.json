@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node --check api/field-sync.js && node --check api/field-route.js && node --check src/assets/field-7d42a9/planner.js && node --check src/assets/field-7d42a9/sw.js && node build.mjs",
-    "test": "node tests/visit-planner-browser.mjs && node tests/idle-sync.mjs"
+    "build": "node --check api/field-account.js && node --check src/assets/field-7d42a9/ui/app.js && node --check api/field-sync.js && node --check api/field-route.js && node --check src/assets/field-7d42a9/planner.js && node --check src/assets/field-7d42a9/sw.js && node build.mjs",
+    "test": "node tests/visit-planner-browser.mjs && node tests/idle-sync.mjs && node build.mjs && node tests/accounts.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.57.0"

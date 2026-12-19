@@ -132,8 +132,23 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/assets/field-7d42a9/",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
+      ]
     }
   ],
   "installCommand": "",
-  "ignoreCommand": "p=$VERCEL_GIT_PREVIOUS_SHA; test -n \"$p\" && test \"$p\" != \"$(git rev-parse HEAD)\" && git cat-file -e \"$p^{commit}\" 2>/dev/null && git diff --quiet \"$p\" HEAD -- . ':(exclude)README.md' ':(exclude)tests/**' || exit 1"
+  "ignoreCommand": "p=$VERCEL_GIT_PREVIOUS_SHA; test -n \"$p\" && test \"$p\" != \"$(git rev-parse HEAD)\" && git cat-file -e \"$p^{commit}\" 2>/dev/null && git diff --quiet \"$p\" HEAD -- . ':(exclude)README.md' ':(exclude)tests/**' || exit 1",
+  "rewrites": [
+    {
+      "source": "/assets/field-7d42a9/account/",
+      "destination": "/api/field-account"
+    }
+  ]
 }

@@ -1,10 +1,10 @@
 # Visit Planner
 
-This project serves the Visit Planner at its existing installation path. Open the original private link to work with the shared plan. The bare path opens a temporary session. Keep the full private link and all credentials out of Git and logs.
+The installation path serves the sign-in screen for the Visit Planner. Admin manages users and trip assignments. The original private link also offers **Open shared visit** for the encrypted field itinerary. That itinerary has its own storage and access link. Changes to it do not modify account trips. Use **My trips** to return to the account screens. Keep the full private link and all credentials out of Git and logs.
 
 ## Build and test
 
-Use a current Node.js LTS. Run `npm ci` and `npm run build`. The static assets in `src` are already optimized. The production build uses Node's built-in modules and no runtime npm dependencies.
+Use a current Node.js LTS. Run `npm ci` and `npm run build`. The static assets in `src` are already optimized. The production build uses Node's built-in modules and no runtime npm dependencies. The build retains the field UI at the shared subpath and publishes the sign-in page from the ui directory at the installation path. The account endpoint under the existing planner path forwards only account and trip operations to the Visit Planner service. It never forwards private visit fragments, field sync tokens or unrelated cookies. Keep the account service and database active when publishing updates.
 
 Run `CHROMIUM_PATH=/path/to/chromium npm test` to check editing, syncing, navigation and layout against synthetic data. The test runner uses Playwright's Chromium installation if that variable is absent. The tests do not require private access.
 
